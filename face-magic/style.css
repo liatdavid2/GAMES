@@ -222,3 +222,69 @@ button:disabled {opacity:.48;cursor:not-allowed}
 .controls .menu-row .quick-actions{order:3}
 .controls .menu-row .bottom-actions{order:4}
 @media (max-width:700px){.controls .menu-row .compact-second-row{padding:4px 4px 3px;gap:2px}.controls .menu-row .compact-second-row .scale-wrap label{font-size:9px}.controls .menu-row .compact-second-row .scale-wrap input[type=range]{height:12px;min-height:12px}}
+
+/* v14 - no top bar; a compact complete side editor with internal choices scroll */
+.app>.studio-layout{height:100dvh;flex:1 1 100%;min-height:0}
+.studio-layout>.controls{flex:0 0 clamp(204px,20vw,250px);width:clamp(204px,20vw,250px);padding:5px 6px;overflow-y:auto;overscroll-behavior:contain}
+.controls .menu-row.compact-top{gap:4px}
+.controls .quick-header{order:-2;display:flex;align-items:center;gap:5px;min-height:27px}
+.controls .quick-header .pill{font-size:10px;padding:4px 7px;flex:1 1 auto;min-width:0;text-align:center}
+.controls .quick-header .mini{font-size:12px;padding:4px 6px;flex:none}
+.controls .quick-header .menu-toggle{font-size:10px;min-height:25px;padding:4px 7px;flex:none}
+.controls .menu-row .compact-second-row{order:-1;padding:4px 6px;gap:1px;border-radius:7px}
+.controls .menu-row .compact-second-row .scale-wrap{display:grid;grid-template-columns:minmax(78px,1fr) minmax(66px,1fr);align-items:center;gap:4px;min-height:19px}
+.controls .menu-row .compact-second-row .scale-wrap label{font-size:10px;line-height:1.05}
+.controls .menu-row .compact-second-row input[type=range]{height:18px;min-height:18px}
+.controls .compact-tabs{order:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.controls .compact-tabs button{min-height:28px;font-size:10px;line-height:1.05;padding:4px 2px;white-space:normal}
+.controls .menu-row .top-position{order:1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 7px;padding:3px 4px}
+.controls .menu-row .top-position legend{font-size:10px}
+.controls .menu-row .top-position label{font-size:9px;white-space:nowrap;gap:2px}
+.controls .menu-row .quick-actions{order:2}
+.controls .quick-actions .quiet{min-height:24px;padding:3px 4px;font-size:10px}
+.controls .menu-row .bottom-actions{order:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.controls .bottom-actions button{min-height:25px;padding:4px 2px;font-size:9px}
+.controls .option-area{margin-top:5px;min-height:0;max-height:clamp(108px,23dvh,185px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid #ffffff23;border-radius:9px;padding:3px 2px}
+.controls .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:0}
+.controls .choice{height:62px;padding:2px;border-radius:7px}
+.controls .choice img{height:38px;max-width:100%}
+.controls .choice .icon{font-size:22px}
+.controls .choice span:last-child{font-size:9px;line-height:1.05}
+.controls .record-panel{padding:5px;gap:4px;margin:5px 0 0;border-radius:9px}
+.controls .record-panel h2{font-size:11px;line-height:1.1}
+.controls .record-settings{display:grid;grid-template-columns:1fr 1fr;gap:3px 5px}
+.controls .record-settings label{flex:none;min-width:0;width:100%;font-size:9px;line-height:1.2;gap:2px}
+.controls .record-settings select{max-width:100%;width:100%;padding:3px 2px;font-size:9px}
+.controls .record-settings input[type=checkbox]{margin:0 3px}
+.controls .record-button{min-height:29px;padding:5px;font-size:10px}
+.controls .record-status{font-size:9px;min-height:11px;line-height:1.2}
+.controls .record-result button{padding:5px 2px;font-size:9px}
+/* Only the menu image gallery scrolls on ordinary desktop screens. */
+@media(min-width:701px) and (min-height:650px){.studio-layout>.controls{overflow-y:hidden}}
+@media(max-width:700px){
+ .studio-layout>.controls{flex:0 0 152px;width:152px;padding:4px 3px;overflow-y:auto}
+ .controls .quick-header .pill{font-size:8px;padding:3px}
+ .controls .quick-header .mini,.controls .quick-header .menu-toggle{font-size:9px;padding:3px}
+ .controls .menu-row .compact-second-row .scale-wrap{grid-template-columns:minmax(62px,1fr) minmax(50px,1fr);gap:3px;min-height:17px}
+ .controls .menu-row .compact-second-row .scale-wrap label{font-size:8px}
+ .controls .compact-tabs button{font-size:9px;min-height:25px}
+ .controls .menu-row .top-position label{font-size:8px}
+ .controls .option-area{max-height:clamp(90px,21dvh,145px)}
+ .controls .choice{height:56px}
+ .controls .choice img{height:32px}
+ .controls .choice span:last-child{font-size:8px}
+ .controls .record-panel h2{font-size:10px}
+ .controls .record-settings label,.controls .record-settings select{font-size:8px}
+ .controls .record-button{font-size:9px;min-height:27px}
+}
+@media(max-height:620px){
+ .controls .option-area{max-height:90px}
+ .controls .record-status{display:none}
+ .controls .record-panel{margin-top:3px}
+}
+/* A collapsed sidebar retains the open control and never hides the camera */
+.studio-layout>.controls.sidebar-collapsed{flex-basis:46px;width:46px}
+.controls.sidebar-collapsed .quick-header{flex-direction:column}
+.controls.sidebar-collapsed .quick-header .pill,.controls.sidebar-collapsed .quick-header .mini{display:none}
+.controls.sidebar-collapsed .quick-header .menu-toggle{writing-mode:vertical-rl;min-height:80px;width:100%}
+.controls.sidebar-collapsed .compact-second-row,.controls.sidebar-collapsed .top-position,.controls.sidebar-collapsed .quick-actions,.controls.sidebar-collapsed .record-panel{display:none}

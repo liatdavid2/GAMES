@@ -4,21 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071333"><meta name="description" content="סטודיו צילום חנוכה עם קעקועים, כובעים וכתרים לכל המשפחה">
 <title>קסם חנוכה ✨ מצלמה לכולם</title>
-<link rel="stylesheet" href="style.css?v=hanukkah-13-top-sizes">
+<link rel="stylesheet" href="style.css?v=hanukkah-14-no-header">
 </head>
 <body>
 <main class="app">
-  <header class="topbar">
-    <div class="brand"><span class="brand-emoji">🕎</span><div><strong>קסם חנוכה</strong><small>פילטרים לכל המשפחה ✨</small></div></div>
-    <div class="right-actions"><span id="facesPill" class="pill">📷 מוכנים?</span><button id="flipButton" class="mini" disabled aria-label="החלפת מצלמה" title="החלף מצלמה">🔄</button></div>
-  </header>
 
   <div class="studio-layout">
   <section id="controlPanel" class="controls" aria-label="עיצוב הפילטרים">
     <div class="menu-row compact-top">
       <div class="quick-header">
-        <div class="mini-title">עיצוב מהיר</div>
-        <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">◀️ סגירה</button>
+        <span id="facesPill" class="pill">📷 מוכנים?</span>
+        <button id="flipButton" class="mini" disabled aria-label="החלפת מצלמה" title="החלף מצלמה">🔄</button>
+        <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">◀ סגירה</button>
       </div>
       <div class="second-row compact-second-row">
         <div class="scale-wrap"><label for="tattooSize">גודל קעקועים</label><input id="tattooSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל הקעקועים"></div>
@@ -45,6 +42,10 @@
         <button id="shareButton" class="share" disabled>💌 שיתוף תמונה</button>
       </div>
     </div>
+    <div id="optionArea" class="option-area">
+      <div id="choices" class="choices" aria-label="אפשרויות עיצוב"></div>
+
+    </div>
     <section class="record-panel" aria-label="הקלטת סרטון חנוכה">
       <h2>🎬 סרטון חנוכה עם מוזיקה</h2>
       <div class="record-settings">
@@ -64,10 +65,7 @@
         <button id="shareVideoButton" class="share">💌 שיתוף וידאו</button>
       </div>
     </section>
-    <div id="optionArea" class="option-area">
-      <div id="choices" class="choices" aria-label="אפשרויות עיצוב"></div>
 
-    </div>
   </section>
 
   <section id="cameraZone" class="camera-zone" aria-label="תצוגת מצלמה">
@@ -85,5 +83,5 @@
   </section>
   </div>
 </main>
-<script type="module" src="app.js?v=hanukkah-13-top-sizes"></script>
+<script type="module" src="app.js?v=hanukkah-14-no-header"></script>
 </body></html>
