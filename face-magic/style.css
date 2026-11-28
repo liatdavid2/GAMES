@@ -209,3 +209,16 @@ button:disabled {opacity:.48;cursor:not-allowed}
  .controls .choice span:last-child{font-size:8px}
  .controls .compact-second-row .scale-wrap label{font-size:8px}
 }
+
+/* Size sliders always at the top of the sidebar, before the category buttons. */
+.controls .menu-row.compact-top{position:relative;gap:5px}
+.controls .menu-row .compact-second-row{order:0;display:flex;flex-direction:column;gap:3px;background:#0b1d43;border:1px solid #5572aa66;border-radius:9px;padding:6px 6px 4px}
+.controls .menu-row .compact-second-row .scale-wrap{display:grid;grid-template-columns:1fr;gap:1px;width:100%;min-width:0;max-width:none;flex:none}
+.controls .menu-row .compact-second-row .scale-wrap label{font-size:10px;line-height:1.15;font-weight:750;color:#fff;white-space:normal}
+.controls .menu-row .compact-second-row .scale-wrap input[type=range]{display:block;width:100%;height:14px;min-height:14px;margin:0;accent-color:#ffd36a}
+.controls .menu-row .quick-header{order:-1}
+.controls .menu-row .compact-tabs{order:1}
+.controls .menu-row .top-position{order:2}
+.controls .menu-row .quick-actions{order:3}
+.controls .menu-row .bottom-actions{order:4}
+@media (max-width:700px){.controls .menu-row .compact-second-row{padding:4px 4px 3px;gap:2px}.controls .menu-row .compact-second-row .scale-wrap label{font-size:9px}.controls .menu-row .compact-second-row .scale-wrap input[type=range]{height:12px;min-height:12px}}
