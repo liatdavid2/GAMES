@@ -225,26 +225,58 @@ function preferredRecordingMime(){
 }
 function hz(midi){return 440*Math.pow(2,(midi-69)/12);}
 function playOriginalMelody(ctxAudio,destination,duration){
- const notes=[76,79,81,79,76,74,72,74,76,81,79,76,74,72,74,79,81,84,83,81,79,76,74,76,79,81,79,76,74,72,76,72];
- const bass=[48,55,53,55];
- const beat=0.23,begin=ctxAudio.currentTime+0.04;
- const musicOut=ctxAudio.createGain();musicOut.gain.value=0.30;
+ // Original cheerful Hanukkah children's song in lilting 6/8, D major.
+ // Neither notes nor audio are copied from an existing song.
+ const eighth=0.185,begin=ctxAudio.currentTime+0.04;
+ const musicOut=ctxAudio.createGain();musicOut.gain.value=0.40;
  musicOut.connect(destination);
- // The local sound is played on the phone so the family can hear the backing track.
  musicOut.connect(ctxAudio.destination);
- function tone(note,start,length,gainValue,wave){
-  const osc=ctxAudio.createOscillator(),env=ctxAudio.createGain();osc.type=wave;osc.frequency.value=hz(note);
-  env.gain.setValueAtTime(0.0001,start);
-  env.gain.exponentialRampToValueAtTime(gainValue,start+0.014);
-  env.gain.exponentialRampToValueAtTime(0.0001,start+length);
-  osc.connect(env);env.connect(musicOut);osc.start(start);osc.stop(start+length+0.03);
+ function tone(note,start,length,gainValue,wave='sine',attack=.012){
+  if(start>=begin+duration-.035)return;
+  const safeLength=Math.max(.05,Math.min(length,begin+duration-start-.02));
+  if(safeLength<=.05)return;
+  const osc=ctxAudio.createOscillator(),env=ctxAudio.createGain();
+  osc.type=wave;osc.frequency.setValueAtTime(hz(note),start);
+  env.gain.setValueAtTime(.0001,start);
+  env.gain.exponentialRampToValueAtTime(gainValue,start+Math.min(attack,safeLength*.3));
+  env.gain.exponentialRampToValueAtTime(.0001,start+safeLength);
+  osc.connect(env);env.connect(musicOut);
+  osc.start(start);osc.stop(start+safeLength+.02);
   recordingState.liveOscillators.push(osc);
  }
- for(let i=0;i<Math.ceil(duration/beat);i++){
-  const t=begin+i*beat;if(t>begin+duration-0.12)break;
-  tone(notes[i%notes.length],t,beat*.85,0.11,'sine');
-  if(i%4===0)tone(bass[Math.floor(i/8)%bass.length],t,beat*3.5,0.035,'triangle');
-  if(i%2===1)tone(notes[i%notes.length]+12,t,beat*.30,0.022,'sine');
+ // Original 8-bar tune with different note lengths and natural rests.
+ const melody=[
+  [0,74,2],[2,78,1],[3,81,2],[5,78,1],
+  [6,76,2],[8,74,1],[9,71,3],
+  [12,74,1],[13,76,1],[14,78,2],[16,81,2],
+  [18,83,2],[20,81,1],[21,78,3],
+  [24,81,2],[26,83,1],[27,86,2],[29,83,1],
+  [30,81,2],[32,78,1],[33,76,3],
+  [36,78,1],[37,81,1],[38,79,2],[40,76,2],
+  [42,74,3],[45,74,3]
+ ];
+ const phrase=48;
+ const chordRoots=[50,47,55,52,50,55,47,50];
+ for(let cycle=0;cycle<Math.ceil(duration/(phrase*eighth));cycle++){
+  const offset=cycle*phrase;
+  for(const [step,note,len] of melody){
+   const t=begin+(offset+step)*eighth;
+   if(t>=begin+duration-.05)break;
+   tone(note,t,eighth*len*.91,.14,'sine',.006);
+   tone(note+12,t,eighth*len*.48,.023,'triangle',.006);
+  }
+  for(let bar=0;bar<8;bar++){
+   const step=offset+bar*6;
+   const root=chordRoots[bar],t=begin+step*eighth;
+   if(t>=begin+duration-.05)break;
+   // Gentle waltz-style bass and chords, plus very light rhythmic bells.
+   tone(root,t,eighth*2.5,.050,'triangle');
+   tone(root+12,t+eighth*3,eighth*2,.024,'triangle');
+   tone(root+16,t+eighth*3,eighth*1.8,.018,'sine');
+   tone(root+19,t+eighth*3,eighth*1.8,.018,'sine');
+   tone(93,t+eighth*2,eighth*.22,.009,'sine',.003);
+   tone(93,t+eighth*5,eighth*.22,.009,'sine',.003);
+  }
  }
 }
 function recordButtonState(){
