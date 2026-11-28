@@ -36,7 +36,6 @@ $('#tattooSize').addEventListener('input',e=>state.tattooSize=Number(e.target.va
 $('#headwearSize').addEventListener('input',e=>state.headwearSize=Number(e.target.value)/100);
 $('#glassesSize').addEventListener('input',e=>state.glassesSize=Number(e.target.value)/100);
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
-$('#recordMusic').addEventListener('change',()=>{const enabled=$('#recordMusic').checked;$('#melodyStyle').disabled=!enabled;});
 $('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
@@ -237,8 +236,7 @@ $('#shareButton').addEventListener('click',async()=>{if(!state.running)return;tr
 window.addEventListener('pagehide',()=>{state.running=false;cancelAnimationFrame(frameHandle);stop();});
 
 
-// Original, short festive melody: synthesized live with Web Audio and mixed into the captured canvas stream.
-// No music files, third-party audio, microphone upload or background server are used.
+// Video capture with optional microphone audio; no music tracks or server upload.
 const recordingState={phase:'idle',recorder:null,stream:null,micStream:null,audioContext:null,destination:null,
   liveOscillators:[],countdown:null,stopTimer:null,tickTimer:null,startedAt:0,maxSeconds:15,chunks:[],result:null,extension:'webm',mime:'video/webm'};
 function recordingStatus(message){$('#recordStatus').textContent=message;}
@@ -264,69 +262,12 @@ function preferredRecordingMime(){
  ];
  return candidates.find(type=>MediaRecorder.isTypeSupported(type))||null;
 }
-function hz(midi){return 440*Math.pow(2,(midi-69)/12);}
-function scheduleTone(ctxAudio,destination,note,start,length,gainValue,wave='sine',attack=.012){
- if(start>=ctxAudio.currentTime+999999)return; // no-op guard
- const osc=ctxAudio.createOscillator(),env=ctxAudio.createGain();
- const safeLength=Math.max(.05,length);
- osc.type=wave;osc.frequency.setValueAtTime(hz(note),start);
- env.gain.setValueAtTime(.0001,start);
- env.gain.exponentialRampToValueAtTime(gainValue,start+Math.min(attack,safeLength*.3));
- env.gain.exponentialRampToValueAtTime(.0001,start+safeLength);
- osc.connect(env);env.connect(destination);
- osc.start(start);osc.stop(start+safeLength+.02);
- recordingState.liveOscillators.push(osc);
-}
-function playBellsDance(ctxAudio,destination,duration){
- const eighth=0.185,begin=ctxAudio.currentTime+0.04;
- const musicOut=ctxAudio.createGain();musicOut.gain.value=0.40;musicOut.connect(destination);musicOut.connect(ctxAudio.destination);
- const tone=(n,t,l,g,w='sine',a=.012)=>{if(t<begin+duration-.03)scheduleTone(ctxAudio,musicOut,n,t,Math.min(l,begin+duration-t-.02),g,w,a)};
- const melody=[[0,74,2],[2,78,1],[3,81,2],[5,78,1],[6,76,2],[8,74,1],[9,71,3],[12,74,1],[13,76,1],[14,78,2],[16,81,2],[18,83,2],[20,81,1],[21,78,3],[24,81,2],[26,83,1],[27,86,2],[29,83,1],[30,81,2],[32,78,1],[33,76,3],[36,78,1],[37,81,1],[38,79,2],[40,76,2],[42,74,3],[45,74,3]];
- const phrase=48,chordRoots=[50,47,55,52,50,55,47,50];
- for(let cycle=0;cycle<Math.ceil(duration/(phrase*eighth));cycle++){
-  const offset=cycle*phrase;
-  for(const [step,note,len] of melody){const t=begin+(offset+step)*eighth;if(t>=begin+duration-.05)break;tone(note,t,eighth*len*.91,.14,'sine',.006);tone(note+12,t,eighth*len*.48,.023,'triangle',.006);}
-  for(let bar=0;bar<8;bar++){const step=offset+bar*6,root=chordRoots[bar],t=begin+step*eighth;if(t>=begin+duration-.05)break;tone(root,t,eighth*2.5,.050,'triangle');tone(root+12,t+eighth*3,eighth*2,.024,'triangle');tone(root+16,t+eighth*3,eighth*1.8,.018,'sine');tone(root+19,t+eighth*3,eighth*1.8,.018,'sine');tone(93,t+eighth*2,eighth*.22,.009,'sine',.003);tone(93,t+eighth*5,eighth*.22,.009,'sine',.003);}
- }
-}
-function playDreidelPop(ctxAudio,destination,duration){
- const beat=0.26,begin=ctxAudio.currentTime+0.04;
- const musicOut=ctxAudio.createGain();musicOut.gain.value=0.42;musicOut.connect(destination);musicOut.connect(ctxAudio.destination);
- const tone=(n,t,l,g,w='triangle',a=.01)=>{if(t<begin+duration-.03)scheduleTone(ctxAudio,musicOut,n,t,Math.min(l,begin+duration-t-.02),g,w,a)};
- const melody=[[0,76,1],[1,79,1],[2,81,2],[4,79,1],[5,76,1],[6,74,2],[8,76,1],[9,79,1],[10,81,2],[12,83,1],[13,81,1],[14,79,2]];
- const bass=[50,50,55,57,50,47,55,57];
- for(let cycle=0;cycle<Math.ceil(duration/(16*beat));cycle++){
-  const off=cycle*16;
-  for(const [step,note,len] of melody){const t=begin+(off+step)*beat;if(t>=begin+duration-.05)break;tone(note,t,beat*len*.88,.12,'triangle');tone(note+12,t,beat*len*.40,.018,'square');}
-  for(let bar=0;bar<8;bar++){const t=begin+(off+bar*2)*beat;if(t>=begin+duration-.05)break;const root=bass[bar];tone(root,t,beat*.95,.055,'sawtooth');tone(root+7,t+beat,beat*.85,.03,'triangle');tone(95,t+beat*.5,beat*.10,.012,'sine',.004);}
- }
-}
-function playLightsParty(ctxAudio,destination,duration){
- const beat=0.22,begin=ctxAudio.currentTime+0.04;
- const musicOut=ctxAudio.createGain();musicOut.gain.value=0.40;musicOut.connect(destination);musicOut.connect(ctxAudio.destination);
- const tone=(n,t,l,g,w='sine',a=.008)=>{if(t<begin+duration-.03)scheduleTone(ctxAudio,musicOut,n,t,Math.min(l,begin+duration-t-.02),g,w,a)};
- const melody=[[0,74,1],[1,76,1],[2,78,1],[3,81,1],[4,78,1],[5,76,1],[6,74,2],[8,76,1],[9,78,1],[10,81,1],[11,83,1],[12,81,1],[13,78,1],[14,76,2]];
- const chords=[[50,57,62],[55,62,67],[57,64,69],[50,57,62]];
- for(let cycle=0;cycle<Math.ceil(duration/(16*beat));cycle++){
-  const off=cycle*16;
-  for(const [step,note,len] of melody){const t=begin+(off+step)*beat;if(t>=begin+duration-.05)break;tone(note,t,beat*len*.9,.11,'sine');tone(note+12,t,beat*len*.35,.016,'triangle');}
-  for(let bar=0;bar<4;bar++){const t=begin+(off+bar*4)*beat;if(t>=begin+duration-.05)break;for(const [idx,n] of chords[bar].entries()){tone(n,t+idx*beat*.15,beat*2.8,.024,'triangle');} tone(chords[bar][0]-12,t,beat*1.2,.05,'square'); tone(95,t+beat*2,beat*.15,.012,'sine',.004);}
- }
-}
-function playSelectedMelody(ctxAudio,destination,duration){
- const choice=($('#melodyStyle')?.value)||'bellsDance';
- if(choice==='dreidelPop') return playDreidelPop(ctxAudio,destination,duration);
- if(choice==='lightsParty') return playLightsParty(ctxAudio,destination,duration);
- return playBellsDance(ctxAudio,destination,duration);
-}
 function recordButtonState(){
  const recording=recordingState.phase==='recording',busy=recordingState.phase==='countdown'||recordingState.phase==='stopping';
  const button=$('#recordButton');button.classList.toggle('is-recording',recording);
  button.textContent=recording?'⏹ סיום הקלטה':busy?'⏳ מתכוננים...':'🔴 התחלת הקלטה';
  button.disabled=!state.running||busy;
  $('#recordLength').disabled=recording||busy;
- $('#recordMusic').disabled=recording||busy;
- $('#melodyStyle').disabled=recording||busy||!$('#recordMusic').checked;
  $('#recordMic').disabled=recording||busy;
 }
 async function beginVideoRecording(){
@@ -340,10 +281,10 @@ async function beginVideoRecording(){
  recordingState.result=null;$('#recordResult').hidden=true;
  recordingState.maxSeconds=Number($('#recordLength').value)||15;
  recordingState.mime=mime;recordingState.extension=mime.includes('mp4')?'mp4':'webm';
- const wantMusic=$('#recordMusic').checked,wantMic=$('#recordMic').checked;
+ const wantMic=$('#recordMic').checked;
  try{
   // Create and resume audio on the real user click, before the countdown, for iOS support.
-  if(wantMusic||wantMic){
+  if(wantMic){
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC)throw new Error('אין תמיכה בהקלטת שמע בדפדפן');
    recordingState.audioContext=new AC();
@@ -357,7 +298,7 @@ async function beginVideoRecording(){
     const source=recordingState.audioContext.createMediaStreamSource(recordingState.micStream);
     source.connect(recordingState.destination);
    }catch(err){
-    // Continue recording with music/video even when microphone is denied.
+    // Continue recording without sound when microphone is denied.
     recordingStatus('המיקרופון לא אושר. נמשיך בלי קול מהמשתתפים.');
    }
   }
@@ -380,7 +321,6 @@ async function beginVideoRecording(){
   recordingState.recorder.start(500);
   recordingState.startedAt=performance.now();recordingState.phase='recording';
   $('#flipButton').disabled=true;
-  if(wantMusic&&recordingState.audioContext){playSelectedMelody(recordingState.audioContext,recordingState.destination,recordingState.maxSeconds);}
   recordButtonState();
   recordingState.tickTimer=setInterval(()=>{
     const elapsed=(performance.now()-recordingState.startedAt)/1000;
@@ -442,4 +382,3 @@ window.addEventListener('pagehide',()=>{
 });
 
 recordButtonState();
-$('#melodyStyle').disabled=!$('#recordMusic').checked;
