@@ -13,13 +13,14 @@ const DATA = {
   ['tattoo_shield','מגן חנוכה'],['tattoo_lion','אריה זהוב'],
   ['tattoo_menorah_gold','חנוכייה זהובה'],['tattoo_torch','לפיד האור'],['tattoo_coins','דמי חנוכה']
  ],
+ glasses:[['none','בלי משקפיים',null,'🚫'],['glasses_star','משקפי כוכבים'],['glasses_dreidel','משקפי סביבונים'],['glasses_rainbow','משקפי קשת'],['glasses_menorah','משקפי חנוכייה']],
  headwear:[['none','בלי כובע',null,'🚫'],['crown_princess_star','כתר נסיכת חנוכה'],['headband_fairy_hanukkah','קשת פיית חנוכה'],['hat_rainbow_magic','כובע קשת קסום'],['headband_princess_rainbow','קשת נסיכות וסביבונים'],['crown_menorah','כתר חנוכייה'],['crown_star','כתר מגן דוד'],['crown_candles','כתר נרות'],['hat_magic','כובע קסמים'],['kippah','כיפה חגיגית'],['headband_dreidel','קשת סביבונים']],
  fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆']]
 };
-const state={tab:'tattoos',tattoo:'tattoo_menorah_rainbow',headwear:'crown_princess_star',moustache:'none',effect:'effect_stars',tattooSize:1.05,headwearSize:1.05,tattooPosition:'both',facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
-const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear].map(x=>x[0]).filter(x=>x!=='none'))];
+const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,tattooPosition:'both',facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
+const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
-for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.png`;imgs[name]=im;}
+for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${name.startsWith('glasses_')?'svg':'png'}`;imgs[name]=im;}
 const asset=(name)=>imgs[name]?.complete&&imgs[name]?.naturalWidth?imgs[name]:null;
 function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===state.tab);b.setAttribute('aria-selected',String(b.dataset.tab===state.tab));});
  const holder=$('#choices');holder.replaceChildren();
@@ -27,14 +28,14 @@ function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.
  for(const [id,label,_,fallback] of entries){const btn=document.createElement('button');btn.className='choice';btn.type='button';btn.dataset.id=id;btn.setAttribute('aria-label',label);
  const im=imgs[id];if(im){const thumb=document.createElement('img');thumb.src=im.src;thumb.alt='';btn.append(thumb);}else{const icon=document.createElement('span');icon.className='icon';icon.textContent=fallback||'✨';btn.append(icon);}
  const caption=document.createElement('span');caption.textContent=label;btn.append(caption);holder.append(btn);
- btn.addEventListener('click',()=>{if(state.tab==='tattoos')state.tattoo=id;else if(state.tab==='headwear')state.headwear=id;else if(id.startsWith('moustache')||id==='none')state.moustache=id;else state.effect=state.effect===id?'none':id;refreshSelected();});}
+ btn.addEventListener('click',()=>{if(state.tab==='tattoos')state.tattoo=id;else if(state.tab==='headwear')state.headwear=id;else if(state.tab==='glasses')state.glasses=id;else if(id==='none'){state.moustache='none';state.effect='none';}else if(id.startsWith('moustache'))state.moustache=id;else state.effect=state.effect===id?'none':id;refreshSelected();});}
  refreshSelected();}
-function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{const id=b.dataset.id;const sel=state.tab==='tattoos'?state.tattoo===id:state.tab==='headwear'?state.headwear===id:id.startsWith('effect')?state.effect===id:state.moustache===id;b.classList.toggle('selected',sel);b.setAttribute('aria-pressed',String(sel));});}
+function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{const id=b.dataset.id;const sel=state.tab==='tattoos'?state.tattoo===id:state.tab==='headwear'?state.headwear===id:state.tab==='glasses'?state.glasses===id:id.startsWith('effect')?state.effect===id:state.moustache===id;const selected=sel&&id!=='none';b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;tabs();}));
 $('#tattooSize').addEventListener('input',e=>state.tattooSize=Number(e.target.value)/100);
 $('#headwearSize').addEventListener('input',e=>state.headwearSize=Number(e.target.value)/100);
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
-$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.moustache='none';state.effect='none';tabs();});
+$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
 function pos(l,i){return {x:l[i].x*video.videoWidth,y:l[i].y*video.videoHeight};}
@@ -54,12 +55,16 @@ function faceEffects(landmarks,i,now){
    const targets=state.tattooPosition==='forehead'?[pos(landmarks,151)]:state.tattooPosition==='right'?[cheeks[0]]:cheeks;
    for(let j=0;j<targets.length;j++){let p=targets[j];const w=width*(state.tattooPosition==='forehead'?.42:.57)*state.tattooSize;imageAt(state.tattoo,p.x,p.y,w,0,rot+(j===1?-.06:.06),true);}
  }
+ if(state.glasses!=='none'){
+   const eyeCenterX=(leftEye.x+rightEye.x)/2,eyeCenterY=(leftEye.y+rightEye.y)/2;
+   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.44*state.headwearSize,0,rot,true);
+ }
  if(state.headwear!=='none'){
    // Larger headgear follows the face; sticker sits above the forehead.
    let cy=forehead.y-height*(state.headwear==='kippah'?.33:.27);
    imageAt(state.headwear,forehead.x,cy,width*(state.headwear==='hat_magic'?1.42:state.headwear==='kippah'?1.06:1.36)*state.headwearSize,0,rot,true);
  }
- if(state.moustache!=='none') moustache(nose.x,nose.y+height*.105,width*.59*s,rot,state.moustache);
+ if(state.moustache!=='none') moustache(nose.x,nose.y+height*.105,width*.59*state.headwearSize,rot,state.moustache);
  if(state.effect!=='none'){
   const t=now*.001;
   for(let j=0;j<8;j++){
