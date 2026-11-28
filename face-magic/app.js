@@ -17,7 +17,7 @@ const DATA = {
  headwear:[['none','בלי כובע',null,'🚫'],['crown_princess_star','כתר נסיכת חנוכה'],['headband_fairy_hanukkah','קשת פיית חנוכה'],['hat_rainbow_magic','כובע קשת קסום'],['headband_princess_rainbow','קשת נסיכות וסביבונים'],['crown_menorah','כתר חנוכייה'],['crown_star','כתר מגן דוד'],['crown_candles','כתר נרות'],['hat_magic','כובע קסמים'],['kippah','כיפה חגיגית'],['headband_dreidel','קשת סביבונים']],
  fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆']]
 };
-const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,tattooPosition:'both',facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
+const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,tattooPosition:'both',animateAssets:true,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
 const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
 for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${name.startsWith('glasses_')?'svg':'png'}`;imgs[name]=im;}
@@ -35,6 +35,8 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 $('#tattooSize').addEventListener('input',e=>state.tattooSize=Number(e.target.value)/100);
 $('#headwearSize').addEventListener('input',e=>state.headwearSize=Number(e.target.value)/100);
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
+$('#animateToggle').addEventListener('change',e=>state.animateAssets=e.target.checked);
+$('#recordMusic').addEventListener('change',()=>{const enabled=$('#recordMusic').checked;$('#melodyStyle').disabled=!enabled;});
 $('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
@@ -51,18 +53,32 @@ function faceEffects(landmarks,i,now){
  const left=pos(landmarks,234),right=pos(landmarks,454),forehead=pos(landmarks,10),chin=pos(landmarks,152),leftEye=pos(landmarks,33),rightEye=pos(landmarks,263),nose=pos(landmarks,2);
  const width=span(left,right),height=span(forehead,chin),rot=Math.atan2(rightEye.y-leftEye.y,rightEye.x-leftEye.x);
  const cheeks=[pos(landmarks,205),pos(landmarks,425)];
+ const anim=state.animateAssets; const pulse=anim?(1+0.04*Math.sin(now*.006+i)):1; const glowPhase=now*.004+i;
  if(state.tattoo!=='none'){
    const targets=state.tattooPosition==='forehead'?[pos(landmarks,151)]:state.tattooPosition==='right'?[cheeks[0]]:cheeks;
-   for(let j=0;j<targets.length;j++){let p=targets[j];const w=width*(state.tattooPosition==='forehead'?.42:.57)*state.tattooSize;imageAt(state.tattoo,p.x,p.y,w,0,rot+(j===1?-.06:.06),true);}
+   for(let j=0;j<targets.length;j++){
+     let p=targets[j];
+     const baseW=width*(state.tattooPosition==='forehead'?.42:.57)*state.tattooSize;
+     const w=baseW*pulse;
+     imageAt(state.tattoo,p.x,p.y,w,0,rot+(j===1?-.06:.06),true);
+     if(anim){
+       sparkle(p.x-w*.22,p.y-w*.16,Math.max(3,w*.04),glowPhase+j);
+       sparkle(p.x+w*.20,p.y+w*.14,Math.max(3,w*.032),-glowPhase-j);
+     }
+   }
  }
  if(state.glasses!=='none'){
    const eyeCenterX=(leftEye.x+rightEye.x)/2,eyeCenterY=(leftEye.y+rightEye.y)/2;
-   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.27*state.headwearSize,0,rot,true);
+   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.27*state.headwearSize*(anim?1+0.015*Math.sin(now*.01+i):1),0,rot,true);
  }
  if(state.headwear!=='none'){
-   // Larger headgear follows the face; sticker sits above the forehead.
    let cy=forehead.y-height*(state.headwear==='kippah'?.33:.27);
-   imageAt(state.headwear,forehead.x,cy,width*(state.headwear==='hat_magic'?1.42:state.headwear==='kippah'?1.06:1.36)*state.headwearSize,0,rot,true);
+   const hw=width*(state.headwear==='hat_magic'?1.42:state.headwear==='kippah'?1.06:1.36)*state.headwearSize*(anim?1+0.03*Math.sin(now*.005+i):1);
+   imageAt(state.headwear,forehead.x,cy,hw,0,rot,true);
+   if(anim){
+     sparkle(forehead.x-hw*.22,cy-hw*.10,Math.max(3,hw*.022),glowPhase);
+     sparkle(forehead.x+hw*.24,cy-hw*.06,Math.max(3,hw*.018),-glowPhase);
+   }
  }
  if(state.moustache!=='none') moustache(nose.x,nose.y+height*.105,width*.59*state.headwearSize,rot,state.moustache);
  if(state.effect!=='none'){
@@ -224,60 +240,59 @@ function preferredRecordingMime(){
  return candidates.find(type=>MediaRecorder.isTypeSupported(type))||null;
 }
 function hz(midi){return 440*Math.pow(2,(midi-69)/12);}
-function playOriginalMelody(ctxAudio,destination,duration){
- // Original cheerful Hanukkah children's song in lilting 6/8, D major.
- // Neither notes nor audio are copied from an existing song.
+function scheduleTone(ctxAudio,destination,note,start,length,gainValue,wave='sine',attack=.012){
+ if(start>=ctxAudio.currentTime+999999)return; // no-op guard
+ const osc=ctxAudio.createOscillator(),env=ctxAudio.createGain();
+ const safeLength=Math.max(.05,length);
+ osc.type=wave;osc.frequency.setValueAtTime(hz(note),start);
+ env.gain.setValueAtTime(.0001,start);
+ env.gain.exponentialRampToValueAtTime(gainValue,start+Math.min(attack,safeLength*.3));
+ env.gain.exponentialRampToValueAtTime(.0001,start+safeLength);
+ osc.connect(env);env.connect(destination);
+ osc.start(start);osc.stop(start+safeLength+.02);
+ recordingState.liveOscillators.push(osc);
+}
+function playBellsDance(ctxAudio,destination,duration){
  const eighth=0.185,begin=ctxAudio.currentTime+0.04;
- const musicOut=ctxAudio.createGain();musicOut.gain.value=0.40;
- musicOut.connect(destination);
- musicOut.connect(ctxAudio.destination);
- function tone(note,start,length,gainValue,wave='sine',attack=.012){
-  if(start>=begin+duration-.035)return;
-  const safeLength=Math.max(.05,Math.min(length,begin+duration-start-.02));
-  if(safeLength<=.05)return;
-  const osc=ctxAudio.createOscillator(),env=ctxAudio.createGain();
-  osc.type=wave;osc.frequency.setValueAtTime(hz(note),start);
-  env.gain.setValueAtTime(.0001,start);
-  env.gain.exponentialRampToValueAtTime(gainValue,start+Math.min(attack,safeLength*.3));
-  env.gain.exponentialRampToValueAtTime(.0001,start+safeLength);
-  osc.connect(env);env.connect(musicOut);
-  osc.start(start);osc.stop(start+safeLength+.02);
-  recordingState.liveOscillators.push(osc);
- }
- // Original 8-bar tune with different note lengths and natural rests.
- const melody=[
-  [0,74,2],[2,78,1],[3,81,2],[5,78,1],
-  [6,76,2],[8,74,1],[9,71,3],
-  [12,74,1],[13,76,1],[14,78,2],[16,81,2],
-  [18,83,2],[20,81,1],[21,78,3],
-  [24,81,2],[26,83,1],[27,86,2],[29,83,1],
-  [30,81,2],[32,78,1],[33,76,3],
-  [36,78,1],[37,81,1],[38,79,2],[40,76,2],
-  [42,74,3],[45,74,3]
- ];
- const phrase=48;
- const chordRoots=[50,47,55,52,50,55,47,50];
+ const musicOut=ctxAudio.createGain();musicOut.gain.value=0.40;musicOut.connect(destination);musicOut.connect(ctxAudio.destination);
+ const tone=(n,t,l,g,w='sine',a=.012)=>{if(t<begin+duration-.03)scheduleTone(ctxAudio,musicOut,n,t,Math.min(l,begin+duration-t-.02),g,w,a)};
+ const melody=[[0,74,2],[2,78,1],[3,81,2],[5,78,1],[6,76,2],[8,74,1],[9,71,3],[12,74,1],[13,76,1],[14,78,2],[16,81,2],[18,83,2],[20,81,1],[21,78,3],[24,81,2],[26,83,1],[27,86,2],[29,83,1],[30,81,2],[32,78,1],[33,76,3],[36,78,1],[37,81,1],[38,79,2],[40,76,2],[42,74,3],[45,74,3]];
+ const phrase=48,chordRoots=[50,47,55,52,50,55,47,50];
  for(let cycle=0;cycle<Math.ceil(duration/(phrase*eighth));cycle++){
   const offset=cycle*phrase;
-  for(const [step,note,len] of melody){
-   const t=begin+(offset+step)*eighth;
-   if(t>=begin+duration-.05)break;
-   tone(note,t,eighth*len*.91,.14,'sine',.006);
-   tone(note+12,t,eighth*len*.48,.023,'triangle',.006);
-  }
-  for(let bar=0;bar<8;bar++){
-   const step=offset+bar*6;
-   const root=chordRoots[bar],t=begin+step*eighth;
-   if(t>=begin+duration-.05)break;
-   // Gentle waltz-style bass and chords, plus very light rhythmic bells.
-   tone(root,t,eighth*2.5,.050,'triangle');
-   tone(root+12,t+eighth*3,eighth*2,.024,'triangle');
-   tone(root+16,t+eighth*3,eighth*1.8,.018,'sine');
-   tone(root+19,t+eighth*3,eighth*1.8,.018,'sine');
-   tone(93,t+eighth*2,eighth*.22,.009,'sine',.003);
-   tone(93,t+eighth*5,eighth*.22,.009,'sine',.003);
-  }
+  for(const [step,note,len] of melody){const t=begin+(offset+step)*eighth;if(t>=begin+duration-.05)break;tone(note,t,eighth*len*.91,.14,'sine',.006);tone(note+12,t,eighth*len*.48,.023,'triangle',.006);}
+  for(let bar=0;bar<8;bar++){const step=offset+bar*6,root=chordRoots[bar],t=begin+step*eighth;if(t>=begin+duration-.05)break;tone(root,t,eighth*2.5,.050,'triangle');tone(root+12,t+eighth*3,eighth*2,.024,'triangle');tone(root+16,t+eighth*3,eighth*1.8,.018,'sine');tone(root+19,t+eighth*3,eighth*1.8,.018,'sine');tone(93,t+eighth*2,eighth*.22,.009,'sine',.003);tone(93,t+eighth*5,eighth*.22,.009,'sine',.003);}
  }
+}
+function playDreidelPop(ctxAudio,destination,duration){
+ const beat=0.26,begin=ctxAudio.currentTime+0.04;
+ const musicOut=ctxAudio.createGain();musicOut.gain.value=0.42;musicOut.connect(destination);musicOut.connect(ctxAudio.destination);
+ const tone=(n,t,l,g,w='triangle',a=.01)=>{if(t<begin+duration-.03)scheduleTone(ctxAudio,musicOut,n,t,Math.min(l,begin+duration-t-.02),g,w,a)};
+ const melody=[[0,76,1],[1,79,1],[2,81,2],[4,79,1],[5,76,1],[6,74,2],[8,76,1],[9,79,1],[10,81,2],[12,83,1],[13,81,1],[14,79,2]];
+ const bass=[50,50,55,57,50,47,55,57];
+ for(let cycle=0;cycle<Math.ceil(duration/(16*beat));cycle++){
+  const off=cycle*16;
+  for(const [step,note,len] of melody){const t=begin+(off+step)*beat;if(t>=begin+duration-.05)break;tone(note,t,beat*len*.88,.12,'triangle');tone(note+12,t,beat*len*.40,.018,'square');}
+  for(let bar=0;bar<8;bar++){const t=begin+(off+bar*2)*beat;if(t>=begin+duration-.05)break;const root=bass[bar];tone(root,t,beat*.95,.055,'sawtooth');tone(root+7,t+beat,beat*.85,.03,'triangle');tone(95,t+beat*.5,beat*.10,.012,'sine',.004);}
+ }
+}
+function playLightsParty(ctxAudio,destination,duration){
+ const beat=0.22,begin=ctxAudio.currentTime+0.04;
+ const musicOut=ctxAudio.createGain();musicOut.gain.value=0.40;musicOut.connect(destination);musicOut.connect(ctxAudio.destination);
+ const tone=(n,t,l,g,w='sine',a=.008)=>{if(t<begin+duration-.03)scheduleTone(ctxAudio,musicOut,n,t,Math.min(l,begin+duration-t-.02),g,w,a)};
+ const melody=[[0,74,1],[1,76,1],[2,78,1],[3,81,1],[4,78,1],[5,76,1],[6,74,2],[8,76,1],[9,78,1],[10,81,1],[11,83,1],[12,81,1],[13,78,1],[14,76,2]];
+ const chords=[[50,57,62],[55,62,67],[57,64,69],[50,57,62]];
+ for(let cycle=0;cycle<Math.ceil(duration/(16*beat));cycle++){
+  const off=cycle*16;
+  for(const [step,note,len] of melody){const t=begin+(off+step)*beat;if(t>=begin+duration-.05)break;tone(note,t,beat*len*.9,.11,'sine');tone(note+12,t,beat*len*.35,.016,'triangle');}
+  for(let bar=0;bar<4;bar++){const t=begin+(off+bar*4)*beat;if(t>=begin+duration-.05)break;for(const [idx,n] of chords[bar].entries()){tone(n,t+idx*beat*.15,beat*2.8,.024,'triangle');} tone(chords[bar][0]-12,t,beat*1.2,.05,'square'); tone(95,t+beat*2,beat*.15,.012,'sine',.004);}
+ }
+}
+function playSelectedMelody(ctxAudio,destination,duration){
+ const choice=($('#melodyStyle')?.value)||'bellsDance';
+ if(choice==='dreidelPop') return playDreidelPop(ctxAudio,destination,duration);
+ if(choice==='lightsParty') return playLightsParty(ctxAudio,destination,duration);
+ return playBellsDance(ctxAudio,destination,duration);
 }
 function recordButtonState(){
  const recording=recordingState.phase==='recording',busy=recordingState.phase==='countdown'||recordingState.phase==='stopping';
@@ -286,6 +301,7 @@ function recordButtonState(){
  button.disabled=!state.running||busy;
  $('#recordLength').disabled=recording||busy;
  $('#recordMusic').disabled=recording||busy;
+ $('#melodyStyle').disabled=recording||busy||!$('#recordMusic').checked;
  $('#recordMic').disabled=recording||busy;
 }
 async function beginVideoRecording(){
@@ -339,7 +355,7 @@ async function beginVideoRecording(){
   recordingState.recorder.start(500);
   recordingState.startedAt=performance.now();recordingState.phase='recording';
   $('#flipButton').disabled=true;
-  if(wantMusic&&recordingState.audioContext){playOriginalMelody(recordingState.audioContext,recordingState.destination,recordingState.maxSeconds);}
+  if(wantMusic&&recordingState.audioContext){playSelectedMelody(recordingState.audioContext,recordingState.destination,recordingState.maxSeconds);}
   recordButtonState();
   recordingState.tickTimer=setInterval(()=>{
     const elapsed=(performance.now()-recordingState.startedAt)/1000;
@@ -399,3 +415,6 @@ window.addEventListener('pagehide',()=>{
  if(recordingState.phase==='recording')stopVideoRecording();
  else cleanupRecordMedia();
 });
+
+recordButtonState();
+$('#melodyStyle').disabled=!$('#recordMusic').checked;

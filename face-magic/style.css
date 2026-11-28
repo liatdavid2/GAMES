@@ -157,3 +157,5 @@ button:disabled {opacity:.48;cursor:not-allowed}
 @keyframes record-pulse{50%{filter:brightness(1.22)}}
 @media(max-width:700px){.record-panel{padding:6px 3px;gap:5px}.record-panel h2{font-size:11px}.record-settings{gap:4px;font-size:10px}.record-settings label{white-space:normal}.record-settings select{max-width:95px;padding:3px}.record-button{font-size:10px;min-height:35px;padding:5px 2px}.record-result{grid-template-columns:1fr}.record-result button{font-size:10px;padding:6px 2px}.record-status{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.record-button.is-recording{animation:none}}
+
+.anim-toggle{display:flex;align-items:center;gap:6px;background:#ffffff10;border:1px solid #ffffff24;border-radius:12px;padding:8px 10px;color:#fff;font-size:13px}.anim-toggle input{accent-color:#ffd35b} .record-settings select{background:#0d1e58;color:#fff;border:1px solid #ffffff33;border-radius:10px;padding:6px 8px;font:inherit} 
