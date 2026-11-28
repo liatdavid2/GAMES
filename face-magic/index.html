@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071333"><meta name="description" content="סטודיו צילום חנוכה עם קעקועים, כובעים וכתרים לכל המשפחה">
 <title>קסם חנוכה ✨ מצלמה לכולם</title>
-<link rel="stylesheet" href="style.css?v=hanukkah-8-glasses-clean">
+<link rel="stylesheet" href="style.css?v=hanukkah-9-recording">
 </head>
 <body>
 <main class="app">
@@ -13,6 +13,7 @@
     <div class="right-actions"><span id="facesPill" class="pill">📷 מוכנים?</span><button id="flipButton" class="mini" disabled aria-label="החלפת מצלמה" title="החלף מצלמה">🔄</button></div>
   </header>
 
+  <div class="studio-layout">
   <section id="controlPanel" class="controls" aria-label="עיצוב הפילטרים">
     <div class="menu-row">
       <div class="tabs" role="tablist" aria-label="קטגוריות">
@@ -21,12 +22,26 @@
         <button data-tab="headwear" role="tab" aria-selected="false">👑 כתרים וכובעים</button>
         <button data-tab="fun" role="tab" aria-selected="false">🥸 שפם ואפקטים</button>
       </div>
-      <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">⬆️ צמצום</button>
+      <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">◀️ סגירה</button>
       <div class="bottom-actions">
-        <button id="saveButton" class="capture" disabled>📸 שמירה</button>
-        <button id="shareButton" class="share" disabled>💌 שיתוף</button>
+        <button id="saveButton" class="capture" disabled>📸 שמירת תמונה</button>
+        <button id="shareButton" class="share" disabled>💌 שיתוף תמונה</button>
       </div>
     </div>
+    <section class="record-panel" aria-label="הקלטת סרטון חנוכה">
+      <h2>🎬 סרטון חנוכה עם מוזיקה</h2>
+      <div class="record-settings">
+        <label>אורך <select id="recordLength" aria-label="אורך הסרטון"><option value="15">15 שניות</option><option value="30">30 שניות</option></select></label>
+        <label><input id="recordMusic" type="checkbox" checked> 🎶 מנגינה</label>
+        <label><input id="recordMic" type="checkbox"> 🎤 קול שלנו</label>
+      </div>
+      <button id="recordButton" class="record-button" disabled>🔴 התחלת הקלטה</button>
+      <div id="recordStatus" class="record-status" role="status" aria-live="polite">אפשר להקליט אחרי הפעלת המצלמה</div>
+      <div id="recordResult" class="record-result" hidden>
+        <button id="downloadVideoButton" class="capture">⬇️ שמירת וידאו</button>
+        <button id="shareVideoButton" class="share">💌 שיתוף וידאו</button>
+      </div>
+    </section>
     <div id="optionArea" class="option-area">
       <div id="choices" class="choices" aria-label="אפשרויות עיצוב"></div>
       <div class="second-row">
@@ -56,6 +71,7 @@
     <section id="loading" class="loading" hidden role="status" aria-live="polite">טוענים זיהוי פנים... ✨</section>
     <div id="errorBox" class="error-box" hidden><strong>זיהוי הפנים עדיין לא מוכן</strong><p id="errorDetails"></p><button id="retryButton">🔁 נסו שוב</button></div>
   </section>
+  </div>
 </main>
-<script type="module" src="app.js?v=hanukkah-8-glasses-clean"></script>
+<script type="module" src="app.js?v=hanukkah-9-recording"></script>
 </body></html>

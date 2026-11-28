@@ -13,7 +13,7 @@ const DATA = {
   ['tattoo_shield','מגן חנוכה'],['tattoo_lion','אריה זהוב'],
   ['tattoo_menorah_gold','חנוכייה זהובה'],['tattoo_torch','לפיד האור'],['tattoo_coins','דמי חנוכה']
  ],
- glasses:[['none','בלי משקפיים',null,'🚫'],['glasses_star','משקפי כוכבים'],['glasses_dreidel','משקפי סביבונים'],['glasses_rainbow','משקפי קשת'],['glasses_menorah','משקפי חנוכייה']],
+ glasses:[['none','בלי משקפיים',null,'🚫'],['glasses_classic','משקפי שמש קלאסיים'],['glasses_star','משקפי שמש זהב וכוכבים'],['glasses_dreidel','משקפי סביבונים כחולים'],['glasses_rainbow','משקפי שמש קשת'],['glasses_menorah','משקפי חנוכייה זהובים'],['glasses_royal','משקפי נסיכה'],['glasses_pink','משקפי לבבות']],
  headwear:[['none','בלי כובע',null,'🚫'],['crown_princess_star','כתר נסיכת חנוכה'],['headband_fairy_hanukkah','קשת פיית חנוכה'],['hat_rainbow_magic','כובע קשת קסום'],['headband_princess_rainbow','קשת נסיכות וסביבונים'],['crown_menorah','כתר חנוכייה'],['crown_star','כתר מגן דוד'],['crown_candles','כתר נרות'],['hat_magic','כובע קסמים'],['kippah','כיפה חגיגית'],['headband_dreidel','קשת סביבונים']],
  fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆']]
 };
@@ -57,7 +57,7 @@ function faceEffects(landmarks,i,now){
  }
  if(state.glasses!=='none'){
    const eyeCenterX=(leftEye.x+rightEye.x)/2,eyeCenterY=(leftEye.y+rightEye.y)/2;
-   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.44*state.headwearSize,0,rot,true);
+   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.27*state.headwearSize,0,rot,true);
  }
  if(state.headwear!=='none'){
    // Larger headgear follows the face; sticker sits above the forehead.
@@ -81,7 +81,7 @@ function draw(now=0){
  const cw=canvas.width,ch=canvas.height,vw=video.videoWidth,vh=video.videoHeight;
  ctx.fillStyle='#060b1d';ctx.fillRect(0,0,cw,ch);
  // Cover entire screen while matching MediaPipe coordinate system to cropped video.
- const scale=Math.max(cw/vw,ch/vh),dx=(cw-vw*scale)/2,dy=(ch-vh*scale)/2;
+ const scale=Math.min(cw/vw,ch/vh),dx=(cw-vw*scale)/2,dy=(ch-vh*scale)/2;
  ctx.save();ctx.translate(dx,dy);ctx.scale(scale,scale);
  if(state.facing==='user'){ctx.translate(vw,0);ctx.scale(-1,1);}
  ctx.drawImage(video,0,0,vw,vh);
@@ -117,7 +117,8 @@ $('#toggleOptions').addEventListener('click',()=>{
  area.hidden=!area.hidden;
  const expanded=!area.hidden;
  $('#toggleOptions').setAttribute('aria-expanded',String(expanded));
- $('#toggleOptions').textContent=expanded?'⬆️ צמצום':'⬇️ בחירה';
+ $('#toggleOptions').textContent=expanded?'◀️ סגירה':'▶️ פתיחה';
+ $('#controlPanel').classList.toggle('sidebar-collapsed',!expanded);
  resizeCanvas();
 });
 function stop(){state.stream?.getTracks().forEach(t=>t.stop());state.stream=null;}
@@ -181,10 +182,10 @@ async function setupFaceModel(){
 }
 function cameraError(e){if(!window.isSecureContext)return 'פתחו דרך GitHub Pages בכתובת https:// ולא כקובץ file://';if(e.name==='NotAllowedError')return 'המצלמה חסומה: אפשרו גישה למצלמה בהגדרות האתר.';return String(e.message||e);}
 $('#startButton').addEventListener('click',async()=>{$('#startButton').disabled=true;
- try{if(!navigator.mediaDevices?.getUserMedia)throw Error('נדרש HTTPS ודפדפן עם תמיכה במצלמה.');await openCam();state.running=true;$('#welcome').hidden=true;$('#saveButton').disabled=false;$('#shareButton').disabled=false;$('#flipButton').disabled=false;requestAnimationFrame(loop);void setupFaceModel();}
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error('נדרש HTTPS ודפדפן עם תמיכה במצלמה.');await openCam();state.running=true;$('#welcome').hidden=true;$('#saveButton').disabled=false;$('#shareButton').disabled=false;$('#flipButton').disabled=false;$('#recordButton').disabled=false;$('#recordStatus').textContent='מוכנים לסרטון חנוכה ✨';requestAnimationFrame(loop);void setupFaceModel();}
  catch(e){alert(cameraError(e));$('#startButton').disabled=false;}});
 $('#retryButton').addEventListener('click',()=>void setupFaceModel());
-$('#flipButton').addEventListener('click',async()=>{state.running=false;cancelAnimationFrame(frameHandle);const old=state.facing;state.facing=old==='user'?'environment':'user';try{await openCam();}catch(e){state.facing=old;try{await openCam();}catch(e2){alert(cameraError(e2));return;}}state.running=true;requestAnimationFrame(loop);});
+$('#flipButton').addEventListener('click',async()=>{if(recordingState.phase!=='idle')return;state.running=false;cancelAnimationFrame(frameHandle);const old=state.facing;state.facing=old==='user'?'environment':'user';try{await openCam();}catch(e){state.facing=old;try{await openCam();}catch(e2){alert(cameraError(e2));return;}}state.running=true;requestAnimationFrame(loop);});
 function photoBlob(){return new Promise((resolve,reject)=>{draw(performance.now());canvas.toBlob(blob=>blob?resolve(blob):reject(Error('לא ניתן להכין תמונה')),'image/png');});}
 async function savePhoto(){if(!state.running)return;try{const blob=await photoBlob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`hanukkah-magic-${Date.now()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){alert(e.message);}}
 $('#saveButton').addEventListener('click',savePhoto);
@@ -193,3 +194,176 @@ $('#shareButton').addEventListener('click',async()=>{if(!state.running)return;tr
  else await savePhoto();
  }catch(e){if(e.name!=='AbortError')alert('לא ניתן לשתף כרגע, השתמשו בשמירת תמונה.');}});
 window.addEventListener('pagehide',()=>{state.running=false;cancelAnimationFrame(frameHandle);stop();});
+
+
+// Original, short festive melody: synthesized live with Web Audio and mixed into the captured canvas stream.
+// No music files, third-party audio, microphone upload or background server are used.
+const recordingState={phase:'idle',recorder:null,stream:null,micStream:null,audioContext:null,destination:null,
+  liveOscillators:[],countdown:null,stopTimer:null,tickTimer:null,startedAt:0,maxSeconds:15,chunks:[],result:null,extension:'webm',mime:'video/webm'};
+function recordingStatus(message){$('#recordStatus').textContent=message;}
+function clearRecordTimers(){for(const name of ['countdown','stopTimer','tickTimer']){if(recordingState[name]!=null){clearTimeout(recordingState[name]);clearInterval(recordingState[name]);recordingState[name]=null;}}}
+function cleanupRecordMedia(){
+ clearRecordTimers();
+ for(const osc of recordingState.liveOscillators){try{osc.stop();}catch(e){}}
+ recordingState.liveOscillators.length=0;
+ try{recordingState.stream?.getTracks().forEach(t=>t.stop());}catch(e){}
+ try{recordingState.micStream?.getTracks().forEach(t=>t.stop());}catch(e){}
+ try{recordingState.audioContext?.close();}catch(e){}
+ recordingState.stream=null;recordingState.micStream=null;recordingState.audioContext=null;recordingState.destination=null;
+ $('#flipButton').disabled=!state.running;
+}
+function preferredRecordingMime(){
+ if(typeof MediaRecorder==='undefined')return null;
+ const candidates=[
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+  'video/mp4',
+  'video/webm;codecs=vp9,opus',
+  'video/webm;codecs=vp8,opus',
+  'video/webm'
+ ];
+ return candidates.find(type=>MediaRecorder.isTypeSupported(type))||null;
+}
+function hz(midi){return 440*Math.pow(2,(midi-69)/12);}
+function playOriginalMelody(ctxAudio,destination,duration){
+ const notes=[76,79,81,79,76,74,72,74,76,81,79,76,74,72,74,79,81,84,83,81,79,76,74,76,79,81,79,76,74,72,76,72];
+ const bass=[48,55,53,55];
+ const beat=0.23,begin=ctxAudio.currentTime+0.04;
+ const musicOut=ctxAudio.createGain();musicOut.gain.value=0.30;
+ musicOut.connect(destination);
+ // The local sound is played on the phone so the family can hear the backing track.
+ musicOut.connect(ctxAudio.destination);
+ function tone(note,start,length,gainValue,wave){
+  const osc=ctxAudio.createOscillator(),env=ctxAudio.createGain();osc.type=wave;osc.frequency.value=hz(note);
+  env.gain.setValueAtTime(0.0001,start);
+  env.gain.exponentialRampToValueAtTime(gainValue,start+0.014);
+  env.gain.exponentialRampToValueAtTime(0.0001,start+length);
+  osc.connect(env);env.connect(musicOut);osc.start(start);osc.stop(start+length+0.03);
+  recordingState.liveOscillators.push(osc);
+ }
+ for(let i=0;i<Math.ceil(duration/beat);i++){
+  const t=begin+i*beat;if(t>begin+duration-0.12)break;
+  tone(notes[i%notes.length],t,beat*.85,0.11,'sine');
+  if(i%4===0)tone(bass[Math.floor(i/8)%bass.length],t,beat*3.5,0.035,'triangle');
+  if(i%2===1)tone(notes[i%notes.length]+12,t,beat*.30,0.022,'sine');
+ }
+}
+function recordButtonState(){
+ const recording=recordingState.phase==='recording',busy=recordingState.phase==='countdown'||recordingState.phase==='stopping';
+ const button=$('#recordButton');button.classList.toggle('is-recording',recording);
+ button.textContent=recording?'⏹ סיום הקלטה':busy?'⏳ מתכוננים...':'🔴 התחלת הקלטה';
+ button.disabled=!state.running||busy;
+ $('#recordLength').disabled=recording||busy;
+ $('#recordMusic').disabled=recording||busy;
+ $('#recordMic').disabled=recording||busy;
+}
+async function beginVideoRecording(){
+ if(recordingState.phase!=='idle'||!state.running)return;
+ if(typeof canvas.captureStream!=='function'||typeof MediaRecorder==='undefined'){
+  recordingStatus('הדפדפן הזה לא תומך בהקלטת וידאו. נסו Chrome או Safari עדכניים.');return;
+ }
+ const mime=preferredRecordingMime();
+ if(!mime){recordingStatus('לא נמצא פורמט הקלטת וידאו שהדפדפן תומך בו.');return;}
+ recordingState.phase='countdown';recordButtonState();
+ recordingState.result=null;$('#recordResult').hidden=true;
+ recordingState.maxSeconds=Number($('#recordLength').value)||15;
+ recordingState.mime=mime;recordingState.extension=mime.includes('mp4')?'mp4':'webm';
+ const wantMusic=$('#recordMusic').checked,wantMic=$('#recordMic').checked;
+ try{
+  // Create and resume audio on the real user click, before the countdown, for iOS support.
+  if(wantMusic||wantMic){
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)throw new Error('אין תמיכה בהקלטת שמע בדפדפן');
+   recordingState.audioContext=new AC();
+   await recordingState.audioContext.resume();
+   recordingState.destination=recordingState.audioContext.createMediaStreamDestination();
+  }
+  if(wantMic){
+   try{
+    recordingStatus('🎤 מבקשים אישור למיקרופון...');
+    recordingState.micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+    const source=recordingState.audioContext.createMediaStreamSource(recordingState.micStream);
+    source.connect(recordingState.destination);
+   }catch(err){
+    // Continue recording with music/video even when microphone is denied.
+    recordingStatus('המיקרופון לא אושר. נמשיך בלי קול מהמשתתפים.');
+   }
+  }
+  for(let seconds=3;seconds>0;seconds--){
+   if(recordingState.phase!=='countdown')return;
+   recordingStatus(`מתחילים בעוד ${seconds}... 🎬`);
+   await new Promise(resolve=>{recordingState.countdown=setTimeout(resolve,1000);});
+  }
+  if(!state.running)throw new Error('המצלמה אינה פעילה');
+  const capture=canvas.captureStream(24);
+  const tracks=[...capture.getVideoTracks()];
+  if(recordingState.destination)tracks.push(...recordingState.destination.stream.getAudioTracks());
+  recordingState.stream=new MediaStream(tracks);
+  // Some devices claim MP4 support but reject the constructed stream; the error is surfaced.
+  recordingState.recorder=new MediaRecorder(recordingState.stream,{mimeType:mime,videoBitsPerSecond:2400000});
+  recordingState.chunks=[];
+  recordingState.recorder.ondataavailable=e=>{if(e.data?.size)recordingState.chunks.push(e.data);};
+  recordingState.recorder.onerror=e=>{console.error('Recording error',e);recordingStatus('אירעה תקלה בהקלטה. נסו שוב.');if(recordingState.phase==='recording')stopVideoRecording();};
+  recordingState.recorder.onstop=finishVideoRecording;
+  recordingState.recorder.start(500);
+  recordingState.startedAt=performance.now();recordingState.phase='recording';
+  $('#flipButton').disabled=true;
+  if(wantMusic&&recordingState.audioContext){playOriginalMelody(recordingState.audioContext,recordingState.destination,recordingState.maxSeconds);}
+  recordButtonState();
+  recordingState.tickTimer=setInterval(()=>{
+    const elapsed=(performance.now()-recordingState.startedAt)/1000;
+    recordingStatus(`🔴 מקליטים ${Math.min(recordingState.maxSeconds,Math.floor(elapsed))}/${recordingState.maxSeconds} שניות`);
+  },250);
+  recordingStatus(`🔴 מקליטים 0/${recordingState.maxSeconds} שניות`);
+  recordingState.stopTimer=setTimeout(stopVideoRecording,recordingState.maxSeconds*1000);
+ }catch(e){
+  console.error('Could not start recording',e);
+  recordingStatus('לא ניתן להתחיל הקלטה: '+String(e?.message||e));
+  recordingState.phase='idle';cleanupRecordMedia();recordButtonState();
+ }
+}
+function stopVideoRecording(){
+ if(recordingState.phase!=='recording')return;
+ recordingState.phase='stopping';clearRecordTimers();recordButtonState();
+ recordingStatus('מכינים את הסרטון לשמירה...');
+ try{recordingState.recorder?.stop();}catch(e){
+  recordingStatus('לא הצלחנו לסיים את ההקלטה: '+String(e.message||e));
+  recordingState.phase='idle';cleanupRecordMedia();recordButtonState();
+ }
+}
+function finishVideoRecording(){
+ const chunks=recordingState.chunks;
+ if(chunks.length){
+  const blob=new Blob(chunks,{type:recordingState.recorder?.mimeType||recordingState.mime});
+  recordingState.result={blob,extension:recordingState.extension};
+  $('#recordResult').hidden=false;
+  recordingStatus(`✅ הסרטון מוכן! ${(blob.size/1048576).toFixed(1)} MB — אפשר לשמור או לשתף.`);
+ }else{recordingStatus('לא התקבל וידאו מההקלטה. נסו שוב.');}
+ recordingState.phase='idle';cleanupRecordMedia();recordButtonState();
+}
+function videoFile(){
+ const result=recordingState.result;
+ if(!result)throw new Error('עדיין אין סרטון שמור');
+ return new File([result.blob],`hanukkah-magic-${Date.now()}.${result.extension}`,{type:result.blob.type});
+}
+function downloadVideo(){
+ if(!recordingState.result)return;
+ const file=videoFile(),url=URL.createObjectURL(file),a=document.createElement('a');
+ a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ recordingStatus('הסרטון הועבר להורדות. אם הוא לא נשמר בטלפון, נסו שיתוף וידאו.');
+}
+async function shareVideo(){
+ if(!recordingState.result)return;
+ const file=videoFile();
+ try{
+  if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({files:[file],title:'חנוכה שמח!'});
+  else downloadVideo();
+ }catch(err){if(err?.name!=='AbortError')recordingStatus('שיתוף אינו נתמך במכשיר; השתמשו בשמירת וידאו.');}
+}
+$('#recordButton').addEventListener('click',()=>recordingState.phase==='recording'?stopVideoRecording():beginVideoRecording());
+$('#downloadVideoButton').addEventListener('click',downloadVideo);
+$('#shareVideoButton').addEventListener('click',shareVideo);
+window.addEventListener('pagehide',()=>{
+ if(recordingState.phase==='recording')stopVideoRecording();
+ else cleanupRecordMedia();
+});
