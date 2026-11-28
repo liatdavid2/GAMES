@@ -17,7 +17,7 @@ const DATA = {
  headwear:[['none','בלי כובע',null,'🚫'],['crown_princess_star','כתר נסיכת חנוכה'],['headband_fairy_hanukkah','קשת פיית חנוכה'],['hat_rainbow_magic','כובע קשת קסום'],['headband_princess_rainbow','קשת נסיכות וסביבונים'],['crown_menorah','כתר חנוכייה'],['crown_star','כתר מגן דוד'],['crown_candles','כתר נרות'],['hat_magic','כובע קסמים'],['kippah','כיפה חגיגית'],['headband_dreidel','קשת סביבונים']],
  fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆']]
 };
-const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,tattooPosition:'both',animateAssets:true,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
+const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'both',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
 const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
 for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${name.startsWith('glasses_')?'svg':'png'}`;imgs[name]=im;}
@@ -34,8 +34,8 @@ function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{cons
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;tabs();}));
 $('#tattooSize').addEventListener('input',e=>state.tattooSize=Number(e.target.value)/100);
 $('#headwearSize').addEventListener('input',e=>state.headwearSize=Number(e.target.value)/100);
+$('#glassesSize').addEventListener('input',e=>state.glassesSize=Number(e.target.value)/100);
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
-$('#animateToggle').addEventListener('change',e=>state.animateAssets=e.target.checked);
 $('#recordMusic').addEventListener('change',()=>{const enabled=$('#recordMusic').checked;$('#melodyStyle').disabled=!enabled;});
 $('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';tabs();});
 tabs();
@@ -49,6 +49,36 @@ function moustache(x,y,w,tilt,kind){
  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);const grad=ctx.createLinearGradient(0,-.2,.55,.25);grad.addColorStop(0,palette[0]);grad.addColorStop(1,palette[1]);ctx.fillStyle=grad;ctx.strokeStyle='#fff8d2';ctx.lineWidth=.018;
  ctx.beginPath();ctx.moveTo(0,-.04);ctx.bezierCurveTo(.12,-.22,.28,-.23,.43,-.13);ctx.bezierCurveTo(.54,-.11,.54,-.26,.61,-.3);ctx.bezierCurveTo(.7,-.15,.62,.10,.41,.17);ctx.bezierCurveTo(.23,.26,.12,.05,0,.07);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  ctx.restore();if(kind==='moustache_dreidel'){imageAt('tattoo_dreidels',x-w*.44,y-w*.1,w*.34,0,tilt,true);imageAt('tattoo_dreidels',x+w*.44,y-w*.1,w*.34,0,tilt,true);}if(kind==='moustache_fire'){sparkle(x-w*.56,y-w*.3,w*.07,0);sparkle(x+w*.55,y-w*.3,w*.07,0);}}
+// Headwear is anchored by its lower edge to the hairline, not by its center.
+// Do not pass through imageAt(..., keepInFrame=true): the latter's vertical
+// clamping used to move tall tiaras down onto eyes when a face was near an edge.
+const headwearPlacement={
+ crown_menorah:{width:1.27,below:.02},
+ crown_star:{width:1.24,below:.02},
+ crown_candles:{width:1.24,below:.03},
+ crown_princess_star:{width:.94,below:.075},
+ headband_fairy_hanukkah:{width:.91,below:.09},
+ headband_princess_rainbow:{width:.95,below:.095},
+ headband_dreidel:{width:1.22,below:.055},
+ hat_magic:{width:1.16,below:.07},
+ hat_rainbow_magic:{width:.98,below:.08},
+ kippah:{width:1.02,below:.015}
+};
+function drawHeadwear(name,headX,hairlineY,faceW,faceH,angle,size){
+ const im=asset(name);if(!im)return;
+ const placement=headwearPlacement[name]||{width:1.15,below:.04};
+ const artW=faceW*placement.width*size;
+ const artH=artW*im.naturalHeight/im.naturalWidth;
+ // Anchor the last visible edge at the hairline (slightly below for headbands).
+ // Limited upward fit adjustment helps close-up selfies without forcing art down.
+ const baseY=hairlineY+faceH*placement.below;
+ const available=Math.max(0,baseY-8);
+ const fitFactor=Math.max(.58,Math.min(1,available/Math.max(1,artH)));
+ const finalW=artW*fitFactor, finalH=artH*fitFactor;
+ ctx.save();ctx.translate(headX,baseY);ctx.rotate(angle);
+ ctx.drawImage(im,-finalW/2,-finalH,finalW,finalH);
+ ctx.restore();
+}
 function faceEffects(landmarks,i,now){
  const left=pos(landmarks,234),right=pos(landmarks,454),forehead=pos(landmarks,10),chin=pos(landmarks,152),leftEye=pos(landmarks,33),rightEye=pos(landmarks,263),nose=pos(landmarks,2);
  const width=span(left,right),height=span(forehead,chin),rot=Math.atan2(rightEye.y-leftEye.y,rightEye.x-leftEye.x);
@@ -69,16 +99,11 @@ function faceEffects(landmarks,i,now){
  }
  if(state.glasses!=='none'){
    const eyeCenterX=(leftEye.x+rightEye.x)/2,eyeCenterY=(leftEye.y+rightEye.y)/2;
-   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.27*state.headwearSize*(anim?1+0.015*Math.sin(now*.01+i):1),0,rot,true);
+   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.27*state.glassesSize*(anim?1+0.015*Math.sin(now*.01+i):1),0,rot,true);
  }
  if(state.headwear!=='none'){
-   let cy=forehead.y-height*(state.headwear==='kippah'?.33:.27);
-   const hw=width*(state.headwear==='hat_magic'?1.42:state.headwear==='kippah'?1.06:1.36)*state.headwearSize*(anim?1+0.03*Math.sin(now*.005+i):1);
-   imageAt(state.headwear,forehead.x,cy,hw,0,rot,true);
-   if(anim){
-     sparkle(forehead.x-hw*.22,cy-hw*.10,Math.max(3,hw*.022),glowPhase);
-     sparkle(forehead.x+hw*.24,cy-hw*.06,Math.max(3,hw*.018),-glowPhase);
-   }
+   const headX=(pos(landmarks,127).x+pos(landmarks,356).x)/2;
+   drawHeadwear(state.headwear,headX,forehead.y,width,height,rot,state.headwearSize);
  }
  if(state.moustache!=='none') moustache(nose.x,nose.y+height*.105,width*.59*state.headwearSize,rot,state.moustache);
  if(state.effect!=='none'){

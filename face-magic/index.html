@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071333"><meta name="description" content="סטודיו צילום חנוכה עם קעקועים, כובעים וכתרים לכל המשפחה">
 <title>קסם חנוכה ✨ מצלמה לכולם</title>
-<link rel="stylesheet" href="style.css?v=hanukkah-10-anim-music">
+<link rel="stylesheet" href="style.css?v=hanukkah-12-headwear-placement">
 </head>
 <body>
 <main class="app">
@@ -15,14 +15,26 @@
 
   <div class="studio-layout">
   <section id="controlPanel" class="controls" aria-label="עיצוב הפילטרים">
-    <div class="menu-row">
-      <div class="tabs" role="tablist" aria-label="קטגוריות">
+    <div class="menu-row compact-top">
+      <div class="quick-header">
+        <div class="mini-title">עיצוב מהיר</div>
+        <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">◀️ סגירה</button>
+      </div>
+      <div class="tabs compact-tabs" role="tablist" aria-label="קטגוריות">
         <button data-tab="tattoos" role="tab" aria-selected="true" class="selected">💙 קעקועים</button>
-        <button data-tab="glasses" role="tab" aria-selected="false">🕶️ משקפיים</button>
         <button data-tab="headwear" role="tab" aria-selected="false">👑 כתרים וכובעים</button>
+        <button data-tab="glasses" role="tab" aria-selected="false">🕶️ משקפיים</button>
         <button data-tab="fun" role="tab" aria-selected="false">🥸 שפם ואפקטים</button>
       </div>
-      <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">◀️ סגירה</button>
+      <fieldset class="position-set top-position" aria-label="מיקום קעקועים">
+        <legend>מיקום קעקוע</legend>
+        <label><input type="radio" name="tattooPosition" value="both" checked> שתי לחיים</label>
+        <label><input type="radio" name="tattooPosition" value="right"> לחי אחת</label>
+        <label><input type="radio" name="tattooPosition" value="forehead"> מצח</label>
+      </fieldset>
+      <div class="quick-actions">
+        <button id="resetButton" class="quiet">🧼 ניקוי</button>
+      </div>
       <div class="bottom-actions">
         <button id="saveButton" class="capture" disabled>📸 שמירת תמונה</button>
         <button id="shareButton" class="share" disabled>💌 שיתוף תמונה</button>
@@ -49,16 +61,10 @@
     </section>
     <div id="optionArea" class="option-area">
       <div id="choices" class="choices" aria-label="אפשרויות עיצוב"></div>
-      <div class="second-row">
-        <div class="scale-wrap"><label for="tattooSize">קעקועים</label><input id="tattooSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל הקעקועים"></div>
-        <div class="scale-wrap"><label for="headwearSize">כתרים וכובעים</label><input id="headwearSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל משקפיים, כתרים וכובעים"></div>
-        <fieldset class="position-set" aria-label="מיקום קעקועים">
-          <legend>מיקום קעקוע</legend>
-          <label><input type="radio" name="tattooPosition" value="both" checked> שתי לחיים</label>
-          <label><input type="radio" name="tattooPosition" value="right"> לחי אחת</label>
-          <label><input type="radio" name="tattooPosition" value="forehead"> מצח</label>
-        </fieldset>
-        <label class="anim-toggle"><input id="animateToggle" type="checkbox" checked> ✨ אנימציות עדינות</label><button id="resetButton" class="quiet">🧼 ניקוי</button>
+      <div class="second-row compact-second-row">
+        <div class="scale-wrap"><label for="tattooSize">גודל קעקועים</label><input id="tattooSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל הקעקועים"></div>
+        <div class="scale-wrap"><label for="headwearSize">גודל כתרים וכובעים</label><input id="headwearSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל הכתרים והכובעים"></div>
+        <div class="scale-wrap"><label for="glassesSize">גודל משקפיים</label><input id="glassesSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל המשקפיים"></div>
       </div>
     </div>
   </section>
@@ -78,5 +84,5 @@
   </section>
   </div>
 </main>
-<script type="module" src="app.js?v=hanukkah-10-anim-music"></script>
+<script type="module" src="app.js?v=hanukkah-12-headwear-placement"></script>
 </body></html>

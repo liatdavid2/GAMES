@@ -159,3 +159,53 @@ button:disabled {opacity:.48;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.record-button.is-recording{animation:none}}
 
 .anim-toggle{display:flex;align-items:center;gap:6px;background:#ffffff10;border:1px solid #ffffff24;border-radius:12px;padding:8px 10px;color:#fff;font-size:13px}.anim-toggle input{accent-color:#ffd35b} .record-settings select{background:#0d1e58;color:#fff;border:1px solid #ffffff33;border-radius:10px;padding:6px 8px;font:inherit} 
+
+
+/* Version 11: extra compact clear sidebar */
+.studio-layout>.controls{flex:0 0 clamp(198px,21vw,250px);width:clamp(198px,21vw,250px);padding:6px 6px 8px}
+.controls .menu-row.compact-top{gap:6px}
+.quick-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mini-title{font-size:11px;font-weight:800;color:#ffe7aa;letter-spacing:.2px}
+.controls .compact-tabs{grid-template-columns:1fr;gap:4px}
+.controls .compact-tabs button{min-height:30px;font-size:10px;padding:6px 4px;border-radius:9px}
+.top-position{margin:0;border:1px solid #ffffff2f;border-radius:9px;padding:4px 6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.top-position legend{font-size:10px;padding:0 3px}
+.top-position label{font-size:10px;display:flex;align-items:center;gap:4px}
+.quick-actions{display:flex;gap:6px}.quick-actions .quiet{width:100%;min-height:30px;padding:5px 8px}
+.controls .bottom-actions button{min-height:32px;font-size:11px;padding:6px 4px}
+.controls .record-panel{padding:7px 6px;gap:6px;margin-top:6px;margin-bottom:6px}
+.controls .record-panel h2{font-size:12px}
+.controls .record-settings{gap:5px;font-size:10px;justify-content:stretch}
+.controls .record-settings label{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;min-width:0;flex:1 1 100%}
+.controls .record-settings select{width:100%;max-width:none;padding:4px 6px;font-size:10px}
+.controls .record-button{min-height:34px;font-size:11px;padding:7px 4px}
+.controls .record-status{font-size:10px;min-height:14px}
+.controls .option-area{margin-top:2px}
+.controls .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 1px 2px}
+.controls .choice{height:78px;padding:3px 2px;border-radius:10px}
+.controls .choice img{height:46px}
+.controls .choice .icon{font-size:24px}
+.controls .choice span:last-child{font-size:9px;line-height:1.05}
+.controls .compact-second-row{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px}
+.controls .compact-second-row .scale-wrap{width:100%;min-width:0;max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.controls .compact-second-row .scale-wrap label{font-size:10px;font-weight:700;color:#ebf0ff}
+.controls .compact-second-row input[type=range]{width:100%}
+.anim-toggle{display:none!important}
+@media (max-width:700px){
+ .studio-layout>.controls{flex-basis:118px;width:118px;padding:4px 3px 6px}
+ .mini-title{font-size:9px}
+ .controls .compact-tabs button{min-height:26px;font-size:8px;padding:4px 2px}
+ .top-position{padding:3px 4px;gap:3px}
+ .top-position legend,.top-position label{font-size:8px}
+ .controls .bottom-actions button{min-height:26px;font-size:9px;padding:4px 2px}
+ .controls .record-panel h2{font-size:10px}
+ .controls .record-settings{font-size:9px;gap:3px}
+ .controls .record-settings select{font-size:9px;padding:3px 4px}
+ .controls .record-button{font-size:9px;min-height:31px}
+ .controls .record-status{font-size:9px}
+ .controls .choices{grid-template-columns:1fr;gap:4px}
+ .controls .choice{height:70px}
+ .controls .choice img{height:40px}
+ .controls .choice span:last-child{font-size:8px}
+ .controls .compact-second-row .scale-wrap label{font-size:8px}
+}
