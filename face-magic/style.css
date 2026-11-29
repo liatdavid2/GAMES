@@ -319,3 +319,7 @@ button:disabled {opacity:.48;cursor:not-allowed}
 /* v24: premium glasses, no background category. */
 .controls .compact-tabs {grid-template-columns:repeat(2,minmax(0,1fr));}
 .controls .choices .choice img {object-fit:contain;}
+
+/* Photo and video are captured at the original camera aspect ratio.
+   object-fit affects only the on-screen preview, never the saved pixels. */
+#stage { object-fit: contain !important; }

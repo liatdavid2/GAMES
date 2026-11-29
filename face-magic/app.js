@@ -154,10 +154,9 @@ function faceEffects(landmarks,i,now){
 function draw(now=0){
  if(!state.running||video.readyState<2||!video.videoWidth)return;
  const cw=canvas.width,ch=canvas.height,vw=video.videoWidth,vh=video.videoHeight;
- ctx.fillStyle='#060b1d';ctx.fillRect(0,0,cw,ch);
- // Cover entire screen while matching MediaPipe coordinate system to cropped video.
- const scale=Math.min(cw/vw,ch/vh),dx=(cw-vw*scale)/2,dy=(ch-vh*scale)/2;
- ctx.save();ctx.translate(dx,dy);ctx.scale(scale,scale);
+ // Render the *entire camera frame* into the export canvas (no letterbox or black bars).
+ // The exported image/video uses the camera's aspect ratio, independently of sidebar/layout.
+ ctx.save();ctx.scale(cw/vw,ch/vh);
  if(state.facing==='user'){ctx.translate(vw,0);ctx.scale(-1,1);}
  ctx.drawImage(video,0,0,vw,vh);
  if(state.faces?.faceLandmarks?.length){state.faces.faceLandmarks.forEach((lm,i)=>faceEffects(lm,i,now));}
@@ -172,16 +171,24 @@ function loop(now){if(!state.running)return;
  if(video.readyState>=2)draw(now);
  frameHandle=requestAnimationFrame(loop);
 }
-// Size Canvas to the camera region (not the full window) now that the controls are above it.
+// The canvas bitmap is the actual camera frame, not the size/shape of the browser panel.
+// The panel may have spare space around the camera, but exported PNG/video will not.
 function resizeCanvas(){
- const bounds=canvas.getBoundingClientRect();
- const ratio=Math.min(window.devicePixelRatio||1,2);
- const width=Math.max(1,Math.round(bounds.width*ratio));
- const height=Math.max(1,Math.round(bounds.height*ratio));
- if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
+ let width,height;
+ if(video.videoWidth>0 && video.videoHeight>0){
+  const shrink=Math.min(1,1920/Math.max(video.videoWidth,video.videoHeight));
+  width=Math.max(1,Math.round(video.videoWidth*shrink));
+  height=Math.max(1,Math.round(video.videoHeight*shrink));
+ }else{
+  // Before camera permission, use the panel size; the camera dimensions replace it immediately.
+  const bounds=$('#cameraZone').getBoundingClientRect();
+  width=Math.max(1,Math.round(bounds.width));
+  height=Math.max(1,Math.round(bounds.height));
+ }
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
 }
 window.addEventListener('resize',resizeCanvas);
-if('ResizeObserver' in window){new ResizeObserver(resizeCanvas).observe($('#cameraZone'));}
+video.addEventListener('resize',resizeCanvas);
 resizeCanvas();
 // Show/hide the selector to give more space to the camera without covering it.
 $('#toggleOptions').addEventListener('click',()=>{
@@ -198,6 +205,7 @@ async function openCam(){stop();const constraints={video:{facingMode:{ideal:stat
  let stream;try{stream=await navigator.mediaDevices.getUserMedia(constraints);}catch(e){if(e.name==='OverconstrainedError')stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e;}
  video.srcObject=stream;state.stream=stream;await video.play();
  if(!video.videoWidth)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('לא התקבלה תמונה מהמצלמה')),10000);video.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve();},{once:true});});
+ resizeCanvas(); // Crucial: recording and photo saving must use the new camera aspect ratio.
  state.faces=null;state.lastVideoTime=-1;
 }
 // Face tracking loader adapted from the user's working face-magic.zip (makeLandmarker).
