@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071333"><meta name="description" content="סטודיו צילום חנוכה עם קעקועים, כובעים וכתרים לכל המשפחה">
 <title>קסם חנוכה ✨ מצלמה לכולם</title>
-<link rel="stylesheet" href="style.css?v=hanukkah-15-no-music-no-header">
+<link rel="stylesheet" href="style.css?v=saveonly-hanukkah-17-jewelry-bg">
 </head>
 <body>
 <main class="app">
@@ -17,15 +17,12 @@
         <button id="flipButton" class="mini" disabled aria-label="החלפת מצלמה" title="החלף מצלמה">🔄</button>
         <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">◀ סגירה</button>
       </div>
-      <div class="second-row compact-second-row">
-        <div class="scale-wrap"><label for="tattooSize">גודל קעקועים</label><input id="tattooSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל הקעקועים"></div>
-        <div class="scale-wrap"><label for="headwearSize">גודל כתרים וכובעים</label><input id="headwearSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל הכתרים והכובעים"></div>
-        <div class="scale-wrap"><label for="glassesSize">גודל משקפיים</label><input id="glassesSize" type="range" min="60" max="180" value="105" step="5" aria-label="גודל המשקפיים"></div>
-      </div>
-      <div class="tabs compact-tabs" role="tablist" aria-label="קטגוריות">
+<div class="tabs compact-tabs" role="tablist" aria-label="קטגוריות">
         <button data-tab="tattoos" role="tab" aria-selected="true" class="selected">💙 קעקועים</button>
         <button data-tab="headwear" role="tab" aria-selected="false">👑 כתרים וכובעים</button>
         <button data-tab="glasses" role="tab" aria-selected="false">🕶️ משקפיים</button>
+        <button data-tab="jewelry" role="tab" aria-selected="false">💎 תכשיטי חנוכה</button>
+        <button data-tab="backgrounds" role="tab" aria-selected="false">🖼️ רקעים</button>
         <button data-tab="fun" role="tab" aria-selected="false">🥸 שפם ואפקטים</button>
       </div>
       <fieldset class="position-set top-position" aria-label="מיקום קעקועים">
@@ -38,8 +35,7 @@
         <button id="resetButton" class="quiet">🧼 ניקוי</button>
       </div>
       <div class="bottom-actions">
-        <button id="saveButton" class="capture" disabled>📸 שמירת תמונה</button>
-        <button id="shareButton" class="share" disabled>💌 שיתוף תמונה</button>
+        <button id="saveButton" class="capture" disabled>📸 שמור תמונה לטלפון</button>
       </div>
     </div>
     <div id="optionArea" class="option-area">
@@ -47,16 +43,14 @@
 
     </div>
     <section class="record-panel" aria-label="הקלטת סרטון חנוכה">
-      <h2>🎬 הקלטת וידאו</h2>
+      <h2>🎬 וידאו · עד 2 דקות</h2>
       <div class="record-settings">
-        <label>אורך <select id="recordLength" aria-label="אורך הסרטון"><option value="15">15 שניות</option><option value="30">30 שניות</option></select></label>
         <label><input id="recordMic" type="checkbox"> 🎤 קול שלנו</label>
       </div>
-      <button id="recordButton" class="record-button" disabled>🔴 התחלת הקלטה</button>
+      <button id="recordButton" class="record-button" disabled>🔴 הקלט וידאו</button>
       <div id="recordStatus" class="record-status" role="status" aria-live="polite">אפשר להקליט אחרי הפעלת המצלמה</div>
       <div id="recordResult" class="record-result" hidden>
-        <button id="downloadVideoButton" class="capture">⬇️ שמירת וידאו</button>
-        <button id="shareVideoButton" class="share">💌 שיתוף וידאו</button>
+        <button id="downloadVideoButton" class="capture">⬇️ שמור וידאו לטלפון</button>
       </div>
     </section>
 
@@ -77,5 +71,5 @@
   </section>
   </div>
 </main>
-<script type="module" src="app.js?v=hanukkah-15-no-music-no-header"></script>
+<script type="module" src="app.js?v=saveonly-hanukkah-17-jewelry-bg"></script>
 </body></html>

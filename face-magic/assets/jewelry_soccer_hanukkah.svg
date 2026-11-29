@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700">
+<defs><filter id="s"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#00153c" flood-opacity="0.4"/></filter></defs>
+<g filter="url(#s)">
+<path d="M120 180 C205 305 285 375 400 404 C515 375 595 305 680 180" fill="none" stroke="#ffd77c" stroke-width="18" stroke-linecap="round"/>
+<path d="M185 205 C255 295 315 338 400 365 C485 338 545 295 615 205" fill="none" stroke="#3f8cff" stroke-width="12" stroke-linecap="round"/>
+<g fill="#111" stroke="#fff" stroke-width="5"><circle cx="120" cy="180" r="22"/><circle cx="680" cy="180" r="22"/><circle cx="400" cy="418" r="60"/></g>
+<g fill="#fff"><path d="M120 166 l8 6 l-3 10 h-10 l-3-10z"/><path d="M680 166 l8 6 l-3 10 h-10 l-3-10z"/><path d="M400 393 l15 11 l-5 18 h-20 l-5-18z"/></g>
+<g fill="none" stroke="#ffd77c" stroke-width="8" stroke-linecap="round"><path d="M400 350 V318"/><path d="M386 335 H414"/></g>
+<g fill="#ffcf56" stroke="#fff6d5" stroke-width="3"><path d="M387 298 C378 284 391 268 392 256 C408 269 414 282 406 297 C413 292 422 295 426 303 C418 303 409 311 404 321 C398 311 391 304 387 298Z"/></g>
+</g></svg>

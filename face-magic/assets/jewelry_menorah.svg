@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700">
+<defs>
+<linearGradient id="g1" x1="0" x2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#d3a03c"/></linearGradient>
+<filter id="s"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#00163e" flood-opacity="0.45"/></filter>
+</defs>
+<g filter="url(#s)" fill="none" stroke="url(#g1)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+<path d="M110 160 C200 300 280 370 400 395 C520 370 600 300 690 160"/>
+<path d="M175 175 C255 280 305 325 400 345 C495 325 545 280 625 175" stroke-width="14" opacity=".9"/>
+</g>
+<g filter="url(#s)">
+<circle cx="110" cy="170" r="22" fill="#7ac9ff" stroke="#fff0c2" stroke-width="7"/>
+<circle cx="690" cy="170" r="22" fill="#7ac9ff" stroke="#fff0c2" stroke-width="7"/>
+<path d="M248 500 C250 455 293 435 320 460 C347 435 390 455 392 500" fill="none" stroke="url(#g1)" stroke-width="20" stroke-linecap="round"/>
+<path d="M552 500 C550 455 507 435 480 460 C453 435 410 455 408 500" fill="none" stroke="url(#g1)" stroke-width="20" stroke-linecap="round"/>
+<rect x="300" y="470" width="200" height="70" rx="26" fill="#153975" stroke="#fff0c2" stroke-width="8"/>
+<g transform="translate(400 505)">
+<path d="M0 20 V-20 M-38 20 V-12 M38 20 V-12 M-76 20 V0 M76 20 V0 M-114 20 V8 M114 20 V8" stroke="url(#g1)" stroke-width="10" stroke-linecap="round"/>
+<path d="M-126 20 H126" stroke="url(#g1)" stroke-width="10" stroke-linecap="round"/>
+<g fill="#ffd05e" stroke="#fff7d7" stroke-width="3">
+<path d="M0-32 C-10-50 6-63 6-76 C23-60 27-47 18-31 C26-38 37-34 40-25 C31-25 20-17 14-6 C8-16 2-24 0-32Z"/>
+<path d="M-38-24 C-46-37 -33-48 -33-58 C-19-46 -16-36 -24-24 C-17-29 -9-26 -7-18 C-15-18 -22-12 -27-3 C-30-10 -35-17 -38-24Z"/>
+<path d="M38-24 C30-37 43-48 43-58 C57-46 60-36 52-24 C59-29 67-26 69-18 C61-18 54-12 49-3 C46-10 41-17 38-24Z"/>
+</g>
+</g>
+<g fill="#7ccaff" stroke="#fff0c2" stroke-width="6">
+<path d="M110 210 l16 26 l30 8 l-20 22 l3 30 l-29-13 l-29 13 l3-30 l-20-22 l30-8 z"/>
+<path d="M690 210 l16 26 l30 8 l-20 22 l3 30 l-29-13 l-29 13 l3-30 l-20-22 l30-8 z"/>
+</g>
+</g></svg>

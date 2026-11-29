@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<rect width="1080" height="1920" fill="none"/>
+<rect x="24" y="24" width="1032" height="1872" rx="76" fill="none" stroke="#90c7ff" stroke-width="20"/>
+<rect x="54" y="54" width="972" height="1812" rx="58" fill="none" stroke="#ffe089" stroke-width="8"/>
+<g fill="#ffd76c" stroke="#fff7d8" stroke-width="4">
+<path d="M130 140 l16 24 l28 8 l-18 20 l4 28 l-30-13 l-30 13 l4-28 l-18-20 l28-8z"/>
+<path d="M950 140 l16 24 l28 8 l-18 20 l4 28 l-30-13 l-30 13 l4-28 l-18-20 l28-8z"/>
+<path d="M130 1780 l16 24 l28 8 l-18 20 l4 28 l-30-13 l-30 13 l4-28 l-18-20 l28-8z"/>
+<path d="M950 1780 l16 24 l28 8 l-18 20 l4 28 l-30-13 l-30 13 l4-28 l-18-20 l28-8z"/>
+</g>
+<g fill="#94d6ff" stroke="#fff8da" stroke-width="6">
+<circle cx="290" cy="118" r="15"/><circle cx="390" cy="88" r="13"/><circle cx="690" cy="88" r="13"/><circle cx="790" cy="118" r="15"/>
+</g>
+<path d="M95 1680 C150 1575 265 1520 405 1525" fill="none" stroke="#9fcfff" stroke-width="8"/>
+<path d="M985 1680 C930 1575 815 1520 675 1525" fill="none" stroke="#9fcfff" stroke-width="8"/>
+<g fill="#0d306b" stroke="#ffe089" stroke-width="8"><rect x="315" y="1752" width="450" height="100" rx="28"/></g>
+<text x="540" y="1815" font-size="50" font-family="Arial" font-weight="700" text-anchor="middle" fill="#ffe9b5">צילום משפחתי לחנוכה</text>
+</svg>

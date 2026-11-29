@@ -288,3 +288,26 @@ button:disabled {opacity:.48;cursor:not-allowed}
 .controls.sidebar-collapsed .quick-header .pill,.controls.sidebar-collapsed .quick-header .mini{display:none}
 .controls.sidebar-collapsed .quick-header .menu-toggle{writing-mode:vertical-rl;min-height:80px;width:100%}
 .controls.sidebar-collapsed .compact-second-row,.controls.sidebar-collapsed .top-position,.controls.sidebar-collapsed .quick-actions,.controls.sidebar-collapsed .record-panel{display:none}
+
+/* v16: automatic sizing; controls visible without scrolling. */
+.controls .menu-row.compact-top{gap:4px}
+.controls .bottom-actions button{font-size:10px;min-height:32px}
+.controls .record-panel{padding:6px;margin-top:5px}
+.controls .record-settings{display:flex;justify-content:center}
+.controls .record-settings label{display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:10px}
+.controls .record-button{font-size:11px;min-height:38px}
+.controls .option-area{max-height:clamp(175px,35dvh,360px)}
+@media(max-width:700px){.controls .option-area{max-height:clamp(135px,30dvh,275px)}.controls .bottom-actions button{font-size:9px}.controls .record-button{font-size:10px}}
+
+/* Save-only: one prominent action per media type. */
+.controls .menu-row .bottom-actions,.controls .record-result{display:grid;grid-template-columns:1fr}
+.controls .bottom-actions button,.controls .record-result button{width:100%;min-height:35px;font-size:11px}
+
+
+/* v17 jewelry + backgrounds */
+.controls .compact-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.controls .compact-tabs button{min-height:31px;font-size:9px;padding:4px 2px}
+.controls .option-area{max-height:clamp(120px,27dvh,220px)}
+.controls .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.controls .choice{height:66px}.controls .choice img{height:41px}.controls .choice span:last-child{font-size:8.6px}
+@media (max-width:700px){.controls .compact-tabs button{font-size:8px;min-height:30px}.controls .choice{height:72px}.controls .choice img{height:40px}.controls .option-area{max-height:clamp(130px,32dvh,260px)}}

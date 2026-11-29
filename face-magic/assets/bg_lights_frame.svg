@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<defs><linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#0f285f"/><stop offset="1" stop-color="#071737"/></linearGradient><filter id="gl"><feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#ffe18d" flood-opacity="0.9"/></filter></defs>
+<rect width="1080" height="1920" fill="none"/>
+<rect x="22" y="22" width="1036" height="1876" rx="70" fill="none" stroke="#87b9ff" stroke-width="20"/>
+<rect x="55" y="55" width="970" height="1810" rx="55" fill="none" stroke="#ffd46f" stroke-width="10"/>
+<g filter="url(#gl)">
+<circle cx="110" cy="120" r="18" fill="#ffd76d"/><circle cx="190" cy="95" r="14" fill="#87caff"/><circle cx="275" cy="126" r="16" fill="#fff2b3"/>
+<circle cx="970" cy="120" r="18" fill="#ffd76d"/><circle cx="890" cy="95" r="14" fill="#87caff"/><circle cx="805" cy="126" r="16" fill="#fff2b3"/>
+</g>
+<path d="M80 150 C300 30 780 30 1000 150" fill="none" stroke="#ffc85c" stroke-width="8" stroke-dasharray="2 28"/>
+<g stroke="#9dcbff" stroke-width="7" fill="none" opacity="0.75">
+<path d="M100 340 C135 250 210 215 305 220"/><path d="M980 340 C945 250 870 215 775 220"/>
+<path d="M100 1580 C170 1685 250 1715 330 1700"/><path d="M980 1580 C910 1685 830 1715 750 1700"/>
+</g>
+<g fill="#ffd96b" stroke="#fff7cb" stroke-width="4">
+<path d="M540 146 l18 26 l31 8 l-20 22 l4 31 l-33-15 l-33 15 l4-31 l-20-22 l31-8z"/>
+<path d="M170 1760 l13 20 l24 6 l-16 17 l4 23 l-25-11 l-25 11 l4-23 l-16-17 l24-6z"/>
+<path d="M910 1760 l13 20 l24 6 l-16 17 l4 23 l-25-11 l-25 11 l4-23 l-16-17 l24-6z"/>
+</g>
+<g fill="#0d2e70" stroke="#ffd46f" stroke-width="8"><rect x="380" y="1765" width="320" height="110" rx="30"/><text x="540" y="1833" font-size="54" font-family="Arial" font-weight="700" text-anchor="middle" fill="#ffe9b3">חנוכה שמח</text></g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700">
+<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#b6efff"/><stop offset="1" stop-color="#6b8cff"/></linearGradient><filter id="s"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#00153c" flood-opacity="0.45"/></filter></defs>
+<g filter="url(#s)">
+<path d="M125 190 C220 315 278 370 400 402 C522 370 580 315 675 190" fill="none" stroke="#f2d7ff" stroke-width="20" stroke-linecap="round"/>
+<path d="M175 205 C255 292 316 334 400 358 C484 334 545 292 625 205" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" opacity=".95"/>
+<g fill="#ffe8ff" stroke="#a06cff" stroke-width="7">
+<circle cx="125" cy="190" r="24"/><circle cx="675" cy="190" r="24"/>
+<circle cx="400" cy="422" r="62" fill="#d8ecff" stroke="#7d8cff" stroke-width="9"/>
+<circle cx="315" cy="382" r="20" fill="#f8d7ff"/><circle cx="485" cy="382" r="20" fill="#f8d7ff"/>
+<circle cx="255" cy="324" r="17" fill="#d6f0ff"/><circle cx="545" cy="324" r="17" fill="#d6f0ff"/>
+</g>
+<g fill="#ffef8a" stroke="#fff9da" stroke-width="4">
+<path d="M125 228 l14 20 l24 5 l-17 15 l4 23 l-25-10 l-25 10 l4-23 l-17-15 l24-5z"/>
+<path d="M675 228 l14 20 l24 5 l-17 15 l4 23 l-25-10 l-25 10 l4-23 l-17-15 l24-5z"/>
+<path d="M400 364 l18 27 l31 8 l-20 21 l4 31 l-33-15 l-33 15 l4-31 l-20-21 l31-8z"/>
+</g></g></svg>

@@ -11,16 +11,19 @@ const DATA = {
   ['tattoo_stars','כוכבים מנצנצים'],['tattoo_candle_dove','נר ויונה'],
   ['tattoo_star_trail','שובל אור'],['tattoo_dreidels','סביבונים כחולים'],
   ['tattoo_shield','מגן חנוכה'],['tattoo_lion','אריה זהוב'],
-  ['tattoo_menorah_gold','חנוכייה זהובה'],['tattoo_torch','לפיד האור'],['tattoo_coins','דמי חנוכה']
+  ['tattoo_menorah_gold','חנוכייה זהובה'],['tattoo_torch','לפיד האור'],['tattoo_coins','דמי חנוכה'],['tattoo_soccer_hanukkah','כדורגל חנוכה ⚽']
  ],
- glasses:[['none','בלי משקפיים',null,'🚫'],['glasses_classic','משקפי שמש קלאסיים'],['glasses_star','משקפי שמש זהב וכוכבים'],['glasses_dreidel','משקפי סביבונים כחולים'],['glasses_rainbow','משקפי שמש קשת'],['glasses_menorah','משקפי חנוכייה זהובים'],['glasses_royal','משקפי נסיכה'],['glasses_pink','משקפי לבבות']],
- headwear:[['none','בלי כובע',null,'🚫'],['crown_princess_star','כתר נסיכת חנוכה'],['headband_fairy_hanukkah','קשת פיית חנוכה'],['hat_rainbow_magic','כובע קשת קסום'],['headband_princess_rainbow','קשת נסיכות וסביבונים'],['crown_menorah','כתר חנוכייה'],['crown_star','כתר מגן דוד'],['crown_candles','כתר נרות'],['hat_magic','כובע קסמים'],['kippah','כיפה חגיגית'],['headband_dreidel','קשת סביבונים']],
- fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆']]
+ glasses:[['none','בלי משקפיים',null,'🚫'],['glasses_classic','משקפי שמש קלאסיים'],['glasses_star','משקפי שמש זהב וכוכבים'],['glasses_dreidel','משקפי סביבונים כחולים'],['glasses_rainbow','משקפי שמש קשת'],['glasses_menorah','משקפי חנוכייה זהובים'],['glasses_royal','משקפי נסיכה'],['glasses_pink','משקפי לבבות'],['glasses_soccer_hanukkah','משקפי כדורגל ⚽']],
+ jewelry:[['none','בלי תכשיטים',null,'🚫'],['jewelry_menorah','שרשרת חנוכייה'],['jewelry_princess','תכשיטי נסיכה'],['jewelry_dreidel','תכשיטי סביבון'],['jewelry_soccer_hanukkah','תכשיטי כדורגל ⚽']],
+ headwear:[['none','בלי כובע',null,'🚫'],['crown_princess_star','כתר נסיכת חנוכה'],['headband_fairy_hanukkah','קשת פיית חנוכה'],['hat_rainbow_magic','כובע קשת קסום'],['headband_princess_rainbow','קשת נסיכות וסביבונים'],['crown_menorah','כתר חנוכייה'],['crown_star','כתר מגן דוד'],['crown_candles','כתר נרות'],['hat_magic','כובע קסמים'],['kippah','כיפה חגיגית'],['headband_dreidel','קשת סביבונים'],['headband_soccer_hanukkah','קשת כדורגל חנוכה ⚽']],
+ backgrounds:[['none','בלי רקע',null,'🚫'],['bg_lights_frame','מסגרת אורות'],['bg_palace_frame','רקע ארמון'],['bg_family_frame','רקע משפחתי'],['bg_soccer_frame','רקע כדורגל ⚽']],
+ fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆'],['effect_soccer_hanukkah','כדורי רגל זוהרים',null,'⚽']]
 };
-const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'both',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
-const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses].map(x=>x[0]).filter(x=>x!=='none'))];
+const state={tab:'tattoos',tattoo:'none',glasses:'none',jewelry:'none',background:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'both',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
+const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses,...DATA.jewelry,...DATA.backgrounds].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
-for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${name.startsWith('glasses_')?'svg':'png'}`;imgs[name]=im;}
+const assetExt=name=>((name.startsWith('glasses_')||name.startsWith('jewelry_')||name.startsWith('bg_')||name.endsWith('_soccer_hanukkah'))?'svg':'png');
+for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${assetExt(name)}`;imgs[name]=im;}
 const asset=(name)=>imgs[name]?.complete&&imgs[name]?.naturalWidth?imgs[name]:null;
 function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===state.tab);b.setAttribute('aria-selected',String(b.dataset.tab===state.tab));});
  const holder=$('#choices');holder.replaceChildren();
@@ -28,15 +31,12 @@ function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.
  for(const [id,label,_,fallback] of entries){const btn=document.createElement('button');btn.className='choice';btn.type='button';btn.dataset.id=id;btn.setAttribute('aria-label',label);
  const im=imgs[id];if(im){const thumb=document.createElement('img');thumb.src=im.src;thumb.alt='';btn.append(thumb);}else{const icon=document.createElement('span');icon.className='icon';icon.textContent=fallback||'✨';btn.append(icon);}
  const caption=document.createElement('span');caption.textContent=label;btn.append(caption);holder.append(btn);
- btn.addEventListener('click',()=>{if(state.tab==='tattoos')state.tattoo=id;else if(state.tab==='headwear')state.headwear=id;else if(state.tab==='glasses')state.glasses=id;else if(id==='none'){state.moustache='none';state.effect='none';}else if(id.startsWith('moustache'))state.moustache=id;else state.effect=state.effect===id?'none':id;refreshSelected();});}
+ btn.addEventListener('click',()=>{if(state.tab==='tattoos')state.tattoo=id;else if(state.tab==='headwear')state.headwear=id;else if(state.tab==='glasses')state.glasses=id;else if(state.tab==='jewelry')state.jewelry=id;else if(state.tab==='backgrounds')state.background=id;else if(id==='none'){state.moustache='none';state.effect='none';}else if(id.startsWith('moustache'))state.moustache=id;else state.effect=state.effect===id?'none':id;refreshSelected();});}
  refreshSelected();}
-function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{const id=b.dataset.id;const sel=state.tab==='tattoos'?state.tattoo===id:state.tab==='headwear'?state.headwear===id:state.tab==='glasses'?state.glasses===id:id.startsWith('effect')?state.effect===id:state.moustache===id;const selected=sel&&id!=='none';b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});}
+function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{const id=b.dataset.id;const sel=state.tab==='tattoos'?state.tattoo===id:state.tab==='headwear'?state.headwear===id:state.tab==='glasses'?state.glasses===id:state.tab==='jewelry'?state.jewelry===id:state.tab==='backgrounds'?state.background===id:id.startsWith('effect')?state.effect===id:state.moustache===id;const selected=sel&&id!=='none';b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;tabs();}));
-$('#tattooSize').addEventListener('input',e=>state.tattooSize=Number(e.target.value)/100);
-$('#headwearSize').addEventListener('input',e=>state.headwearSize=Number(e.target.value)/100);
-$('#glassesSize').addEventListener('input',e=>state.glassesSize=Number(e.target.value)/100);
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
-$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';tabs();});
+$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.jewelry='none';state.background='none';state.moustache='none';state.effect='none';tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
 function pos(l,i){return {x:l[i].x*video.videoWidth,y:l[i].y*video.videoHeight};}
@@ -55,28 +55,39 @@ const headwearPlacement={
  crown_menorah:{width:1.27,below:.02},
  crown_star:{width:1.24,below:.02},
  crown_candles:{width:1.24,below:.03},
- crown_princess_star:{width:.94,below:.075},
- headband_fairy_hanukkah:{width:.91,below:.09},
- headband_princess_rainbow:{width:.95,below:.095},
- headband_dreidel:{width:1.22,below:.055},
+ crown_princess_star:{width:1.12,below:.02},
+ headband_fairy_hanukkah:{width:1.35,below:.025},
+ headband_princess_rainbow:{width:1.35,below:.025},
+ headband_dreidel:{width:1.29,below:.025},
  hat_magic:{width:1.16,below:.07},
- hat_rainbow_magic:{width:.98,below:.08},
- kippah:{width:1.02,below:.015}
+ hat_rainbow_magic:{width:1.12,below:.025},
+ kippah:{width:1.10,below:.015},
+ headband_soccer_hanukkah:{width:1.36,below:.035}
 };
-function drawHeadwear(name,headX,hairlineY,faceW,faceH,angle,size){
+function drawHeadwear(name,headX,hairlineY,faceW,faceH,angle){
  const im=asset(name);if(!im)return;
- const placement=headwearPlacement[name]||{width:1.15,below:.04};
- const artW=faceW*placement.width*size;
- const artH=artW*im.naturalHeight/im.naturalWidth;
- // Anchor the last visible edge at the hairline (slightly below for headbands).
- // Limited upward fit adjustment helps close-up selfies without forcing art down.
+ const placement=headwearPlacement[name]||{width:1.20,below:.02};
+ // Bigger bows and crowns are allowed to extend beyond the upper frame edge.
+ // Clip any low-hanging art at the hairline so accessories never cover eyes.
+ const artW=faceW*placement.width;
+ const artH=artW*im.naturalHeight/Math.max(1,im.naturalWidth);
  const baseY=hairlineY+faceH*placement.below;
- const available=Math.max(0,baseY-8);
- const fitFactor=Math.max(.58,Math.min(1,available/Math.max(1,artH)));
- const finalW=artW*fitFactor, finalH=artH*fitFactor;
- ctx.save();ctx.translate(headX,baseY);ctx.rotate(angle);
- ctx.drawImage(im,-finalW/2,-finalH,finalW,finalH);
+ const isBand=name.startsWith('headband_');
+ ctx.save();
+ if(isBand){ctx.beginPath();ctx.rect(-video.videoWidth,-video.videoHeight*2,video.videoWidth*3,Math.max(1,baseY+faceH*.045+video.videoHeight*2));ctx.clip();}
+ ctx.translate(headX,baseY);ctx.rotate(angle);
+ ctx.drawImage(im,-artW/2,-artH,artW,artH);
  ctx.restore();
+}
+function drawJewelry(name,left,right,chin,faceW,faceH,angle){
+ const im=asset(name);if(!im)return;
+ const cx=(left.x+right.x)/2, cy=chin.y+faceH*0.48;
+ const artW=faceW*1.55, artH=artW*im.naturalHeight/Math.max(1,im.naturalWidth);
+ ctx.save(); ctx.translate(cx,cy); ctx.rotate(angle); ctx.drawImage(im,-artW/2,-artH*0.30,artW,artH); ctx.restore();
+}
+function drawBackgroundOverlay(name,cw,ch){
+ const im=asset(name); if(!im) return;
+ ctx.save(); ctx.drawImage(im,0,0,cw,ch); ctx.restore();
 }
 function faceEffects(landmarks,i,now){
  const left=pos(landmarks,234),right=pos(landmarks,454),forehead=pos(landmarks,10),chin=pos(landmarks,152),leftEye=pos(landmarks,33),rightEye=pos(landmarks,263),nose=pos(landmarks,2);
@@ -87,7 +98,7 @@ function faceEffects(landmarks,i,now){
    const targets=state.tattooPosition==='forehead'?[pos(landmarks,151)]:state.tattooPosition==='right'?[cheeks[0]]:cheeks;
    for(let j=0;j<targets.length;j++){
      let p=targets[j];
-     const baseW=width*(state.tattooPosition==='forehead'?.42:.57)*state.tattooSize;
+     const baseW=width*(state.tattooPosition==='forehead'?.38:.42);
      const w=baseW*pulse;
      imageAt(state.tattoo,p.x,p.y,w,0,rot+(j===1?-.06:.06),true);
      if(anim){
@@ -98,13 +109,16 @@ function faceEffects(landmarks,i,now){
  }
  if(state.glasses!=='none'){
    const eyeCenterX=(leftEye.x+rightEye.x)/2,eyeCenterY=(leftEye.y+rightEye.y)/2;
-   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.27*state.glassesSize*(anim?1+0.015*Math.sin(now*.01+i):1),0,rot,true);
+   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.18*(anim?1+0.015*Math.sin(now*.01+i):1),0,rot,true);
  }
  if(state.headwear!=='none'){
    const headX=(pos(landmarks,127).x+pos(landmarks,356).x)/2;
-   drawHeadwear(state.headwear,headX,forehead.y,width,height,rot,state.headwearSize);
+   drawHeadwear(state.headwear,headX,forehead.y,width,height,rot);
  }
- if(state.moustache!=='none') moustache(nose.x,nose.y+height*.105,width*.59*state.headwearSize,rot,state.moustache);
+ if(state.jewelry!=='none'){
+   drawJewelry(state.jewelry,left,right,chin,width,height,rot);
+ }
+ if(state.moustache!=='none') moustache(nose.x,nose.y+height*.105,width*.59,rot,state.moustache);
  if(state.effect!=='none'){
   const t=now*.001;
   for(let j=0;j<8;j++){
@@ -112,6 +126,7 @@ function faceEffects(landmarks,i,now){
    if(state.effect==='effect_stars')sparkle(xx,yy,Math.max(3,width*.035)*(1+.25*Math.sin(phase)),phase);
    if(state.effect==='effect_dreidel')imageAt('tattoo_dreidels',xx,yy,width*.27,0,phase,true);
    if(state.effect==='effect_coins')imageAt('tattoo_coins',xx,yy,width*.20,0,phase,true);
+   if(state.effect==='effect_soccer_hanukkah')imageAt('tattoo_soccer_hanukkah',xx,yy,width*.25,0,phase,true);
    if(state.effect==='effect_fireworks'){for(let k=0;k<7;k++){const a=k*Math.PI*2/7+phase;ctx.strokeStyle=k%2?'#ffe08b':'#8dcaff';ctx.lineWidth=Math.max(1,width*.013);ctx.beginPath();ctx.moveTo(xx+Math.cos(a)*width*.05,yy+Math.sin(a)*width*.05);ctx.lineTo(xx+Math.cos(a)*width*.22,yy+Math.sin(a)*width*.22);ctx.stroke();}}
   }
  }
@@ -127,6 +142,7 @@ function draw(now=0){
  ctx.drawImage(video,0,0,vw,vh);
  if(state.faces?.faceLandmarks?.length){state.faces.faceLandmarks.forEach((lm,i)=>faceEffects(lm,i,now));}
  ctx.restore();
+ if(state.background!=='none') drawBackgroundOverlay(state.background,cw,ch);
  // Greeting in picture and live preview. Draw after mirrored camera, so Hebrew remains readable.
  const fontSize=Math.max(23,Math.min(cw*.067,49));ctx.font=`900 ${fontSize}px system-ui, Arial`;ctx.textAlign='center';ctx.textBaseline='middle';
  const greetingY=ch-fontSize*0.9-12;ctx.shadowBlur=14;ctx.shadowColor='#ffb54c';ctx.lineWidth=Math.max(4,fontSize*.15);ctx.strokeStyle='#42245b';ctx.strokeText('✨ חנוכה שמח! ✨',cw/2,greetingY);ctx.fillStyle='#ffe5a0';ctx.fillText('✨ חנוכה שמח! ✨',cw/2,greetingY);ctx.shadowBlur=0;
@@ -222,23 +238,19 @@ async function setupFaceModel(){
 }
 function cameraError(e){if(!window.isSecureContext)return 'פתחו דרך GitHub Pages בכתובת https:// ולא כקובץ file://';if(e.name==='NotAllowedError')return 'המצלמה חסומה: אפשרו גישה למצלמה בהגדרות האתר.';return String(e.message||e);}
 $('#startButton').addEventListener('click',async()=>{$('#startButton').disabled=true;
- try{if(!navigator.mediaDevices?.getUserMedia)throw Error('נדרש HTTPS ודפדפן עם תמיכה במצלמה.');await openCam();state.running=true;$('#welcome').hidden=true;$('#saveButton').disabled=false;$('#shareButton').disabled=false;$('#flipButton').disabled=false;$('#recordButton').disabled=false;$('#recordStatus').textContent='מוכנים לסרטון חנוכה ✨';requestAnimationFrame(loop);void setupFaceModel();}
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error('נדרש HTTPS ודפדפן עם תמיכה במצלמה.');await openCam();state.running=true;$('#welcome').hidden=true;$('#saveButton').disabled=false;$('#flipButton').disabled=false;$('#recordButton').disabled=false;$('#recordStatus').textContent='מוכנים לסרטון חנוכה ✨';requestAnimationFrame(loop);void setupFaceModel();}
  catch(e){alert(cameraError(e));$('#startButton').disabled=false;}});
 $('#retryButton').addEventListener('click',()=>void setupFaceModel());
 $('#flipButton').addEventListener('click',async()=>{if(recordingState.phase!=='idle')return;state.running=false;cancelAnimationFrame(frameHandle);const old=state.facing;state.facing=old==='user'?'environment':'user';try{await openCam();}catch(e){state.facing=old;try{await openCam();}catch(e2){alert(cameraError(e2));return;}}state.running=true;requestAnimationFrame(loop);});
 function photoBlob(){return new Promise((resolve,reject)=>{draw(performance.now());canvas.toBlob(blob=>blob?resolve(blob):reject(Error('לא ניתן להכין תמונה')),'image/png');});}
 async function savePhoto(){if(!state.running)return;try{const blob=await photoBlob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`hanukkah-magic-${Date.now()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){alert(e.message);}}
 $('#saveButton').addEventListener('click',savePhoto);
-$('#shareButton').addEventListener('click',async()=>{if(!state.running)return;try{const blob=await photoBlob();const file=new File([blob],`hanukkah-magic-${Date.now()}.png`,{type:'image/png'});
- if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'חנוכה שמח!'});}
- else await savePhoto();
- }catch(e){if(e.name!=='AbortError')alert('לא ניתן לשתף כרגע, השתמשו בשמירת תמונה.');}});
 window.addEventListener('pagehide',()=>{state.running=false;cancelAnimationFrame(frameHandle);stop();});
 
 
 // Video capture with optional microphone audio; no music tracks or server upload.
 const recordingState={phase:'idle',recorder:null,stream:null,micStream:null,audioContext:null,destination:null,
-  liveOscillators:[],countdown:null,stopTimer:null,tickTimer:null,startedAt:0,maxSeconds:15,chunks:[],result:null,extension:'webm',mime:'video/webm'};
+  liveOscillators:[],countdown:null,stopTimer:null,tickTimer:null,startedAt:0,maxSeconds:120,chunks:[],result:null,extension:'webm',mime:'video/webm'};
 function recordingStatus(message){$('#recordStatus').textContent=message;}
 function clearRecordTimers(){for(const name of ['countdown','stopTimer','tickTimer']){if(recordingState[name]!=null){clearTimeout(recordingState[name]);clearInterval(recordingState[name]);recordingState[name]=null;}}}
 function cleanupRecordMedia(){
@@ -265,9 +277,8 @@ function preferredRecordingMime(){
 function recordButtonState(){
  const recording=recordingState.phase==='recording',busy=recordingState.phase==='countdown'||recordingState.phase==='stopping';
  const button=$('#recordButton');button.classList.toggle('is-recording',recording);
- button.textContent=recording?'⏹ סיום הקלטה':busy?'⏳ מתכוננים...':'🔴 התחלת הקלטה';
+ button.textContent=recording?'⏹ סיים הקלטה':busy?'⏳ מתכוננים...':'🔴 הקלט וידאו';
  button.disabled=!state.running||busy;
- $('#recordLength').disabled=recording||busy;
  $('#recordMic').disabled=recording||busy;
 }
 async function beginVideoRecording(){
@@ -279,7 +290,7 @@ async function beginVideoRecording(){
  if(!mime){recordingStatus('לא נמצא פורמט הקלטת וידאו שהדפדפן תומך בו.');return;}
  recordingState.phase='countdown';recordButtonState();
  recordingState.result=null;$('#recordResult').hidden=true;
- recordingState.maxSeconds=Number($('#recordLength').value)||15;
+ recordingState.maxSeconds=120;
  recordingState.mime=mime;recordingState.extension=mime.includes('mp4')?'mp4':'webm';
  const wantMic=$('#recordMic').checked;
  try{
@@ -349,7 +360,7 @@ function finishVideoRecording(){
   const blob=new Blob(chunks,{type:recordingState.recorder?.mimeType||recordingState.mime});
   recordingState.result={blob,extension:recordingState.extension};
   $('#recordResult').hidden=false;
-  recordingStatus(`✅ הסרטון מוכן! ${(blob.size/1048576).toFixed(1)} MB — אפשר לשמור או לשתף.`);
+  recordingStatus(`✅ הסרטון מוכן! ${(blob.size/1048576).toFixed(1)} MB — אפשר לשמור לטלפון.`);
  }else{recordingStatus('לא התקבל וידאו מההקלטה. נסו שוב.');}
  recordingState.phase='idle';cleanupRecordMedia();recordButtonState();
 }
@@ -363,19 +374,10 @@ function downloadVideo(){
  const file=videoFile(),url=URL.createObjectURL(file),a=document.createElement('a');
  a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
- recordingStatus('הסרטון הועבר להורדות. אם הוא לא נשמר בטלפון, נסו שיתוף וידאו.');
-}
-async function shareVideo(){
- if(!recordingState.result)return;
- const file=videoFile();
- try{
-  if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({files:[file],title:'חנוכה שמח!'});
-  else downloadVideo();
- }catch(err){if(err?.name!=='AbortError')recordingStatus('שיתוף אינו נתמך במכשיר; השתמשו בשמירת וידאו.');}
+ recordingStatus('הסרטון נשמר להורדות במכשיר. אפשר למצוא אותו בתיקיית ההורדות (Downloads).');
 }
 $('#recordButton').addEventListener('click',()=>recordingState.phase==='recording'?stopVideoRecording():beginVideoRecording());
 $('#downloadVideoButton').addEventListener('click',downloadVideo);
-$('#shareVideoButton').addEventListener('click',shareVideo);
 window.addEventListener('pagehide',()=>{
  if(recordingState.phase==='recording')stopVideoRecording();
  else cleanupRecordMedia();
