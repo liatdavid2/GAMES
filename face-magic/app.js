@@ -13,7 +13,17 @@ const DATA = {
   ['tattoo_shield','מגן חנוכה'],['tattoo_lion','אריה זהוב'],
   ['tattoo_menorah_gold','חנוכייה זהובה'],['tattoo_torch','לפיד האור'],['tattoo_coins','דמי חנוכה'],['tattoo_soccer_hanukkah','כדורגל חנוכה ⚽']
  ],
- glasses:[['none','בלי משקפיים',null,'🚫'],['glasses_classic','משקפי שמש קלאסיים'],['glasses_star','משקפי שמש זהב וכוכבים'],['glasses_dreidel','משקפי סביבונים כחולים'],['glasses_rainbow','משקפי שמש קשת'],['glasses_menorah','משקפי חנוכייה זהובים'],['glasses_royal','משקפי נסיכה'],['glasses_pink','משקפי לבבות'],['glasses_soccer_hanukkah','משקפי כדורגל ⚽']],
+ glasses:[
+  ['none','בלי משקפיים',null,'🚫'],
+  ['glasses_star','יהלומי חנוכה כחולים'],
+  ['glasses_pink','לבבות נסיכה'],
+  ['glasses_royal','פרפרים קסומים'],
+  ['glasses_menorah','משקפי חנוכייה זהובים'],
+  ['glasses_soccer_hanukkah','כדורגל חנוכה ⚽'],
+  ['glasses_dreidel','משקפי סביבונים'],
+  ['glasses_princess','משקפי נסיכה סגולים'],
+  ['glasses_rainbow','משקפי קשת וכוכבים']
+ ],
  headwear:[
   ['none','בלי כובע',null,'🚫'],
   ['crown_princess_star','כתר נסיכה ורוד'],
@@ -25,13 +35,12 @@ const DATA = {
   ['hat_rainbow_magic','כובע קסמים צבעוני'],
   ['kippah','כיפה חגיגית']
  ],
- backgrounds:[['none','בלי רקע',null,'🚫'],['bg_lights_frame','אורות מלכותיים'],['bg_palace_frame','קסם נסיכות'],['bg_family_frame','חגיגה מתוקה'],['bg_soccer_frame','כדורגל חנוכה ⚽']],
  fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆'],['effect_soccer_hanukkah','כדורי רגל זוהרים',null,'⚽']]
 };
-const state={tab:'tattoos',tattoo:'none',glasses:'none',background:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'forehead',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
-const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses,...DATA.backgrounds].map(x=>x[0]).filter(x=>x!=='none'))];
+const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'forehead',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
+const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
-const assetExt=name=>(name.startsWith('glasses_')?'svg':'png');
+const assetExt=name=>'png';
 for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${assetExt(name)}`;imgs[name]=im;}
 const asset=(name)=>imgs[name]?.complete&&imgs[name]?.naturalWidth?imgs[name]:null;
 function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===state.tab);b.setAttribute('aria-selected',String(b.dataset.tab===state.tab));});
@@ -40,14 +49,14 @@ function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.
  for(const [id,label,_,fallback] of entries){const btn=document.createElement('button');btn.className='choice';btn.type='button';btn.dataset.id=id;btn.setAttribute('aria-label',label);
  const im=imgs[id];if(im){const thumb=document.createElement('img');thumb.src=im.src;thumb.alt='';btn.append(thumb);}else{const icon=document.createElement('span');icon.className='icon';icon.textContent=fallback||'✨';btn.append(icon);}
  const caption=document.createElement('span');caption.textContent=label;btn.append(caption);holder.append(btn);
- btn.addEventListener('click',()=>{if(state.tab==='tattoos')state.tattoo=id;else if(state.tab==='headwear')state.headwear=id;else if(state.tab==='glasses')state.glasses=id;else if(state.tab==='backgrounds')state.background=id;else if(id==='none'){state.moustache='none';state.effect='none';}else if(id.startsWith('moustache'))state.moustache=id;else state.effect=state.effect===id?'none':id;refreshSelected();});}
+ btn.addEventListener('click',()=>{if(state.tab==='tattoos')state.tattoo=id;else if(state.tab==='headwear')state.headwear=id;else if(state.tab==='glasses')state.glasses=id;else if(id==='none'){state.moustache='none';state.effect='none';}else if(id.startsWith('moustache'))state.moustache=id;else state.effect=state.effect===id?'none':id;refreshSelected();});}
  refreshSelected();}
-function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{const id=b.dataset.id;const sel=state.tab==='tattoos'?state.tattoo===id:state.tab==='headwear'?state.headwear===id:state.tab==='glasses'?state.glasses===id:state.tab==='backgrounds'?state.background===id:id.startsWith('effect')?state.effect===id:state.moustache===id;const selected=sel&&id!=='none';b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});}
+function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{const id=b.dataset.id;const sel=state.tab==='tattoos'?state.tattoo===id:state.tab==='headwear'?state.headwear===id:state.tab==='glasses'?state.glasses===id:id.startsWith('effect')?state.effect===id:state.moustache===id;const selected=sel&&id!=='none';b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;tabs();}));
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
 $('#tattooSize')?.addEventListener('input',e=>{state.tattooSize=parseFloat(e.target.value)||1.05;});
 $('#headwearSize')?.addEventListener('input',e=>{state.headwearSize=parseFloat(e.target.value)||1.05;});
-$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.background='none';state.moustache='none';state.effect='none';state.tattooSize=1.05;state.headwearSize=1.05;state.tattooPosition='forehead';const ts=$('#tattooSize'),hs=$('#headwearSize'),forehead=$('input[name="tattooPosition"][value="forehead"]');if(ts)ts.value='1.05';if(hs)hs.value='1.05';if(forehead)forehead.checked=true;tabs();});
+$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';state.tattooSize=1.05;state.headwearSize=1.05;state.tattooPosition='forehead';const ts=$('#tattooSize'),hs=$('#headwearSize'),forehead=$('input[name="tattooPosition"][value="forehead"]');if(ts)ts.value='1.05';if(hs)hs.value='1.05';if(forehead)forehead.checked=true;tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
 function pos(l,i){return {x:l[i].x*video.videoWidth,y:l[i].y*video.videoHeight};}
@@ -103,29 +112,6 @@ function drawHeadwear(name,headX,hairlineY,faceW,faceH,angle){
  ctx.drawImage(im,-artW/2,bottomY-artH,artW,artH);
  ctx.restore();
 }
-function drawBackgroundOverlay(name,cw,ch){
- const im=asset(name);if(!im)return;
- // A transparent decorative frame around the camera picture; children stay visible.
- ctx.save();
- ctx.drawImage(im,0,0,cw,ch);
- // Exact, readable Hebrew title only with a selected background.
- const label='חג חנוכה שמח';
- const available=Math.min(cw*.65,cw-24);
- let size=Math.max(14,Math.min(47,cw*.052,ch*.072));
- ctx.font=`900 ${size}px system-ui, "Segoe UI", Arial, sans-serif`;
- while(ctx.measureText(label).width>available&&size>12){size-=1;ctx.font=`900 ${size}px system-ui, "Segoe UI", Arial, sans-serif`;}
- const textWidth=ctx.measureText(label).width;
- const bh=size*1.65,bw=textWidth+size*1.25;
- const bx=(cw-bw)/2,by=Math.min(ch-bh-7,ch*.83);
- // A small royal-blue-and-gold ribbon plaque keeps the text legible above the border.
- ctx.fillStyle='rgba(7,27,77,.90)';ctx.strokeStyle='#ffe19c';ctx.lineWidth=Math.max(1.5,size*.065);
- const rad=Math.min(bh*.32,16);
- ctx.beginPath();ctx.roundRect(bx,by,bw,bh,rad);ctx.fill();ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
- ctx.shadowColor='rgba(247,189,65,.65)';ctx.shadowBlur=Math.max(3,size*.13);
- ctx.fillStyle='#fff0ba';ctx.fillText(label,cw/2,by+bh/2+size*.03);
- ctx.restore();
-}
 function faceEffects(landmarks,i,now){
  const left=pos(landmarks,234),right=pos(landmarks,454),forehead=pos(landmarks,10),chin=pos(landmarks,152),leftEye=pos(landmarks,33),rightEye=pos(landmarks,263),nose=pos(landmarks,2);
  const width=span(left,right),height=span(forehead,chin),rot=Math.atan2(rightEye.y-leftEye.y,rightEye.x-leftEye.x);
@@ -146,7 +132,7 @@ function faceEffects(landmarks,i,now){
  }
  if(state.glasses!=='none'){
    const eyeCenterX=(leftEye.x+rightEye.x)/2,eyeCenterY=(leftEye.y+rightEye.y)/2;
-   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.18*(anim?1+0.015*Math.sin(now*.01+i):1),0,rot,true);
+   imageAt(state.glasses,eyeCenterX,eyeCenterY,width*1.12*(anim?1+0.015*Math.sin(now*.01+i):1),0,rot,false);
  }
  if(state.headwear!=='none'){
    const headX=(pos(landmarks,127).x+pos(landmarks,356).x)/2;
@@ -176,8 +162,6 @@ function draw(now=0){
  ctx.drawImage(video,0,0,vw,vh);
  if(state.faces?.faceLandmarks?.length){state.faces.faceLandmarks.forEach((lm,i)=>faceEffects(lm,i,now));}
  ctx.restore();
- // Background artwork and its single greeting are shown only if one is selected.
- if(state.background!=='none') drawBackgroundOverlay(state.background,cw,ch);
 }
 let frameHandle=0;
 function loop(now){if(!state.running)return;
@@ -280,7 +264,7 @@ $('#saveButton').addEventListener('click',savePhoto);
 window.addEventListener('pagehide',()=>{state.running=false;cancelAnimationFrame(frameHandle);stop();});
 
 
-// Video capture with optional microphone audio; no music tracks or server upload.
+// Video capture always requests microphone audio; no music tracks or server upload.
 const recordingState={phase:'idle',recorder:null,stream:null,micStream:null,audioContext:null,destination:null,
   liveOscillators:[],countdown:null,stopTimer:null,tickTimer:null,startedAt:0,maxSeconds:120,chunks:[],result:null,extension:'webm',mime:'video/webm'};
 function recordingStatus(message){$('#recordStatus').textContent=message;}
@@ -311,7 +295,6 @@ function recordButtonState(){
  const button=$('#recordButton');button.classList.toggle('is-recording',recording);
  button.textContent=recording?'⏹ סיים הקלטה':busy?'⏳ מתכוננים...':'🔴 הקלט וידאו';
  button.disabled=!state.running||busy;
- $('#recordMic').disabled=recording||busy;
 }
 async function beginVideoRecording(){
  if(recordingState.phase!=='idle'||!state.running)return;
@@ -324,26 +307,24 @@ async function beginVideoRecording(){
  recordingState.result=null;$('#recordResult').hidden=true;
  recordingState.maxSeconds=120;
  recordingState.mime=mime;recordingState.extension=mime.includes('mp4')?'mp4':'webm';
- const wantMic=$('#recordMic').checked;
  try{
-  // Create and resume audio on the real user click, before the countdown, for iOS support.
-  if(wantMic){
-   const AC=window.AudioContext||window.webkitAudioContext;
-   if(!AC)throw new Error('אין תמיכה בהקלטת שמע בדפדפן');
-   recordingState.audioContext=new AC();
-   await recordingState.audioContext.resume();
-   recordingState.destination=recordingState.audioContext.createMediaStreamDestination();
-  }
-  if(wantMic){
-   try{
-    recordingStatus('🎤 מבקשים אישור למיקרופון...');
-    recordingState.micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
-    const source=recordingState.audioContext.createMediaStreamSource(recordingState.micStream);
-    source.connect(recordingState.destination);
-   }catch(err){
-    // Continue recording without sound when microphone is denied.
-    recordingStatus('המיקרופון לא אושר. נמשיך בלי קול מהמשתתפים.');
+  // Always record the participants' voices; ask for microphone access
+  // only when the user starts a video. Never produce a silent recording
+  // if microphone access is blocked or unavailable.
+  recordingStatus('🎤 מבקשים אישור למיקרופון...');
+  try{
+   recordingState.micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  }catch(err){
+   if(err?.name==='NotAllowedError'||err?.name==='PermissionDeniedError'){
+    throw new Error('כדי להקליט וידאו עם קול, יש לאשר גישה למיקרופון בהגדרות האתר.');
    }
+   if(err?.name==='NotFoundError'||err?.name==='DevicesNotFoundError'){
+    throw new Error('לא נמצא מיקרופון במכשיר. הקלטת הווידאו מחייבת מיקרופון.');
+   }
+   throw new Error('לא ניתן לפתוח את המיקרופון: '+String(err?.message||err));
+  }
+  if(!recordingState.micStream.getAudioTracks().some(t=>t.readyState==='live')){
+   throw new Error('אין ערוץ קול פעיל מהמיקרופון. יש לנסות שוב.');
   }
   for(let seconds=3;seconds>0;seconds--){
    if(recordingState.phase!=='countdown')return;
@@ -352,8 +333,7 @@ async function beginVideoRecording(){
   }
   if(!state.running)throw new Error('המצלמה אינה פעילה');
   const capture=canvas.captureStream(24);
-  const tracks=[...capture.getVideoTracks()];
-  if(recordingState.destination)tracks.push(...recordingState.destination.stream.getAudioTracks());
+  const tracks=[...capture.getVideoTracks(),...recordingState.micStream.getAudioTracks()];
   recordingState.stream=new MediaStream(tracks);
   // Some devices claim MP4 support but reject the constructed stream; the error is surfaced.
   recordingState.recorder=new MediaRecorder(recordingState.stream,{mimeType:mime,videoBitsPerSecond:2400000});

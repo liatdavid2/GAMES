@@ -315,3 +315,7 @@ button:disabled {opacity:.48;cursor:not-allowed}
 /* v18 cleaned professional assets */
 .controls .compact-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .controls .choice img{object-fit:contain}
+
+/* v24: premium glasses, no background category. */
+.controls .compact-tabs {grid-template-columns:repeat(2,minmax(0,1fr));}
+.controls .choices .choice img {object-fit:contain;}
