@@ -41,7 +41,7 @@ const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustach
 const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
 const assetExt=name=>'png';
-for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${assetExt(name)}`;imgs[name]=im;}
+for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${assetExt(name)}?v=hanukkah-alpha-20261129-c`;imgs[name]=im;}
 const asset=(name)=>imgs[name]?.complete&&imgs[name]?.naturalWidth?imgs[name]:null;
 function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===state.tab);b.setAttribute('aria-selected',String(b.dataset.tab===state.tab));});
  const holder=$('#choices');holder.replaceChildren();
