@@ -323,3 +323,10 @@ button:disabled {opacity:.48;cursor:not-allowed}
 /* Photo and video are captured at the original camera aspect ratio.
    object-fit affects only the on-screen preview, never the saved pixels. */
 #stage { object-fit: contain !important; }
+
+/* v2: compact sidebar, no face counter / camera switch / collapse header. */
+.controls .menu-row .compact-second-row{order:-1;margin-top:0}
+.controls .menu-row.compact-top{gap:4px}
+.controls .menu-row .compact-second-row .scale-wrap{grid-template-columns:minmax(74px,1fr) minmax(65px,1fr)}
+.controls .menu-row .compact-second-row .scale-wrap input[type=range]{accent-color:#ffcf68}
+@media(max-width:700px){.controls .menu-row .compact-second-row .scale-wrap{grid-template-columns:minmax(45px,1fr) minmax(34px,1fr)}.controls .menu-row .compact-second-row .scale-wrap label{font-size:8px}}

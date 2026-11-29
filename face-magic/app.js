@@ -37,11 +37,11 @@ const DATA = {
  ],
  fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆'],['effect_soccer_hanukkah','כדורי רגל זוהרים',null,'⚽']]
 };
-const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'forehead',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
+const state={tab:'tattoos',tattoo:'none',glasses:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,effectSize:1,tattooPosition:'forehead',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
 const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
 const assetExt=name=>'png';
-for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${assetExt(name)}?v=hanukkah-alpha-20261129-c`;imgs[name]=im;}
+for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${assetExt(name)}?v=hanukkah-bg-effects-v2-20261129`;imgs[name]=im;}
 const asset=(name)=>imgs[name]?.complete&&imgs[name]?.naturalWidth?imgs[name]:null;
 function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===state.tab);b.setAttribute('aria-selected',String(b.dataset.tab===state.tab));});
  const holder=$('#choices');holder.replaceChildren();
@@ -56,7 +56,8 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
 $('#tattooSize')?.addEventListener('input',e=>{state.tattooSize=parseFloat(e.target.value)||1.05;});
 $('#headwearSize')?.addEventListener('input',e=>{state.headwearSize=parseFloat(e.target.value)||1.05;});
-$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';state.tattooSize=1.05;state.headwearSize=1.05;state.tattooPosition='forehead';const ts=$('#tattooSize'),hs=$('#headwearSize'),forehead=$('input[name="tattooPosition"][value="forehead"]');if(ts)ts.value='1.05';if(hs)hs.value='1.05';if(forehead)forehead.checked=true;tabs();});
+$('#effectSize')?.addEventListener('input',e=>{state.effectSize=parseFloat(e.target.value)||1;});
+$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.moustache='none';state.effect='none';state.tattooSize=1.05;state.headwearSize=1.05;state.effectSize=1;state.tattooPosition='forehead';const ts=$('#tattooSize'),hs=$('#headwearSize'),forehead=$('input[name="tattooPosition"][value="forehead"]');if(ts)ts.value='1.05';if(hs)hs.value='1.05';const es=$('#effectSize');if(es)es.value='1.00';if(forehead)forehead.checked=true;tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
 function pos(l,i){return {x:l[i].x*video.videoWidth,y:l[i].y*video.videoHeight};}
@@ -139,17 +140,71 @@ function faceEffects(landmarks,i,now){
    drawHeadwear(state.headwear,headX,forehead.y,width,height,rot);
  }
  if(state.moustache!=='none') moustache(nose.x,nose.y+height*.105,width*.59,rot,state.moustache);
- if(state.effect!=='none'){
-  const t=now*.001;
-  for(let j=0;j<8;j++){
-   const phase=t*.75+j*1.73+i*.7,xx=forehead.x+Math.cos(phase+j)*width*(.68+(j%3)*.12),yy=forehead.y+Math.sin(phase*1.4+j)*height*.60;
-   if(state.effect==='effect_stars')sparkle(xx,yy,Math.max(3,width*.035)*(1+.25*Math.sin(phase)),phase);
-   if(state.effect==='effect_dreidel')imageAt('tattoo_dreidels',xx,yy,width*.27,0,phase,true);
-   if(state.effect==='effect_coins')imageAt('tattoo_coins',xx,yy,width*.20,0,phase,true);
-   if(state.effect==='effect_soccer_hanukkah')imageAt('tattoo_soccer_hanukkah',xx,yy,width*.25,0,phase,true);
-   if(state.effect==='effect_fireworks'){for(let k=0;k<7;k++){const a=k*Math.PI*2/7+phase;ctx.strokeStyle=k%2?'#ffe08b':'#8dcaff';ctx.lineWidth=Math.max(1,width*.013);ctx.beginPath();ctx.moveTo(xx+Math.cos(a)*width*.05,yy+Math.sin(a)*width*.05);ctx.lineTo(xx+Math.cos(a)*width*.22,yy+Math.sin(a)*width*.22);ctx.stroke();}}
+
+}
+// Background effects are rendered in the actual camera coordinates, with a
+// face-exclusion clip: they cannot cover a detected face even at maximum size.
+// No background replacement, uploads or segmentation are needed.
+function drawBackgroundEffects(now){
+ if(state.effect==='none')return;
+ const vw=video.videoWidth,vh=video.videoHeight;
+ if(!vw||!vh)return;
+ const size=Math.min(vw,vh)*.68*state.effectSize;
+ const spots=[
+  [.08,.12],[.27,.08],[.52,.09],[.75,.07],[.92,.13],
+  [.07,.33],[.93,.33],[.06,.55],[.94,.57],
+  [.09,.75],[.92,.79],[.19,.92],[.44,.91],[.68,.93],[.83,.91]
+ ];
+ ctx.save();
+ // Use an even-odd path to keep the canvas outside expanded, face-sized ellipses.
+ // Each exclusion also protects hairline and the outer cheeks.
+ const faces=state.faces?.faceLandmarks||[];
+ if(faces.length){
+  // Subtract every face separately: an intersection of these clips also
+  // protects overlapping faces when several people appear in the same frame.
+  for(const lm of faces){
+   const left=pos(lm,234),right=pos(lm,454),forehead=pos(lm,10),chin=pos(lm,152);
+   const w=span(left,right),h=span(forehead,chin);
+   const cx=(left.x+right.x)/2;
+   const cy=(forehead.y+chin.y)/2-h*.085;
+   const rot=Math.atan2(right.y-left.y,right.x-left.x);
+   const rx=Math.max(25,w*.94),ry=Math.max(30,h*.86);
+   ctx.beginPath();
+   ctx.rect(0,0,vw,vh);
+   ctx.moveTo(cx+Math.cos(rot)*rx,cy+Math.sin(rot)*rx);
+   ctx.ellipse(cx,cy,rx,ry,rot,0,Math.PI*2);
+   ctx.clip('evenodd');
   }
  }
+ const time=now*.001;
+ for(let j=0;j<spots.length;j++){
+  const [fx,fy]=spots[j];
+  const phase=time*.74+j*1.59;
+  const x=vw*fx+Math.sin(phase)*vw*.014;
+  const y=vh*fy+Math.cos(phase*1.16)*vh*.012;
+  const spin=Math.sin(phase*.9)*.19;
+  if(state.effect==='effect_stars'){
+   sparkle(x,y,size*.034*(.82+.18*Math.sin(phase*2)),phase);
+  }else if(state.effect==='effect_dreidel'){
+   imageAt('tattoo_dreidels',x,y,size*.20*(.94+.06*Math.sin(phase)),0,spin,false);
+  }else if(state.effect==='effect_coins'){
+   imageAt('tattoo_coins',x,y,size*.21*(.95+.05*Math.sin(phase)),0,spin,false);
+  }else if(state.effect==='effect_soccer_hanukkah'){
+   imageAt('tattoo_soccer_hanukkah',x,y,size*.20*(.95+.05*Math.sin(phase)),0,spin,false);
+  }else if(state.effect==='effect_fireworks'){
+   const r=size*.10;
+   for(let k=0;k<8;k++){
+    const a=k*Math.PI*2/8+phase*.2;
+    ctx.strokeStyle=k%2?'#ffe08b':'#9dcaff';
+    ctx.lineWidth=Math.max(1.2,size*.006);
+    ctx.beginPath();
+    ctx.moveTo(x+Math.cos(a)*r*.26,y+Math.sin(a)*r*.26);
+    ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
+    ctx.stroke();
+   }
+  }
+ }
+ ctx.restore();
 }
 function draw(now=0){
  if(!state.running||video.readyState<2||!video.videoWidth)return;
@@ -159,6 +214,7 @@ function draw(now=0){
  ctx.save();ctx.scale(cw/vw,ch/vh);
  if(state.facing==='user'){ctx.translate(vw,0);ctx.scale(-1,1);}
  ctx.drawImage(video,0,0,vw,vh);
+ drawBackgroundEffects(now);
  if(state.faces?.faceLandmarks?.length){state.faces.faceLandmarks.forEach((lm,i)=>faceEffects(lm,i,now));}
  ctx.restore();
 }
@@ -166,7 +222,6 @@ let frameHandle=0;
 function loop(now){if(!state.running)return;
  if(video.readyState>=2&&state.model&&video.currentTime!==state.lastVideoTime&&now-state.lastDetect>90){state.lastVideoTime=video.currentTime;state.lastDetect=now;
   try{state.faces=state.model.detectForVideo(video,now);}catch(e){console.warn('Face detection frame error',e);}
-  const count=state.faces?.faceLandmarks?.length||0;$('#facesPill').textContent=count?`😊 ${count} פנים`:'🔎 מחפשים פנים';
  }
  if(video.readyState>=2)draw(now);
  frameHandle=requestAnimationFrame(loop);
@@ -190,16 +245,6 @@ function resizeCanvas(){
 window.addEventListener('resize',resizeCanvas);
 video.addEventListener('resize',resizeCanvas);
 resizeCanvas();
-// Show/hide the selector to give more space to the camera without covering it.
-$('#toggleOptions').addEventListener('click',()=>{
- const area=$('#optionArea');
- area.hidden=!area.hidden;
- const expanded=!area.hidden;
- $('#toggleOptions').setAttribute('aria-expanded',String(expanded));
- $('#toggleOptions').textContent=expanded?'◀️ סגירה':'▶️ פתיחה';
- $('#controlPanel').classList.toggle('sidebar-collapsed',!expanded);
- resizeCanvas();
-});
 function stop(){state.stream?.getTracks().forEach(t=>t.stop());state.stream=null;}
 async function openCam(){stop();const constraints={video:{facingMode:{ideal:state.facing},width:{ideal:1280},height:{ideal:720}},audio:false};
  let stream;try{stream=await navigator.mediaDevices.getUserMedia(constraints);}catch(e){if(e.name==='OverconstrainedError')stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e;}
@@ -238,7 +283,7 @@ async function setupFaceModel(){
               baseOptions:{modelAssetPath:FACE_MODEL_URL,delegate},
               runningMode:'VIDEO',numFaces:8,outputFaceBlendshapes:true
             });
-            $('#facesPill').textContent='✅ הזיהוי מוכן';
+            
             $('#errorBox').hidden=true;
             return;
           } catch(err) {
@@ -254,7 +299,7 @@ async function setupFaceModel(){
     console.error('MediaPipe failed',err);
     $('#errorBox').hidden=false;
     $('#errorDetails').textContent=String(err?.message||err).slice(0,850);
-    $('#facesPill').textContent='⚠️ אין זיהוי';
+    
   } finally {
     state.pending=false;
     $('#loading').hidden=true;
@@ -262,10 +307,9 @@ async function setupFaceModel(){
 }
 function cameraError(e){if(!window.isSecureContext)return 'פתחו דרך GitHub Pages בכתובת https:// ולא כקובץ file://';if(e.name==='NotAllowedError')return 'המצלמה חסומה: אפשרו גישה למצלמה בהגדרות האתר.';return String(e.message||e);}
 $('#startButton').addEventListener('click',async()=>{$('#startButton').disabled=true;
- try{if(!navigator.mediaDevices?.getUserMedia)throw Error('נדרש HTTPS ודפדפן עם תמיכה במצלמה.');await openCam();state.running=true;$('#welcome').hidden=true;$('#saveButton').disabled=false;$('#flipButton').disabled=false;$('#recordButton').disabled=false;$('#recordStatus').textContent='מוכנים לסרטון חנוכה ✨';requestAnimationFrame(loop);void setupFaceModel();}
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error('נדרש HTTPS ודפדפן עם תמיכה במצלמה.');await openCam();state.running=true;$('#welcome').hidden=true;$('#saveButton').disabled=false;$('#recordButton').disabled=false;$('#recordStatus').textContent='מוכנים לסרטון חנוכה ✨';requestAnimationFrame(loop);void setupFaceModel();}
  catch(e){alert(cameraError(e));$('#startButton').disabled=false;}});
 $('#retryButton').addEventListener('click',()=>void setupFaceModel());
-$('#flipButton').addEventListener('click',async()=>{if(recordingState.phase!=='idle')return;state.running=false;cancelAnimationFrame(frameHandle);const old=state.facing;state.facing=old==='user'?'environment':'user';try{await openCam();}catch(e){state.facing=old;try{await openCam();}catch(e2){alert(cameraError(e2));return;}}state.running=true;requestAnimationFrame(loop);});
 function photoBlob(){return new Promise((resolve,reject)=>{draw(performance.now());canvas.toBlob(blob=>blob?resolve(blob):reject(Error('לא ניתן להכין תמונה')),'image/png');});}
 async function savePhoto(){if(!state.running)return;try{const blob=await photoBlob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`hanukkah-magic-${Date.now()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){alert(e.message);}}
 $('#saveButton').addEventListener('click',savePhoto);
@@ -285,7 +329,7 @@ function cleanupRecordMedia(){
  try{recordingState.micStream?.getTracks().forEach(t=>t.stop());}catch(e){}
  try{recordingState.audioContext?.close();}catch(e){}
  recordingState.stream=null;recordingState.micStream=null;recordingState.audioContext=null;recordingState.destination=null;
- $('#flipButton').disabled=!state.running;
+ 
 }
 function preferredRecordingMime(){
  if(typeof MediaRecorder==='undefined')return null;
@@ -351,7 +395,7 @@ async function beginVideoRecording(){
   recordingState.recorder.onstop=finishVideoRecording;
   recordingState.recorder.start(500);
   recordingState.startedAt=performance.now();recordingState.phase='recording';
-  $('#flipButton').disabled=true;
+  
   recordButtonState();
   recordingState.tickTimer=setInterval(()=>{
     const elapsed=(performance.now()-recordingState.startedAt)/1000;

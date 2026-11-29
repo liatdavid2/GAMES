@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071333"><meta name="description" content="סטודיו צילום חנוכה עם קעקועים, כובעים וכתרים לכל המשפחה">
 <title>קסם חנוכה ✨ מצלמה לכולם</title>
-<link rel="stylesheet" href="style.css?v=hanukkah-alpha-20261129-c">
+<link rel="stylesheet" href="style.css?v=hanukkah-bg-effects-v2-20261129">
 </head>
 <body>
 <main class="app">
@@ -12,11 +12,6 @@
   <div class="studio-layout">
   <section id="controlPanel" class="controls" aria-label="עיצוב הפילטרים">
     <div class="menu-row compact-top">
-      <div class="quick-header">
-        <span id="facesPill" class="pill">📷 מוכנים?</span>
-        <button id="flipButton" class="mini" disabled aria-label="החלפת מצלמה" title="החלף מצלמה">🔄</button>
-        <button id="toggleOptions" class="menu-toggle" type="button" aria-expanded="true" aria-controls="optionArea" title="הסתר / הצג אפשרויות">◀ סגירה</button>
-      </div>
       <div class="compact-second-row" aria-label="גדלי אביזרים">
         <div class="scale-wrap">
           <label for="tattooSize">גודל קעקועים</label>
@@ -25,6 +20,10 @@
         <div class="scale-wrap">
           <label for="headwearSize">גודל כתרים וכובעים</label>
           <input id="headwearSize" type="range" min="0.80" max="1.95" step="0.05" value="1.05">
+        </div>
+        <div class="scale-wrap">
+          <label for="effectSize">גודל אפקטים ברקע</label>
+          <input id="effectSize" type="range" min="0.50" max="2.30" step="0.05" value="1.00" aria-label="גודל האפקטים שמופיעים ברקע">
         </div>
       </div>
 <div class="tabs compact-tabs" role="tablist" aria-label="קטגוריות">
@@ -76,5 +75,5 @@
   </section>
   </div>
 </main>
-<script type="module" src="app.js?v=hanukkah-alpha-20261129-c"></script>
+<script type="module" src="app.js?v=hanukkah-bg-effects-v2-20261129"></script>
 </body></html>
