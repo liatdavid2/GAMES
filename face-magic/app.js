@@ -35,7 +35,9 @@ function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.
 function refreshSelected(){document.querySelectorAll('.choice').forEach(b=>{const id=b.dataset.id;const sel=state.tab==='tattoos'?state.tattoo===id:state.tab==='headwear'?state.headwear===id:state.tab==='glasses'?state.glasses===id:state.tab==='backgrounds'?state.background===id:id.startsWith('effect')?state.effect===id:state.moustache===id;const selected=sel&&id!=='none';b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;tabs();}));
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
-$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.background='none';state.moustache='none';state.effect='none';tabs();});
+$('#tattooSize')?.addEventListener('input',e=>{state.tattooSize=parseFloat(e.target.value)||1.05;});
+$('#headwearSize')?.addEventListener('input',e=>{state.headwearSize=parseFloat(e.target.value)||1.05;});
+$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.background='none';state.moustache='none';state.effect='none';state.tattooSize=1.05;state.headwearSize=1.05;const ts=$('#tattooSize'),hs=$('#headwearSize');if(ts)ts.value='1.05';if(hs)hs.value='1.05';tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
 function pos(l,i){return {x:l[i].x*video.videoWidth,y:l[i].y*video.videoHeight};}
@@ -47,43 +49,48 @@ function moustache(x,y,w,tilt,kind){
  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);const grad=ctx.createLinearGradient(0,-.2,.55,.25);grad.addColorStop(0,palette[0]);grad.addColorStop(1,palette[1]);ctx.fillStyle=grad;ctx.strokeStyle='#fff8d2';ctx.lineWidth=.018;
  ctx.beginPath();ctx.moveTo(0,-.04);ctx.bezierCurveTo(.12,-.22,.28,-.23,.43,-.13);ctx.bezierCurveTo(.54,-.11,.54,-.26,.61,-.3);ctx.bezierCurveTo(.7,-.15,.62,.10,.41,.17);ctx.bezierCurveTo(.23,.26,.12,.05,0,.07);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  ctx.restore();if(kind==='moustache_dreidel'){imageAt('tattoo_dreidels',x-w*.44,y-w*.1,w*.34,0,tilt,true);imageAt('tattoo_dreidels',x+w*.44,y-w*.1,w*.34,0,tilt,true);}if(kind==='moustache_fire'){sparkle(x-w*.56,y-w*.3,w*.07,0);sparkle(x+w*.55,y-w*.3,w*.07,0);}}
-// Headbands: the complete U-shaped accessory hugs the upper head. The tips land
-// near the temples, not at the hairline. Do not clip their lower halves.
-// Crowns/hats continue to sit above the forehead rather than over the eyes.
+// Crowns and headbands: show only the decorated upper arc on top of the hair.
+// The long lower arms should disappear behind the head, instead of dangling
+// over the forehead/eyes. Hats and kippot are intentionally left intact.
 const headwearPlacement={
- crown_menorah:{width:1.27,below:.02},
- crown_star:{width:1.24,below:.02},
- crown_candles:{width:1.24,below:.03},
- crown_princess_star:{width:1.12,below:.02},
- headband_fairy_hanukkah:{width:1.25,templeDepth:.32},
- headband_princess_rainbow:{width:1.20,templeDepth:.31},
- headband_dreidel:{width:1.20,templeDepth:.30},
+ crown_menorah:{width:1.27,below:.16},
+ crown_star:{width:1.24,below:.16},
+ crown_candles:{width:1.24,below:.17},
+ crown_princess_star:{width:1.12,below:.16},
+ headband_fairy_hanukkah:{width:1.25,below:.30},
+ headband_princess_rainbow:{width:1.20,below:.30},
+ headband_dreidel:{width:1.20,below:.30},
  hat_magic:{width:1.16,below:.07},
  hat_rainbow_magic:{width:1.12,below:.025},
  kippah:{width:1.10,below:.015},
- headband_soccer_hanukkah:{width:1.21,templeDepth:.30}
+ headband_soccer_hanukkah:{width:1.21,below:.30}
 };
 function drawHeadwear(name,headX,hairlineY,faceW,faceH,angle){
  const im=asset(name);if(!im)return;
  const placement=headwearPlacement[name]||{width:1.20,below:.02};
- const isBand=name.startsWith('headband_');
- let artW=faceW*placement.width;
- let artH=artW*im.naturalHeight/Math.max(1,im.naturalWidth);
- // A U-shaped band must extend down over the hair at both temples.
- const endY=isBand?hairlineY+faceH*placement.templeDepth:hairlineY+faceH*placement.below;
- if(isBand){
-   // When someone's forehead is close to the top of the camera, try to fit
-   // the complete artwork instead of cropping the crown of the band.
-   const room=Math.max(1,endY-5);
-   if(artH>room && room>faceH*.18){
-     const scale=Math.min(1,room/artH);
-     artW*=scale;artH*=scale;
-   }
- }
+ const shouldOcclude=name.startsWith('headband_')||name.startsWith('crown_');
+ const artW=faceW*placement.width*state.headwearSize;
+ const artH=artW*im.naturalHeight/Math.max(1,im.naturalWidth);
+ const bottomY=faceH*placement.below;
  ctx.save();
- ctx.translate(headX,endY);ctx.rotate(angle);
- // Full band including both arms, no clipping path or image cropping.
- ctx.drawImage(im,-artW/2,-artH,artW,artH);
+ ctx.translate(headX,hairlineY);
+ ctx.rotate(angle);
+ if(shouldOcclude){
+  // Curved hairline follows the face and stays in place as slider changes size:
+  // high at the center of the forehead and lower near the temples.
+  const halfSpan=Math.max(faceW*.88,artW*.62);
+  const middle=faceH*.025, sides=faceH*.13;
+  ctx.beginPath();
+  ctx.moveTo(-halfSpan,-video.videoHeight*3);
+  ctx.lineTo(halfSpan,-video.videoHeight*3);
+  ctx.lineTo(halfSpan,sides);
+  ctx.bezierCurveTo(halfSpan*.64,faceH*.14,halfSpan*.32,middle,0,middle);
+  ctx.bezierCurveTo(-halfSpan*.32,middle,-halfSpan*.64,faceH*.14,-halfSpan,sides);
+  ctx.closePath();
+  ctx.clip();
+ }
+ // Upper part may extend off-screen naturally if the face is too close to edge.
+ ctx.drawImage(im,-artW/2,bottomY-artH,artW,artH);
  ctx.restore();
 }
 function drawBackgroundOverlay(name,cw,ch){
@@ -100,7 +107,7 @@ function faceEffects(landmarks,i,now){
    for(let j=0;j<targets.length;j++){
      let p=targets[j];
      const baseW=width*(state.tattooPosition==='forehead'?.38:.42);
-     const w=baseW*pulse;
+     const w=baseW*state.tattooSize*pulse;
      imageAt(state.tattoo,p.x,p.y,w,0,rot+(j===1?-.06:.06),true);
      if(anim){
        sparkle(p.x-w*.22,p.y-w*.16,Math.max(3,w*.04),glowPhase+j);
