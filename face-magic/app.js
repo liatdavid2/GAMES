@@ -14,14 +14,24 @@ const DATA = {
   ['tattoo_menorah_gold','חנוכייה זהובה'],['tattoo_torch','לפיד האור'],['tattoo_coins','דמי חנוכה'],['tattoo_soccer_hanukkah','כדורגל חנוכה ⚽']
  ],
  glasses:[['none','בלי משקפיים',null,'🚫'],['glasses_classic','משקפי שמש קלאסיים'],['glasses_star','משקפי שמש זהב וכוכבים'],['glasses_dreidel','משקפי סביבונים כחולים'],['glasses_rainbow','משקפי שמש קשת'],['glasses_menorah','משקפי חנוכייה זהובים'],['glasses_royal','משקפי נסיכה'],['glasses_pink','משקפי לבבות'],['glasses_soccer_hanukkah','משקפי כדורגל ⚽']],
- headwear:[['none','בלי כובע',null,'🚫'],['crown_princess_star','כתר נסיכת חנוכה'],['headband_fairy_hanukkah','קשת פיית חנוכה'],['hat_rainbow_magic','כובע קשת קסום'],['headband_princess_rainbow','קשת נסיכות וסביבונים'],['crown_menorah','כתר חנוכייה'],['crown_star','כתר מגן דוד'],['crown_candles','כתר נרות'],['hat_magic','כובע קסמים'],['kippah','כיפה חגיגית'],['headband_dreidel','קשת סביבונים'],['headband_soccer_hanukkah','קשת כדורגל חנוכה ⚽']],
- backgrounds:[['none','בלי רקע',null,'🚫'],['bg_lights_frame','מסגרת אורות'],['bg_palace_frame','רקע ארמון'],['bg_family_frame','רקע משפחתי'],['bg_soccer_frame','רקע כדורגל ⚽']],
+ headwear:[
+  ['none','בלי כובע',null,'🚫'],
+  ['crown_princess_star','כתר נסיכה ורוד'],
+  ['crown_star','כתר יהלומים כחול'],
+  ['crown_menorah','כתר חנוכייה זהוב'],
+  ['crown_candles','כתר אורות חנוכה'],
+  ['crown_soccer_hanukkah','כתר כדורגל חנוכה ⚽'],
+  ['hat_magic','כובע חגיגי כחול'],
+  ['hat_rainbow_magic','כובע קסמים צבעוני'],
+  ['kippah','כיפה חגיגית']
+ ],
+ backgrounds:[['none','בלי רקע',null,'🚫'],['bg_lights_frame','אורות מלכותיים'],['bg_palace_frame','קסם נסיכות'],['bg_family_frame','חגיגה מתוקה'],['bg_soccer_frame','כדורגל חנוכה ⚽']],
  fun:[['none','בלי שפם',null,'🚫'],['moustache_dreidel','שפם סביבונים',null,'🥸'],['moustache_gold','שפם זהב',null,'〰️'],['moustache_fire','שפם להבות',null,'🔥'],['effect_stars','כוכבים עפים',null,'✨'],['effect_dreidel','סביבונים מסתובבים',null,'🌀'],['effect_coins','גשם מטבעות',null,'🪙'],['effect_fireworks','זיקוקי חנוכה',null,'🎆'],['effect_soccer_hanukkah','כדורי רגל זוהרים',null,'⚽']]
 };
-const state={tab:'tattoos',tattoo:'none',glasses:'none',background:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'both',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
+const state={tab:'tattoos',tattoo:'none',glasses:'none',background:'none',headwear:'none',moustache:'none',effect:'none',tattooSize:1.05,headwearSize:1.05,glassesSize:1.05,tattooPosition:'forehead',animateAssets:false,facing:'user',running:false,stream:null,model:null,faces:null,lastVideoTime:-1,lastDetect:0,painting:false,pending:false};
 const allAssetNames=[...new Set([...DATA.tattoos,...DATA.headwear,...DATA.glasses,...DATA.backgrounds].map(x=>x[0]).filter(x=>x!=='none'))];
 const imgs={};
-const assetExt=name=>((name.startsWith('glasses_')||name.startsWith('bg_'))?'svg':'png');
+const assetExt=name=>(name.startsWith('glasses_')?'svg':'png');
 for(const name of allAssetNames){const im=new Image();im.src=`assets/${name}.${assetExt(name)}`;imgs[name]=im;}
 const asset=(name)=>imgs[name]?.complete&&imgs[name]?.naturalWidth?imgs[name]:null;
 function tabs(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===state.tab);b.setAttribute('aria-selected',String(b.dataset.tab===state.tab));});
@@ -37,7 +47,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('input[name="tattooPosition"]').forEach(radio=>radio.addEventListener('change',e=>{if(e.target.checked)state.tattooPosition=e.target.value;}));
 $('#tattooSize')?.addEventListener('input',e=>{state.tattooSize=parseFloat(e.target.value)||1.05;});
 $('#headwearSize')?.addEventListener('input',e=>{state.headwearSize=parseFloat(e.target.value)||1.05;});
-$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.background='none';state.moustache='none';state.effect='none';state.tattooSize=1.05;state.headwearSize=1.05;const ts=$('#tattooSize'),hs=$('#headwearSize');if(ts)ts.value='1.05';if(hs)hs.value='1.05';tabs();});
+$('#resetButton').addEventListener('click',()=>{state.tattoo='none';state.headwear='none';state.glasses='none';state.background='none';state.moustache='none';state.effect='none';state.tattooSize=1.05;state.headwearSize=1.05;state.tattooPosition='forehead';const ts=$('#tattooSize'),hs=$('#headwearSize'),forehead=$('input[name="tattooPosition"][value="forehead"]');if(ts)ts.value='1.05';if(hs)hs.value='1.05';if(forehead)forehead.checked=true;tabs();});
 tabs();
 function imageAt(name,x,y,width,height=0,angle=0,keepInFrame=false){const im=asset(name);if(!im)return;const h=height||width*im.naturalHeight/im.naturalWidth;let px=x,py=y;if(keepInFrame){const pad=6;px=Math.max(width/2+pad,Math.min(video.videoWidth-width/2-pad,px));py=Math.max(h/2+pad,Math.min(video.videoHeight-h/2-pad,py));}ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.drawImage(im,-width/2,-h/2,width,h);ctx.restore();}
 function pos(l,i){return {x:l[i].x*video.videoWidth,y:l[i].y*video.videoHeight};}
@@ -49,26 +59,26 @@ function moustache(x,y,w,tilt,kind){
  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);const grad=ctx.createLinearGradient(0,-.2,.55,.25);grad.addColorStop(0,palette[0]);grad.addColorStop(1,palette[1]);ctx.fillStyle=grad;ctx.strokeStyle='#fff8d2';ctx.lineWidth=.018;
  ctx.beginPath();ctx.moveTo(0,-.04);ctx.bezierCurveTo(.12,-.22,.28,-.23,.43,-.13);ctx.bezierCurveTo(.54,-.11,.54,-.26,.61,-.3);ctx.bezierCurveTo(.7,-.15,.62,.10,.41,.17);ctx.bezierCurveTo(.23,.26,.12,.05,0,.07);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  ctx.restore();if(kind==='moustache_dreidel'){imageAt('tattoo_dreidels',x-w*.44,y-w*.1,w*.34,0,tilt,true);imageAt('tattoo_dreidels',x+w*.44,y-w*.1,w*.34,0,tilt,true);}if(kind==='moustache_fire'){sparkle(x-w*.56,y-w*.3,w*.07,0);sparkle(x+w*.55,y-w*.3,w*.07,0);}}
-// Crowns and headbands: show only the decorated upper arc on top of the hair.
-// The long lower arms should disappear behind the head, instead of dangling
-// over the forehead/eyes. Hats and kippot are intentionally left intact.
+// Crowns and hats: show just the decorated crown above the hairline.
+// Crown rims blend with the hairline instead of blocking the forehead.
+// Hats and kippot are intentionally left intact.
+// Crown designs have a flat lower rim and do not use headband arms.
+// Fit them proportionally to each detected face; the existing size slider
+// permits user adjustment for different hairstyles and camera angles.
 const headwearPlacement={
- crown_menorah:{width:1.27,below:.16},
- crown_star:{width:1.24,below:.16},
- crown_candles:{width:1.24,below:.17},
- crown_princess_star:{width:1.12,below:.16},
- headband_fairy_hanukkah:{width:1.25,below:.30},
- headband_princess_rainbow:{width:1.20,below:.30},
- headband_dreidel:{width:1.20,below:.30},
- hat_magic:{width:1.16,below:.07},
- hat_rainbow_magic:{width:1.12,below:.025},
- kippah:{width:1.10,below:.015},
- headband_soccer_hanukkah:{width:1.21,below:.30}
+ crown_menorah:{width:1.21,below:.13},
+ crown_star:{width:1.21,below:.13},
+ crown_candles:{width:1.17,below:.13},
+ crown_princess_star:{width:1.22,below:.13},
+ crown_soccer_hanukkah:{width:1.20,below:.13},
+ hat_magic:{width:1.14,below:.06},
+ hat_rainbow_magic:{width:1.13,below:.06},
+ kippah:{width:1.10,below:.01}
 };
 function drawHeadwear(name,headX,hairlineY,faceW,faceH,angle){
  const im=asset(name);if(!im)return;
  const placement=headwearPlacement[name]||{width:1.20,below:.02};
- const shouldOcclude=name.startsWith('headband_')||name.startsWith('crown_');
+ const shouldOcclude=name.startsWith('crown_');
  const artW=faceW*placement.width*state.headwearSize;
  const artH=artW*im.naturalHeight/Math.max(1,im.naturalWidth);
  const bottomY=faceH*placement.below;
@@ -94,8 +104,27 @@ function drawHeadwear(name,headX,hairlineY,faceW,faceH,angle){
  ctx.restore();
 }
 function drawBackgroundOverlay(name,cw,ch){
- const im=asset(name); if(!im) return;
- ctx.save(); ctx.drawImage(im,0,0,cw,ch); ctx.restore();
+ const im=asset(name);if(!im)return;
+ // A transparent decorative frame around the camera picture; children stay visible.
+ ctx.save();
+ ctx.drawImage(im,0,0,cw,ch);
+ // Exact, readable Hebrew title only with a selected background.
+ const label='חג חנוכה שמח';
+ const available=Math.min(cw*.65,cw-24);
+ let size=Math.max(14,Math.min(47,cw*.052,ch*.072));
+ ctx.font=`900 ${size}px system-ui, "Segoe UI", Arial, sans-serif`;
+ while(ctx.measureText(label).width>available&&size>12){size-=1;ctx.font=`900 ${size}px system-ui, "Segoe UI", Arial, sans-serif`;}
+ const textWidth=ctx.measureText(label).width;
+ const bh=size*1.65,bw=textWidth+size*1.25;
+ const bx=(cw-bw)/2,by=Math.min(ch-bh-7,ch*.83);
+ // A small royal-blue-and-gold ribbon plaque keeps the text legible above the border.
+ ctx.fillStyle='rgba(7,27,77,.90)';ctx.strokeStyle='#ffe19c';ctx.lineWidth=Math.max(1.5,size*.065);
+ const rad=Math.min(bh*.32,16);
+ ctx.beginPath();ctx.roundRect(bx,by,bw,bh,rad);ctx.fill();ctx.stroke();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+ ctx.shadowColor='rgba(247,189,65,.65)';ctx.shadowBlur=Math.max(3,size*.13);
+ ctx.fillStyle='#fff0ba';ctx.fillText(label,cw/2,by+bh/2+size*.03);
+ ctx.restore();
 }
 function faceEffects(landmarks,i,now){
  const left=pos(landmarks,234),right=pos(landmarks,454),forehead=pos(landmarks,10),chin=pos(landmarks,152),leftEye=pos(landmarks,33),rightEye=pos(landmarks,263),nose=pos(landmarks,2);
@@ -147,10 +176,8 @@ function draw(now=0){
  ctx.drawImage(video,0,0,vw,vh);
  if(state.faces?.faceLandmarks?.length){state.faces.faceLandmarks.forEach((lm,i)=>faceEffects(lm,i,now));}
  ctx.restore();
+ // Background artwork and its single greeting are shown only if one is selected.
  if(state.background!=='none') drawBackgroundOverlay(state.background,cw,ch);
- // Greeting in picture and live preview. Draw after mirrored camera, so Hebrew remains readable.
- const fontSize=Math.max(23,Math.min(cw*.067,49));ctx.font=`900 ${fontSize}px system-ui, Arial`;ctx.textAlign='center';ctx.textBaseline='middle';
- const greetingY=ch-fontSize*0.9-12;ctx.shadowBlur=14;ctx.shadowColor='#ffb54c';ctx.lineWidth=Math.max(4,fontSize*.15);ctx.strokeStyle='#42245b';ctx.strokeText('✨ חנוכה שמח! ✨',cw/2,greetingY);ctx.fillStyle='#ffe5a0';ctx.fillText('✨ חנוכה שמח! ✨',cw/2,greetingY);ctx.shadowBlur=0;
 }
 let frameHandle=0;
 function loop(now){if(!state.running)return;
