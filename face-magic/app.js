@@ -228,6 +228,8 @@ function loop(now){if(!state.running)return;
 }
 // The canvas bitmap is the actual camera frame, not the size/shape of the browser panel.
 // The panel may have spare space around the camera, but exported PNG/video will not.
+// Keep the full 1080p camera frame when available; never downscale to the
+// narrow right-hand menu or the CSS size of the live preview.
 function resizeCanvas(){
  let width,height;
  if(video.videoWidth>0 && video.videoHeight>0){
@@ -246,7 +248,15 @@ window.addEventListener('resize',resizeCanvas);
 video.addEventListener('resize',resizeCanvas);
 resizeCanvas();
 function stop(){state.stream?.getTracks().forEach(t=>t.stop());state.stream=null;}
-async function openCam(){stop();const constraints={video:{facingMode:{ideal:state.facing},width:{ideal:1280},height:{ideal:720}},audio:false};
+async function openCam(){
+ stop();
+ // Ask for Full HD at 30fps when supported. Browsers select a lower camera
+ // resolution automatically on devices that cannot provide 1080p.
+ const constraints={video:{
+  facingMode:{ideal:state.facing},
+  width:{ideal:1920},height:{ideal:1080},
+  frameRate:{ideal:30,max:30}
+ },audio:false};
  let stream;try{stream=await navigator.mediaDevices.getUserMedia(constraints);}catch(e){if(e.name==='OverconstrainedError')stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e;}
  video.srcObject=stream;state.stream=stream;await video.play();
  if(!video.videoWidth)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('לא התקבלה תמונה מהמצלמה')),10000);video.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve();},{once:true});});
@@ -384,11 +394,26 @@ async function beginVideoRecording(){
    await new Promise(resolve=>{recordingState.countdown=setTimeout(resolve,1000);});
   }
   if(!state.running)throw new Error('המצלמה אינה פעילה');
-  const capture=canvas.captureStream(24);
+  // Record the full-size export canvas at up to 30 fps, independent of
+  // the preview's CSS dimensions.
+  resizeCanvas();
+  draw(performance.now());
+  const capture=canvas.captureStream(30);
   const tracks=[...capture.getVideoTracks(),...recordingState.micStream.getAudioTracks()];
   recordingState.stream=new MediaStream(tracks);
+  // The old 2.4 Mb/s bitrate made camera footage and detailed filters
+  // visibly blurry. Choose a higher target matched to the actual video size.
+  // These are requested bitrates; the browser encoder may choose a lower one.
+  const pixels=canvas.width*canvas.height;
+  const videoBps=pixels>=2560*1440?12000000:
+   pixels>=1920*1080?8500000:
+   pixels>=1280*720?5500000:3500000;
   // Some devices claim MP4 support but reject the constructed stream; the error is surfaced.
-  recordingState.recorder=new MediaRecorder(recordingState.stream,{mimeType:mime,videoBitsPerSecond:2400000});
+  recordingState.recorder=new MediaRecorder(recordingState.stream,{
+   mimeType:mime,
+   videoBitsPerSecond:videoBps,
+   audioBitsPerSecond:128000
+  });
   recordingState.chunks=[];
   recordingState.recorder.ondataavailable=e=>{if(e.data?.size)recordingState.chunks.push(e.data);};
   recordingState.recorder.onerror=e=>{console.error('Recording error',e);recordingStatus('אירעה תקלה בהקלטה. נסו שוב.');if(recordingState.phase==='recording')stopVideoRecording();};
@@ -401,7 +426,7 @@ async function beginVideoRecording(){
     const elapsed=(performance.now()-recordingState.startedAt)/1000;
     recordingStatus(`🔴 מקליטים ${Math.min(recordingState.maxSeconds,Math.floor(elapsed))}/${recordingState.maxSeconds} שניות`);
   },250);
-  recordingStatus(`🔴 מקליטים 0/${recordingState.maxSeconds} שניות`);
+  recordingStatus(`🔴 מקליטים · ${canvas.width}×${canvas.height} · עד ${recordingState.maxSeconds} שניות`);
   recordingState.stopTimer=setTimeout(stopVideoRecording,recordingState.maxSeconds*1000);
  }catch(e){
   console.error('Could not start recording',e);
