@@ -12,14 +12,25 @@ const DanceRig=(()=>{
  function leg(p,side){return (side===0?[23,25,27]:[24,26,28]).every(i=>visible(p[i]));}
  function arm(p,side){return (side===0?[11,13,15]:[12,14,16]).every(i=>visible(p[i]));}
  function prepare(raw){let q=raw.map(x=>({...x})),s=mid(q[11],q[12]),w=dist(q[11],q[12]);if(![23,24].every(i=>visible(q[i]))){let dx=q[12].x-q[11].x,dy=q[12].y-q[11].y,sign=dx>=0?1:-1;let h={x:s.x-dy*sign*1.05,y:s.y+Math.abs(dx)*1.05};q[23]={x:h.x-dx*.34,y:h.y-dy*.34,visibility:1,synthetic:true};q[24]={x:h.x+dx*.34,y:h.y+dy*.34,visibility:1,synthetic:true};}if(!visible(q[0]))q[0]={x:s.x,y:s.y-w*.66,visibility:1,synthetic:true};return q;}
- function update(old,obs,dt=66){let delta=old?{x:center(obs).x-center(old).x,y:center(obs).y-center(old).y}:{x:0,y:0};const result=obs.map((p,i)=>{const q=old?.[i],isArm=[13,14,15,16].includes(i),isLeg=[23,24,25,26,27,28].includes(i);
+ function update(old,obs,dt=66){let delta=old?{x:center(obs).x-center(old).x,y:center(obs).y-center(old).y}:{x:0,y:0};const result=obs.map((p,i)=>{const q=old?.[i],isArm=[13,14,15,16].includes(i),isLeg=[23,24,25,26,27,28].includes(i),isHip=[23,24].includes(i),isKnee=[25,26].includes(i),isAnkle=[27,28].includes(i);
    if((isArm||isLeg)&&!visible(p)){
-     // Retain each arm joint indefinitely while the same body is tracked.
+     // Retain each limb joint indefinitely while the same body is tracked.
      if(q&&(visible(q)||q.held)){return {...q,held:true,inFrame:false,age:(q.age||0)+dt};}
      return {...p,held:false};
    }
-   if(!valid(p)){let age=(q?.age||0)+dt;if(q&&(valid(q)||q.held)&&age<350)return {...q,x:q.x+delta.x,y:q.y+delta.y,age,held:true,inFrame:false};return {...p,age,held:false};}
-   if(!q||(!valid(q)&&!q.held))return {...p,age:0,held:false};let d=dist(q,p),k=clamp(.65+d/40,.65,.96);if((isArm||isLeg)&&d<1.25)return {...p,x:q.x,y:q.y,age:0,held:false};return {...p,x:mix(q.x,p.x,k),y:mix(q.y,p.y,k),z:mix(q.z||0,p.z||0,k),age:0,held:false};});for(const i of [13,14,15,16])if(result[i].held&&old?.[i]){const si=(i===13||i===15)?11:12;result[i].x=old[i].x+result[si].x-old[si].x;result[i].y=old[i].y+result[si].y-old[si].y;}return result;}
+   if(!valid(p)){let age=(q?.age||0)+dt;if(q&&(valid(q)||q.held)&&age<420)return {...q,x:q.x+delta.x,y:q.y+delta.y,age,held:true,inFrame:false};return {...p,age,held:false};}
+   if(!q||(!valid(q)&&!q.held))return {...p,age:0,held:false};
+   let d=dist(q,p),k=clamp(.65+d/40,.65,.96),freeze=.85;
+   if(isHip){k=clamp(.82+d/24,.82,.992);freeze=.35;}
+   else if(isKnee){k=clamp(.84+d/22,.84,.993);freeze=.45;}
+   else if(isAnkle){k=clamp(.86+d/20,.86,.995);freeze=.55;}
+   else if(isLeg){k=clamp(.82+d/24,.82,.993);freeze=.45;}
+   else if(isArm){freeze=.95;}
+   if((isArm||isLeg)&&d<freeze)return {...p,x:q.x,y:q.y,z:q.z??p.z,age:0,held:false};
+   return {...p,x:mix(q.x,p.x,k),y:mix(q.y,p.y,k),z:mix(q.z||0,p.z||0,k),age:0,held:false};});
+  for(const i of [13,14,15,16])if(result[i].held&&old?.[i]){const si=(i===13||i===15)?11:12;result[i].x=old[i].x+result[si].x-old[si].x;result[i].y=old[i].y+result[si].y-old[si].y;}
+  for(const i of [23,24,25,26,27,28])if(result[i]?.held&&old?.[i]){let si=i<25?(i===23?11:12):i<27?(i===25?23:24):(i===27?25:26);if(result[si]&&old[si]){result[i].x=old[i].x+result[si].x-old[si].x;result[i].y=old[i].y+result[si].y-old[si].y;}}
+  return result;}
  function geometry(p){let s=mid(p[11],p[12]),h=mid(p[23],p[24]),t=Math.max(12,dist(s,h)),w=Math.max(10,dist(p[11],p[12]));return {s,h,t,w,head:Math.max(26,Math.max(w*1.43,t*.86)),angle:Math.atan2(h.y-s.y,h.x-s.x)-Math.PI/2};}
  function armGeometry(p,side){let {t,w}=geometry(p),shoulder=p[11+side],other=p[12-side],sign=Math.sign(shoulder.x-other.x)||(side===0?-1:1),usableJoint=v=>v&&(visible(v)||v.held)&&Number.isFinite(v.x)&&Number.isFinite(v.y),e=p[13+side],r=p[15+side];let upper=usableJoint(e)?e:{x:shoulder.x+sign*w*.38,y:shoulder.y+t*.30};let lower=usableJoint(r)?r:{x:upper.x+sign*w*.18,y:upper.y+t*.28};return {shoulder,upper,lower};}
  function bounds(raw){let p=prepare(raw),{s,h,t,w,head}=geometry(p),nose=p[0];let a=[s,h,...[11,12,23,24,25,26,27,28].filter(i=>visible(raw[i])).map(i=>raw[i]),...Object.values(armGeometry(p,0)),...Object.values(armGeometry(p,1))];return {minX:Math.min(...a.map(v=>v.x-w*.55),nose.x-head*.72,h.x-w*1.6),maxX:Math.max(...a.map(v=>v.x+w*.55),nose.x+head*.72,h.x+w*1.8),minY:Math.min(...a.map(v=>v.y-w*.5),nose.y-head*.9),maxY:Math.max(...a.map(v=>v.y+w*.48),h.y+t*.35)};}

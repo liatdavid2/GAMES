@@ -147,3 +147,6 @@ V29: Stable hand identity and bounded portrait elbow geometry; virtual handheld 
 V30: Redesigned procedural 3D fairy and added studio-only princess and mermaid (18 choices). Sculpted hair, face, wings, jewelry, folded skirt meshes, articulated mermaid tail driven by legs. Illustrations are design references, not imported production 3D models. 2D fallback retained. Game and QR route unchanged.
 
 V31: Softer sculpted facial mesh for fairy, mermaid and princess, blended blush, smaller nose, shallow eyes, curved eyebrows and lashes, rose lips, retained tracked blink, gaze, smile, speech and tongue. Other characters and route unchanged.
+
+
+V32: שופרו תנועות האגן, התחת והרגליים. נוספה תגובת hip sway לפי האגן, הדגשת הברכיים והקרסוליים, תגובה מהירה יותר לרגליים ושמירת תנוחת רגל אחרונה כשזיהוי נופל.

@@ -268,7 +268,10 @@ const ThreeRig=(()=>{
  function avatar(kind,o){const f=o.renderFace||o.state||o.face||{},m=o.voice||0,robot=kind==='robot',d=styles[kind],{skin,accent,dark,light,gold}=d;
   const bust=!o.points;
   if(bust){const r=o.size*.40,w=r*1.52,roll=f.roll||0,axis=rotation(roll),at=(x,y)=>{let q=local(V(o.x,o.y,0),r,axis,[x,y,0]);return {x:q[0],y:q[1],z:q[2],visibility:1,presence:1,inFrame:true};};let points=Array.from({length:33},()=>({x:o.x,y:o.y,visibility:0}));points[0]=at(0,0);for(let i=0;i<2;i++){let sign=i?1:-1,h=(o.hands||[]).find(q=>q.side===sign);points[11+i]=at(sign*w/(2*r),.91);points[23+i]=at(sign*.40,2.05);let wrist=h?.points?.[0]||at(sign*1.25,1.50);points[15+i]={...wrist,visibility:1,presence:1,inFrame:true};let A=points[11+i],el=h?.elbow||PortraitRig.armPose(A,wrist,sign,r).elbow;points[13+i]={...el,z:0,visibility:1,presence:1,inFrame:true};}o={...o,points,hands3D:[-1,1].map(sign=>(o.hands||[]).find(h=>h.side===sign)),nose:{x:o.x,y:o.y,size:o.size}};}
-  let p=o.points,S=mid(P(p[11]),P(p[12])),w=Math.max(15,len(sub(P(p[11]),P(p[12])))),valid=i=>DanceRig.visible(p[i]),held=i=>p[i]&&(valid(i)||p[i].held)&&Number.isFinite(p[i].x)&&Number.isFinite(p[i].y),H=held(23)&&held(24)?mid(P(p[23]),P(p[24])):add(S,V(0,w*1.1,0)),t=Math.max(w*.65,len(sub(H,S))),C=mid(S,H),a=align(S,H),r=bust?o.size*.40:w*.66;
+  let p=o.points,S=mid(P(p[11]),P(p[12])),w=Math.max(15,len(sub(P(p[11]),P(p[12])))),valid=i=>DanceRig.visible(p[i]),held=i=>p[i]&&(valid(i)||p[i].held)&&Number.isFinite(p[i].x)&&Number.isFinite(p[i].y),
+      LH=held(23)?P(p[23]):null,RH=held(24)?P(p[24]):null,
+      H=LH&&RH?mid(LH,RH):add(S,V(0,w*1.1,0)),t=Math.max(w*.65,len(sub(H,S))),C=mid(S,H),a=align(S,H),r=bust?o.size*.40:w*.66;
+  const hipShift=clamp((H[0]-S[0])*.45,-w*.20,w*.20),hipLift=clamp(((LH?.[1]??H[1])-(RH?.[1]??H[1]))*.28,-w*.14,w*.14),pelvis=add(H,V(hipShift,-w*.03,0));
   const B=(x,y,z,sx,sy,sz,col,g=.55)=>ball(local(C,w,a,[x,y*t/w,z]),[sx*w,sy*t,sz*w],col,a,g),Q=(x,y,z,sx,sy,sz,col,g=.65)=>box(local(C,w,a,[x,y*t/w,z]),[sx*w,sy*t,sz*w],col,a,g);
   const pos=(x,y,z)=>local(C,w,a,[x,y*t/w,z]);
   const human=elegant(kind)||['pirate','wizard'].includes(kind),paw=['lion','fox','cat','bear','bunny','panda'].includes(kind),reptile=['dino','dragon'].includes(kind),bird=kind==='penguin',oct=kind==='octopus';
@@ -280,13 +283,24 @@ const ThreeRig=(()=>{
   // The mermaid has a single tail, driven by the midpoint of the tracked legs.
   if(kind==='mermaid'&&!bust){const pair=(i,fallback)=>held(i)&&held(i+1)?mid(P(p[i]),P(p[i+1])):fallback;let K=pair(25,add(H,V(0,w*.67,0))),F=pair(27,add(K,V(0,w*.68,0)));if(len(sub(K,H))<w*.18)K=add(H,V(0,w*.45,0));if(len(sub(F,K))<w*.18)F=add(K,V(0,w*.45,0));const root=pos(0,.27,0),stops=[root,mid(H,K),K,mid(K,F),F];for(let i=0;i<4;i++){let u=stops[i],v=stops[i+1],rr=w*(.35-i*.065),ax=align(u,v);ball(mid(u,v),[rr,len(sub(v,u))*.65+w*.08,rr*.78],['#31b8c7','#229fbd','#287db9','#5264cf'][i],ax,.86);for(let row=0;row<3;row++){let y=add(u,mul(sub(v,u),(row+.5)/3));for(let j=-2;j<=2;j++){let ang=j*.37+(row%2)*.12;let z=rr*.77*Math.cos(ang),xx=rr*.79*Math.sin(ang);ball(add(add(y,mul(ax[0],xx)),mul(ax[2],z)),[rr*.19,w*.042,rr*.065],['#6cdde1','#52c6d9','#89b8ef'][(j+row+5)%3],ax,.83);}}}let axis=align(K,F);for(let sign of [-1,1]){let tip=add(F,add(mul(axis[0],sign*w*.55),mul(axis[1],w*.35)));ball(mid(F,tip),[w*.19,len(sub(tip,F))*.71,w*.075],'#8bc9ee',align(F,tip),.85);tube(F,tip,w*.016,'#d8efff');}}
   // Legs remain visible. Distinct feet, boots, claws and body colours.
-  if(!bust&&kind!=='mermaid')for(let i=0;i<2;i++){let sign=Math.sign(P(p[11+i])[0]-S[0])||(i?1:-1),hip=held(23+i)?P(p[23+i]):add(H,V(sign*w*.23,0,0)),knee=held(25+i)?P(p[25+i]):add(hip,V(sign*w*.04,w*.58,0)),ankle=held(27+i)?P(p[27+i]):add(knee,V(sign*w*.04,w*.62,0));const legColor=kind==='panda'?accent:human&&!elegant(kind)?dark:skin,foot=bird?gold:robot||kind==='unicorn'||kind==='alien'||human?accent:skin;
-   tube(hip,knee,w*d.leg,legColor);ball(knee,[w*d.leg*.91,w*d.leg*.91,w*d.leg*.91],robot?accent:legColor);tube(knee,ankle,w*d.leg*.88,legColor);
-   let F=add(ankle,V(0,w*.08,w*.12));if(bird){ball(F,[w*.28,w*.11,w*.32],gold,I,.7);for(let j=-1;j<=1;j++)ball(add(F,V(j*w*.14,w*.015,w*.19)),[w*.085,w*.08,w*.15],gold,I,.7);}
+  if(!bust&&kind!=='mermaid')for(let i=0;i<2;i++){
+   let sign=Math.sign(P(p[11+i])[0]-S[0])||(i?1:-1),hip=held(23+i)?P(p[23+i]):add(H,V(sign*w*.23,0,0)),knee=held(25+i)?P(p[25+i]):add(hip,V(sign*w*.04,w*.58,0)),ankle=held(27+i)?P(p[27+i]):add(knee,V(sign*w*.04,w*.62,0));
+   const upper=sub(knee,hip),lower=sub(ankle,knee),lift=clamp((H[1]-ankle[1])/(w*1.45),-.10,1.25),reach=.10+.16*Math.max(0,lift),sideBoost=.05+.07*Math.abs((hip[0]-H[0])/Math.max(1,w));
+   knee=add(hip,mul(upper,1.10+reach*.28));
+   ankle=add(knee,mul(lower,1.08+reach*.24));
+   knee=add(knee,V(sign*w*sideBoost,-w*.03*Math.max(0,lift),Math.max(0,lift)*w*.15));
+   ankle=add(ankle,V(sign*w*(sideBoost*.7),-w*.04*Math.max(0,lift),Math.max(0,lift)*w*.24));
+   const legColor=kind==='panda'?accent:human&&!elegant(kind)?dark:skin,foot=bird?gold:robot||kind==='unicorn'||kind==='alien'||human?accent:skin;
+   tube(hip,knee,w*d.leg,legColor);ball(knee,[w*d.leg*.94,w*d.leg*.94,w*d.leg*.94],robot?accent:legColor);tube(knee,ankle,w*d.leg*.88,legColor);
+   let F=add(ankle,V(0,w*(.05+.03*Math.max(0,lift)),w*(.12+.12*Math.max(0,lift))));
+   if(bird){ball(F,[w*.28,w*.11,w*.32],gold,I,.7);for(let j=-1;j<=1;j++)ball(add(F,V(j*w*.14,w*.015,w*.19)),[w*.085,w*.08,w*.15],gold,I,.7);}
    else if(paw||reptile){ball(F,[w*.25,w*.17,w*.27],foot,I,.5);for(let j=-1;j<=1;j++)ball(add(F,V(j*w*.14,w*.025,w*.21)),[w*.075,w*.075,w*.10],reptile?light:kind==='panda'?dark:light,I,.6);}
    else if(elegant(kind)){ball(F,[w*.145,w*.085,w*.21],accent,I,.78);ball(add(F,V(0,-w*.055,w*.11)),[w*.105,w*.027,w*.075],gold,I,.87);}
-   else{box(F,[w*.22,w*.15,w*.27],foot,I,.8);box(add(F,V(0,w*.10,0)),[w*.23,w*.04,w*.28],robot?'#34568d':dark,I,.75);box(add(F,V(0,-w*.04,w*.18)),[w*.16,w*.07,w*.10],robot?light:gold,I,.85);}}
-  const torsoColor=human?accent:skin;shape(robot?'box':'sphere',C,[w*d.width,t*(elegant(kind)?.52:.61),w*d.depth],torsoColor,a,.62);
+   else{box(F,[w*.22,w*.15,w*.27],foot,I,.8);box(add(F,V(0,w*.10,0)),[w*.23,w*.04,w*.28],robot?'#34568d':dark,I,.75);box(add(F,V(0,-w*.04,w*.18)),[w*.16,w*.07,w*.10],robot?light:gold,I,.85);}
+  }
+  const torsoColor=human?accent:skin;
+  if(!bust){shape(robot?'sphere':'sphere',pelvis,[w*d.width*.62,t*.16,w*d.depth*.55],torsoColor,a,.54);for(let sign of [-1,1]){let cheek=local(pelvis,w,a,[sign*.18,(hipLift*sign)/w,-.12]);ball(cheek,[w*d.width*.23,t*.11,w*d.depth*.20],torsoColor,a,.40);}}
+  shape(robot?'box':'sphere',add(C,V(hipShift*.35,-Math.abs(hipLift)*.12,0)),[w*d.width,t*(elegant(kind)?.52:.61),w*d.depth],torsoColor,a,.62);
   if(robot){box(add(C,V(0,0,w*.31)),[w*.43,t*.39,w*.13],accent,a,.85);ball(add(C,V(0,0,w*.44)),[w*.18,w*.18,w*.07],light,a,.9);ball(add(C,V(0,0,w*.50)),[w*.10,w*.10,w*.05],gold,a,.9);for(let sign of [-1,1])for(let j=0;j<2;j++)Q(sign*.31,.14+j*.10,.43,.06,.022,.035,light,.9);}
   else if(kind==='unicorn'){B(0,.02,.27,.37,.42,.16,light);B(0,-.34,.39,.15,.10,.09,gold,.85);B(0,-.34,.47,.09,.065,.05,'#ef67ad',.9);}
   else if(reptile){B(0,.03,.33,.38,.47,.17,light,.5);for(let j=0;j<4;j++)Q(0,-.26+j*.17,.48,.25-j*.015,.021,.024,kind==='dino'?'#e2b957':'#d2a067',.55);for(let sign of [-1,1])for(let j=0;j<3;j++)B(sign*(.41-j*.015),-.23+j*.18,.28,.063,.049,.039,accent,.58);}
