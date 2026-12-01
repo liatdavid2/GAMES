@@ -1,32 +1,13 @@
-# Magic Character Studio – חד הקרן
+# AR Treasure Hunt – Unicorn V3
 
-סטודיו סטטי להקלטת חד קרן מונפש עם קול בעברית. אין Backend, אין חשבון ואין API key.
+דוגמה עצמאית ל-GitHub Pages: סרטון של ראש חד קרן עם Chroma Key על גבי המצלמה האחורית. כולל את סטודיו V2 המותאם להקלטת ראש בלבד על רקע ירוק, עם ברירת מחדל של הנפשת פה לפי קול (העיניים נשארו במנגנון V2).
 
 ## הפעלה
-1. העלו את תוכן התיקייה (כולל assets) למאגר GitHub.
-2. Settings → Pages → Deploy from a branch → main / root → Save.
-3. פתחו את כתובת האתר ב-HTTPS, לחצו הפעלת מצלמה ומיקרופון ואשרו הרשאות.
-4. כתבו את החידה, התחילו הקלטה, דברו מול המצלמה וסיימו. שמרו את קובץ הווידאו.
+חלצו את כל הקבצים ושמרו על תיקיית assets. העלו לתיקייה הראשית במאגר `ar-treasure-hunt` או לתיקיית משנה `ar-demo` כדי לא לדרוס משחק קיים. הפעילו Settings → Pages → Deploy from a branch → main → / (root). פתחו את כתובת האתר דרך HTTPS. לבדיקה מקומית: `python -m http.server 8000` ואז http://localhost:8000. לא לפתוח דרך file://.
 
-לבדיקה מקומית: `python -m http.server 8000` מתוך התיקייה, ואז http://localhost:8000. פתיחת index.html ישירות אינה מומלצת. ניתן לבדוק את הדמות במצב הדגמה ולשנות את המחוונים ידנית ללא מצלמה.
+1. `index.html` – לחצו פתיחת מצלמה ואז הפעלת הדמות. סרטון MP4 מובנה באורך 9 שניות (ללא דיבור מוקלט), עם אנימציית פה ועיניים. הקראת דוגמה אפשרית אם מותקן קול עברי; היא אינה מסונכרנת לסרטון ההדגמה.
+2. `studio.html` – לחצו הפעלת מצלמה ומיקרופון, הקריאו את החידה, הקליטו ושמרו את הסרטון. ברירת המחדל היא הנפשת פה לפי קול. רק הראש על ירוק והקול מוקלטים; המצלמה של המקריא אינה מוקלטת. MediaPipe נטען מהאינטרנט במצב הסטודיו בלבד. אם המודל נכשל אפשר להמשיך לפי קול.
+3. חזרו ל-AR וטענו את הסרטון המקומי. לחצו הפעלה כדי לשמוע קול (דפדפנים עשויים לחסום autoplay). הסרטון אינו מועלה לשרת. ניתן לשנות גודל ורגישות הסרת הירוק ולגרור את הדמות.
+4. למשחק QR בעתיד: שמרו סרטונים בתיקיית assets (לדוגמה station-1.mp4), קבעו את src של source לפי התחנה. הדוגמה אינה כוללת את מסלול ה-QR עצמו.
 
-## שילוב במשחק יום ההולדת
-העתיקו את הסרטון לתיקיית videos של המשחק והוסיפו נגן HTML video לתחנה הרלוונטית. למשל `<video src="videos/unicorn.webm" controls playsinline></video>`. בחרו את הסיומת שהתקבלה בפועל. הסרטון נשמר על רקע לבן; הוא אינו כולל ערוץ שקיפות. לחוויית AR מלאה בזמן המשחק יש להוסיף תמיכה בנפרד.
-
-## טכנולוגיה ומגבלות
-- עיבוד מקומי באמצעות Canvas, MediaPipe Face Landmarker ו-MediaRecorder. טעינת MediaPipe והמודל מאינטרנט (jsDelivr ו-Google Storage); אין שליחת פריימים או קול לשירותים האלה בקוד זה.
-- אנימציית 2D מבוססת על תמונת מקור ומצבי עיוות מקומיים לפה ולעיניים, לא מודל 3D ולא סנכרון פונמות מדויק. הטיית הראש מיוצגת כהטיית הדמות כולה.
-- במקרה שמודל הפנים לא נטען, יש ניסיון להנפשת הפה לפי עוצמת המיקרופון. אין מעקב עיניים במצב זה.
-- הפלט MP4 או WebM לפי תמיכת הדפדפן. מגבלת הקלטה 120 שניות. הדפדפן צריך להישאר פתוח בחזית.
-- `build_frames.py` הוא כלי פיתוח אופציונלי (Python, OpenCV, NumPy, Pillow) ליצירת ספרייטים מחדש; אינו נדרש להפעלת האתר.
-
-## מקורות ורישיונות
-הדמות נוצרה במיוחד למשחק באמצעות יצירת תמונה ב-ChatGPT; אין כאן שימוש מכוון בדמות מזוהה או במוזיקה מסחרית. אין הבטחה לבלעדיות או להיעדר זכויות צד ג'. אין קובצי שמע חיצוניים; המפעיל מקליט את קולו בהסכמתו. MediaPipe הוא פרויקט צד ג' (Apache 2.0); ראו https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE ואת תנאי המודל בנפרד לפני הפצה מסחרית. הספרייה והמודל נטענים מרחוק ואינם מצורפים ל-ZIP. קוד הסטודיו נוצר עבור הפרויקט.
-
-
-## Version 2 — improved speech animation
-- Mouth uses 24 opening states × 3 subtle speech shapes. Upper lip remains anchored. Eyes unchanged.
-- Hybrid mode (default) combines jaw/lip landmarks, blendshapes and microphone level; audio-only and face-only modes are available. Microphone sensitivity is adjustable.
-- `build_mouth.py` regenerates the updated mouth sprites. The original `build_frames.py` is for the legacy sprites; if you run it, run `build_mouth.py` afterward.
-- Replace all deployed files (including assets/mouth.png). Hard refresh if needed. No new runtime libraries or backend.
-- Speech animation is approximate, not phoneme-based Hebrew lip sync. Camera and recording require a real-device test.
+הסרת הרקע נעשית ב-Canvas. וידאו MP4/H.264 מומלץ לתאימות בין מכשירים; הקלטת WebM עשויה שלא להתנגן במכשירים ישנים. החוויה היא שכבת AR דו-ממדית ביחס למסך ולא עיגון מרחבי כמו ARCore/ARKit. מצלמה דורשת הרשאה ו-HTTPS. אין צורך בשרת או במפתח API. התמונות הן נכסים מקוריים שנוצרו עבור הפרויקט; MediaPipe הוא רכיב חיצוני בקוד פתוח, ויש לשמור על תנאי רישיונו בשימוש והפצה. 
