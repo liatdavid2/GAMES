@@ -4,13 +4,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071333"><meta name="description" content="סטודיו צילום חנוכה עם קעקועים, כובעים וכתרים לכל המשפחה">
 <title>קסם חנוכה ✨ מצלמה לכולם</title>
-<link rel="stylesheet" href="style.css?v=hanukkah-approved-v5-20261129">
+<link rel="stylesheet" href="style.css?v=hanukkah-mobile-v7-20261201">
 </head>
 <body>
 <main class="app">
 
   <div class="studio-layout">
   <section id="controlPanel" class="controls" aria-label="עיצוב הפילטרים">
+    <div class="mobile-sheet-header">
+      <strong>✨ בוחרים קסם לחנוכה</strong>
+      <button id="mobileCloseFilters" type="button" aria-label="סגירת תפריט הפילטרים">✕ סגירה</button>
+    </div>
     <div class="menu-row compact-top">
       <div class="compact-second-row" aria-label="גדלי אביזרים">
         <div class="scale-wrap">
@@ -74,8 +78,19 @@
     <div id="errorBox" class="error-box" hidden><strong>זיהוי הפנים עדיין לא מוכן</strong><p id="errorDetails"></p><button id="retryButton">🔁 נסו שוב</button></div>
   </section>
   </div>
+  <!-- Mobile only: the camera uses the full width; controls open as a bottom sheet. -->
+  <div id="mobileFiltersBackdrop" class="mobile-filters-backdrop" hidden></div>
+  <nav id="mobileToolbar" class="mobile-toolbar" aria-label="פעולות צילום בטלפון">
+    <div id="mobileRecordStatus" class="mobile-record-status" role="status" aria-live="polite" hidden></div>
+    <div class="mobile-toolbar-actions">
+      <button id="mobileFiltersButton" class="mobile-filters-button" type="button" aria-expanded="false" aria-controls="controlPanel">🎨 פילטרים</button>
+      <button id="mobilePhotoButton" class="mobile-photo-button" type="button" disabled>📸 תמונה</button>
+      <button id="mobileRecordButton" class="mobile-video-button" type="button" disabled>🔴 וידאו</button>
+      <button id="mobileDownloadVideo" class="mobile-download-video" type="button" hidden>⬇️ שמור וידאו</button>
+    </div>
+  </nav>
 </main>
-<script type="module" src="app.js?v=hanukkah-approved-v5-20261129"></script>
+<script type="module" src="app.js?v=hanukkah-mobile-v7-20261201"></script>
 
 <script
   data-goatcounter="https://liat77.goatcounter.com/count"

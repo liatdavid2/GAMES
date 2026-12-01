@@ -506,3 +506,55 @@ window.addEventListener('pagehide',()=>{
 });
 
 recordButtonState();
+
+
+// Phone-only controls mirror the existing photo/video actions. We deliberately
+// keep all face tracking, MediaRecorder, image saving, and desktop UI unchanged.
+const mobilePanel=$('#controlPanel');
+const mobileToolbar=$('#mobileToolbar');
+const mobileMenuButton=$('#mobileFiltersButton');
+const mobileBackdrop=$('#mobileFiltersBackdrop');
+const mobilePhoto=$('#mobilePhotoButton');
+const mobileRecord=$('#mobileRecordButton');
+const mobileDownload=$('#mobileDownloadVideo');
+const mobileStatus=$('#mobileRecordStatus');
+const mobileLayout=window.matchMedia('(max-width:700px), (max-width:1024px) and (pointer:coarse)');
+let mobileMenuOpen=false;
+function toggleMobileFilters(open){
+ mobileMenuOpen=mobileLayout.matches && Boolean(open);
+ mobilePanel.classList.toggle('mobile-open',mobileMenuOpen);
+ mobileMenuButton.setAttribute('aria-expanded',String(mobileMenuOpen));
+ mobileBackdrop.hidden=!mobileMenuOpen;
+ if(mobileMenuOpen)mobilePanel.scrollTop=0;
+}
+mobileMenuButton.addEventListener('click',()=>toggleMobileFilters(!mobileMenuOpen));
+$('#mobileCloseFilters').addEventListener('click',()=>toggleMobileFilters(false));
+mobileBackdrop.addEventListener('click',()=>toggleMobileFilters(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenuOpen)toggleMobileFilters(false);});
+mobileLayout.addEventListener('change',()=>toggleMobileFilters(false));
+// Applying a decoration closes the panel; category switching and size sliders keep it open.
+$('#choices').addEventListener('click',e=>{if(e.target.closest('.choice'))toggleMobileFilters(false);});
+$('#resetButton').addEventListener('click',()=>toggleMobileFilters(false));
+mobilePhoto.addEventListener('click',()=>$('#saveButton').click());
+mobileRecord.addEventListener('click',()=>$('#recordButton').click());
+mobileDownload.addEventListener('click',()=>$('#downloadVideoButton').click());
+function syncMobileActions(){
+ const save=$('#saveButton'),record=$('#recordButton'),result=$('#recordResult');
+ mobilePhoto.disabled=save.disabled;
+ mobileRecord.disabled=record.disabled;
+ const recording=record.classList.contains('is-recording');
+ mobileRecord.classList.toggle('is-recording',recording);
+ mobileRecord.textContent=recording?'⏹ סיום':record.disabled&&!save.disabled?'⏳ וידאו':'🔴 וידאו';
+ mobileDownload.hidden=result.hidden;
+ mobileToolbar.querySelector('.mobile-toolbar-actions').classList.toggle('has-download',!result.hidden);
+ const txt=$('#recordStatus').textContent.trim();
+ const show=recording || (!record.disabled && /מתחילים|הקלט|מיקרופון|לא ניתן|תקלה|סרטון מוכן|מכינים|אישור/.test(txt) && !/מוכנים|אפשר להקליט/.test(txt)) || (record.disabled&&!save.disabled);
+ mobileStatus.hidden=!show;
+ if(show)mobileStatus.textContent=txt;
+}
+const mobileObserver=new MutationObserver(syncMobileActions);
+for (const id of ['saveButton','recordButton','recordResult']) {
+ mobileObserver.observe($('#'+id),{attributes:true,attributeFilter:['disabled','hidden','class'],childList:true,subtree:true});
+}
+mobileObserver.observe($('#recordStatus'),{childList:true,subtree:true});
+syncMobileActions();
