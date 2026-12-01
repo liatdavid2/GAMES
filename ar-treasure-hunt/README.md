@@ -22,3 +22,11 @@
 
 ## מקורות ורישיונות
 הדמות נוצרה במיוחד למשחק באמצעות יצירת תמונה ב-ChatGPT; אין כאן שימוש מכוון בדמות מזוהה או במוזיקה מסחרית. אין הבטחה לבלעדיות או להיעדר זכויות צד ג'. אין קובצי שמע חיצוניים; המפעיל מקליט את קולו בהסכמתו. MediaPipe הוא פרויקט צד ג' (Apache 2.0); ראו https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE ואת תנאי המודל בנפרד לפני הפצה מסחרית. הספרייה והמודל נטענים מרחוק ואינם מצורפים ל-ZIP. קוד הסטודיו נוצר עבור הפרויקט.
+
+
+## Version 2 — improved speech animation
+- Mouth uses 24 opening states × 3 subtle speech shapes. Upper lip remains anchored. Eyes unchanged.
+- Hybrid mode (default) combines jaw/lip landmarks, blendshapes and microphone level; audio-only and face-only modes are available. Microphone sensitivity is adjustable.
+- `build_mouth.py` regenerates the updated mouth sprites. The original `build_frames.py` is for the legacy sprites; if you run it, run `build_mouth.py` afterward.
+- Replace all deployed files (including assets/mouth.png). Hard refresh if needed. No new runtime libraries or backend.
+- Speech animation is approximate, not phoneme-based Hebrew lip sync. Camera and recording require a real-device test.
