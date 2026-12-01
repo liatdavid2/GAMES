@@ -16,17 +16,17 @@ const HandFusion=(()=>{
     const wrist=p[15+i],shoulder=p[11+i],old=b.handSlots[i];
     const anchor=good(wrist)?wrist:old?.wrist|| (valid(wrist)&&wrist.held?wrist:{x:shoulder.x,y:shoulder.y+w*.65});
     for(let j=0;j<hands.length;j++){
-     const h=hands[j],q=h.points[0];if(!valid(q)||t-h.seen>180)continue;
+     const h=hands[j],q=h.points[0];if(h.id!=null&&b.handSlots[1-i]?.id===h.id)continue;if(!valid(q)||t-h.seen>180)continue;
      const d=distance(anchor,q)/w,reach=distance(shoulder,q)/w;
      if(reach>2.5||d>(good(wrist)?1.0:1.9))continue;
-     const continuity=old?Math.min(1,distance(old.wrist,q)/w)*.15:0;
-     candidates.push({b,i,j,cost:d+continuity+(good(wrist)?0:.10)});
+     const continuity=old?Math.min(1,distance(old.wrist,q)/w)*.15:0;const identity=h.id!=null&&old?.id===h.id?-.65:0;
+     candidates.push({b,i,j,cost:d+continuity+identity+(good(wrist)?0:.10)});
     }
    }
   }
   candidates.sort((a,b)=>a.cost-b.cost);
   for(const c of candidates){let key=c.b.id+':'+c.i;if(used.has(c.j)||occupied.has(key))continue;used.add(c.j);occupied.add(key);
-   const h=hands[c.j],old=c.b.handSlots[c.i];if(!old||old.seen!==h.seen){const wrist=h.points[0];c.b.handSlots[c.i]={seen:h.seen,wrist:{...wrist},points:h.points.map(p=>({...p})),poseWrist:{...c.b.points[15+c.i]}};}
+   const h=hands[c.j],old=c.b.handSlots[c.i];if(!old||old.seen!==h.seen){const wrist=h.points[0];c.b.handSlots[c.i]={seen:h.seen,id:h.id,wrist:{...wrist},points:h.points.map(p=>({...p})),poseWrist:{...c.b.points[15+c.i]}};}
   }
   for(const b of bodies)for(let i=0;i<2;i++){
    const slot=b.handSlots[i];if(!slot)continue;const p=b.points[15+i],fresh=t-slot.seen<=180;

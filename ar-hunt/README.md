@@ -139,3 +139,6 @@ V26 – faster tracking: one participant by default; up to 4 via parent settings
 
 
 V28: נוסף מתג 'רקע מצלמה: פעיל / כבוי'. כאשר הרקע פעיל, וידאו המצלמה מצויר מאחורי הדמות ונשמר גם בהקלטה ובצילום.
+
+
+V29: Stable hand identity and bounded portrait elbow geometry; virtual handheld microphone in singing/talking mode (2D and 3D). Camera background refreshes even when pose is stationary.
