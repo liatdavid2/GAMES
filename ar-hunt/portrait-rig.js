@@ -20,10 +20,43 @@ const PortraitRig=(()=>{
  if(kind==='unicorn'||kind==='penguin'){c.beginPath();c.roundRect(-r*.74,-r,r*1.48,r*1.83,r*.52);fill(c,grad(c,0,0,r,p),p[2],r*.07);if(kind==='unicorn'){c.beginPath();c.roundRect(-r*.73,-r*.98,r*1.46,r*.66,r*.20);fill(c,'#ca80df','#a565bf',r*.05);} }
  else {let fingerTips=[8,12,16,20],fingers=[5,9,13,17],spacing=r*.42;for(let i=0;i<4;i++){let extension=Math.max(0,Math.min(1,(dist(h.points[fingerTips[i]],a)/Math.max(1,dist(h.points[fingers[i]],a))-1)*1.8));let x=(i-1.5)*spacing,top=-r*(.62+extension*.95)*(i===0||i===3?.88:1);c.beginPath();c.roundRect(x-r*.20,top,r*.40,-top+r*.40,r*.20);fill(c,grad(c,x,top+r*.4,r*.7,p),p[2],r*.05);}c.save();c.rotate(h.side<0?-.55:.55);oval(c,h.side*r*.65,-r*.12,r*.31,r*.58);fill(c,grad(c,0,0,r,p),p[2],r*.05);c.restore();oval(c,0,r*.10,r*.80,r*.79);fill(c,grad(c,0,0,r,p),p[2],r*.06);if(['fox','cat','bunny','bear','panda','lion'].includes(kind)){oval(c,0,r*.20,r*.34,r*.28);fill(c,'#edb2c5');for(let i=-1;i<=1;i++){oval(c,i*r*.27,-r*.19,r*.10,r*.12);fill(c,'#f5c3d1');}}if(kind==='robot'){oval(c,0,r*.1,r*.30,r*.30);fill(c,'#ffda84',p[2],r*.06);}}
  c.restore();}
- function fallbackHand(face,side,existing){let size=face.size||320,voice=face.voice||0,wave=Math.sin((face.x+face.y+size)*0.01)*(size*.03)+voice*size*.08;let palm={x:face.x+side*size*.60,y:face.y+size*.18+wave};let wrist={x:palm.x+side*size*.05,y:palm.y+size*.14};let pts=Array.from({length:21},()=>({x:palm.x,y:palm.y}));pts[0]=wrist;pts[1]={x:palm.x+side*size*.03,y:palm.y+size*.08};pts[5]={x:palm.x-side*size*.16,y:palm.y-size*.01};pts[9]={x:palm.x,y:palm.y};pts[13]={x:palm.x+side*size*.13,y:palm.y+size*.02};pts[17]={x:palm.x+side*size*.24,y:palm.y+size*.07};for(const [tip,base,lift,spread] of [[8,5,.37,-.10],[12,9,.44,-.02],[16,13,.39,.08],[20,17,.30,.16]]){pts[tip]={x:palm.x+side*size*spread,y:palm.y-size*lift};pts[tip-1]={x:(pts[base].x+pts[tip].x)/2,y:(pts[base].y+pts[tip].y)/2};}pts[4]={x:palm.x-side*size*.28,y:palm.y+size*.01};pts[3]={x:(pts[1].x+pts[4].x)/2,y:(pts[1].y+pts[4].y)/2};pts[2]={x:(pts[1].x+pts[3].x)/2,y:(pts[1].y+pts[3].y)/2};if(existing?.points){pts=pts.map((p,i)=>({x:mix(existing.points[i]?.x??p.x,p.x,.35),y:mix(existing.points[i]?.y??p.y,p.y,.35)}));}return {points:pts,side};}
+ function fallbackHand(face,side){let size=face.size||320;let palm={x:face.x+side*size*.60,y:face.y+size*.18};let wrist={x:palm.x+side*size*.05,y:palm.y+size*.14};let pts=Array.from({length:21},()=>({x:palm.x,y:palm.y}));pts[0]=wrist;pts[1]={x:palm.x+side*size*.03,y:palm.y+size*.08};pts[5]={x:palm.x-side*size*.16,y:palm.y-size*.01};pts[9]={x:palm.x,y:palm.y};pts[13]={x:palm.x+side*size*.13,y:palm.y+size*.02};pts[17]={x:palm.x+side*size*.24,y:palm.y+size*.07};for(const [tip,base,lift,spread] of [[8,5,.37,-.10],[12,9,.44,-.02],[16,13,.39,.08],[20,17,.30,.16]]){pts[tip]={x:palm.x+side*size*spread,y:palm.y-size*lift};pts[tip-1]={x:(pts[base].x+pts[tip].x)/2,y:(pts[base].y+pts[tip].y)/2};}pts[4]={x:palm.x-side*size*.28,y:palm.y+size*.01};pts[3]={x:(pts[1].x+pts[4].x)/2,y:(pts[1].y+pts[4].y)/2};pts[2]={x:(pts[1].x+pts[3].x)/2,y:(pts[1].y+pts[3].y)/2};return {points:pts,side};}
  function bounds(f){let s=f.size,pts=(f.hands||[]).map(h=>h.points[9]);return {minX:Math.min(f.x-s*.64,...pts.map(p=>p.x-s*.36)),maxX:Math.max(f.x+s*.64,...pts.map(p=>p.x+s*.36)),minY:Math.min(f.y-s*.67,...pts.map(p=>p.y-s*.36)),maxY:Math.max(f.y+s*.64,...pts.map(p=>p.y+s*.36))};}
  function render(c,kind,f,drawHead){let size=f.size;c.save();let v=f.voice||0;c.translate(f.x,f.y-v*size*.043);c.rotate(f.state.roll);c.scale(1+v*.045,1-v*.035);drawHead(kind,f.voice,f.state,size);c.restore();for(const h of (f.hands||[]))hand(c,kind,h,size);}
  function demo(){let make=(x,y,side)=>{let p=Array.from({length:21},(_,i)=>({x:x+Math.sin(i)*8,y:y-10-i*.4}));p[0]={x,y:y+23};p[9]={x,y};for(let i of [8,12,16,20])p[i]={x:x+(i-14)*2,y:y-37};return {points:p,side};};return {x:320,y:302,size:365,state:{left:1,right:1,gaze:0,roll:0,jaw:0},voice:0,hands:[make(137,340,-1),make(503,340,1)]};}
- function assign(faces,hands){for(const f of faces){f.hands=[];f.handSlots=f.handSlots||{left:null,right:null};}let candidates=[];for(let i=0;i<hands.length;i++){let h=hands[i],p=h.points[9];for(const f of faces){let d=dist(p,f)/Math.max(1,f.size);if(d<2.05)candidates.push({i,f,d,side:p.x<f.x?-1:1});}}candidates.sort((a,b)=>a.d-b.d);let used=new Set();for(const q of candidates){if(used.has(q.i))continue;let key=q.side<0?'left':'right';if(q.f.handSlots[key]){let prior=q.f.handSlots[key];q.f.handSlots[key]={points:hands[q.i].points.map((pt,idx)=>({x:mix(prior.points[idx]?.x??pt.x,pt.x,.55),y:mix(prior.points[idx]?.y??pt.y,pt.y,.55)})),side:q.side};}else q.f.handSlots[key]={...hands[q.i],side:q.side};used.add(q.i);}for(const f of faces){for(const side of [-1,1]){let key=side<0?'left':'right';let current=f.handSlots[key];let fallback=fallbackHand(f,side,current);f.handSlots[key]=fallback;f.hands.push(fallback);}}return faces;}
+ // Keep the last observed pose relative to its owner's head, including finger positions.
+ function toLocal(f,points){return points.map(p=>({x:(p.x-f.x)/f.size,y:(p.y-f.y)/f.size}));}
+ function toWorld(f,points){return points.map(p=>({x:f.x+p.x*f.size,y:f.y+p.y*f.size}));}
+ function assign(faces,hands){
+   const candidates=[],used=new Set(),occupied=new Set();
+   for(const f of faces){f.hands=[];f.handSlots=f.handSlots||{left:null,right:null};}
+   for(let i=0;i<hands.length;i++){
+     const h=hands[i],p=h.points[9];
+     if(!p||p.inFrame===false||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
+     for(const f of faces){if(dist(p,f)/Math.max(1,f.size)>2.05)continue;
+       for(const side of [-1,1]){const key=side<0?'left':'right',slot=f.handSlots[key];
+         const anchor=slot?toWorld(f,slot.points)[9]:fallbackHand(f,side).points[9];
+         const cost=dist(p,anchor)/Math.max(1,f.size)+(slot?0:.12);
+         candidates.push({i,f,key,side,cost});
+       }
+     }
+   }
+   candidates.sort((a,b)=>a.cost-b.cost);
+   for(const q of candidates){const k=q.f.id+':'+q.key;if(used.has(q.i)||occupied.has(k))continue;
+     const observed=hands[q.i],prior=q.f.handSlots[q.key];
+     // Only update on a new detection frame, not on every animation frame.
+     if(!prior||prior.seen!==observed.seen){
+       let pts=toLocal(q.f,observed.points);
+       if(prior)pts=pts.map((p,i)=>{const old=prior.points[i];return dist(old,p)*q.f.size<2?old:{x:mix(old.x,p.x,.72),y:mix(old.y,p.y,.72)};});
+       q.f.handSlots[q.key]={points:pts,seen:observed.seen};
+     }
+     used.add(q.i);occupied.add(k);
+   }
+   for(const f of faces)for(const side of [-1,1]){
+     const slot=f.handSlots[side<0?'left':'right'];
+     f.hands.push(slot?{points:toWorld(f,slot.points),side}:fallbackHand(f,side));
+   }
+   return faces;
+ }
  return {render,bounds,demo,assign};
 })();
