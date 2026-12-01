@@ -142,3 +142,8 @@ V28: נוסף מתג 'רקע מצלמה: פעיל / כבוי'. כאשר הרקע
 
 
 V29: Stable hand identity and bounded portrait elbow geometry; virtual handheld microphone in singing/talking mode (2D and 3D). Camera background refreshes even when pose is stationary.
+
+
+V30: Redesigned procedural 3D fairy and added studio-only princess and mermaid (18 choices). Sculpted hair, face, wings, jewelry, folded skirt meshes, articulated mermaid tail driven by legs. Illustrations are design references, not imported production 3D models. 2D fallback retained. Game and QR route unchanged.
+
+V31: Softer sculpted facial mesh for fairy, mermaid and princess, blended blush, smaller nose, shallow eyes, curved eyebrows and lashes, rose lips, retained tracked blink, gaze, smile, speech and tongue. Other characters and route unchanged.
