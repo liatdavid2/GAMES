@@ -6,3 +6,6 @@
 main{max-width:960px}.stage{padding:clamp(10px,2vw,20px)}canvas,#playback{width:min(100%,660px);height:auto;aspect-ratio:1;object-fit:contain;box-shadow:0 12px 40px #100c2855}.stagebar{max-width:660px;margin:0 auto 10px}#poseStatus{min-height:2.7em;line-height:1.4}.choice{transition:background .2s,border-color .2s}.choice img{max-width:78px}.choices{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:600px){.choices{grid-template-columns:repeat(4,minmax(0,1fr))}.choice img{max-width:60px}}
 
 .modes{display:flex;gap:8px}.modes button{flex:1;min-width:0}.modes button[aria-pressed=true]{background:#e8ceff;color:#35204d;border-color:#f9e9ff}.choice[hidden]{display:none!important}#modeInfo{margin:8px 0 14px}
+
+/* V17: three modes remain legible on a narrow screen. */
+.modes{flex-wrap:wrap}.modes button{flex:1 1 115px;padding:11px 6px}canvas{image-rendering:auto}#expression{max-width:45vw}
