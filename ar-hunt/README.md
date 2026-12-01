@@ -128,3 +128,11 @@ V24: נוספו אצבעות בולטות יותר לידיים במצב 3D. ב�
 
 
 V26 – faster tracking: one participant by default; up to 4 via parent settings. GPU inference attempted in single-person mode, CPU fallback. Pose/face/hand scheduling uses one inference per display frame. 21 hand landmarks are fused with body wrists and articulated 3D fingers; approximate nose-contact mapping is based on 2D proximity, not physical contact detection. Hands persist during temporary occlusion. The renderer skips unchanged live frames.
+
+
+## V27 — תקריב והבעות
+- תקריב שירה ודיבור כולל ראש, כתפיים, תלבושת וידיים, ללא רגליים. תנוחת הזרועות נגזרת ממיקום כפות הידיים.
+- חיוך משנה את עקומת הפה בתלת־ממד. זיהוי הלשון ניסיוני: אם אין ציון מהמודל, נבדק אזור הפה באופן מקומי. תאורה, שפתון וגוון העור יכולים להשפיע; ייתכנו זיהויים שגויים ופספוסים.
+- לכל הדמויות מלבד הרובוט נוספו פרטים תלת־ממדיים ייחודיים. הרובוט שומר על עיצוב הגוף הקודם.
+- אין תנועה מתוזמנת חדשה, והמעקב ושמירת תנוחת הידיים מ־V26 נשארו.
+- בדיקות: תחביר כל קובצי JS, סימולציית 16 דמויות בתלת־ממד (גוף, תקריב וקבוצה), בדיקות פיקסלים סינתטיות ללשון, טעינת הסטודיו בדפדפן ב־2D. WebGL לא זמין בסביבת הבדיקה; לא נבדקו תצוגת 3D או מצלמה חיה בפועל.
