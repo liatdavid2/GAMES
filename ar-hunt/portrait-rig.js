@@ -26,8 +26,8 @@ const PortraitRig=(()=>{
  function render(c,kind,f,drawHead){let size=f.size;c.save();let v=f.voice||0;c.translate(f.x,f.y);c.rotate(f.state.roll);drawHead(kind,f.voice,f.state,size);c.restore();for(const h of (f.hands||[]))hand(c,kind,h,size);}
  function demo(){let make=(x,y,side)=>{let p=Array.from({length:21},(_,i)=>({x:x+Math.sin(i)*8,y:y-10-i*.4}));p[0]={x,y:y+23};p[9]={x,y};for(let i of [8,12,16,20])p[i]={x:x+(i-14)*2,y:y-37};return {points:p,side};};return {x:320,y:302,size:365,state:{left:1,right:1,gaze:0,roll:0,jaw:0},voice:0,hands:[make(137,340,-1),make(503,340,1)]};}
  // Keep the last observed pose relative to its owner's head, including finger positions.
- function toLocal(f,points){return points.map(p=>({x:(p.x-f.x)/f.size,y:(p.y-f.y)/f.size}));}
- function toWorld(f,points){return points.map(p=>({x:f.x+p.x*f.size,y:f.y+p.y*f.size}));}
+ function toLocal(f,points){return points.map(p=>({x:(p.x-f.x)/f.size,y:(p.y-f.y)/f.size,z:(p.z||0)/f.size}));}
+ function toWorld(f,points){return points.map(p=>({x:f.x+p.x*f.size,y:f.y+p.y*f.size,z:(p.z||0)*f.size}));}
  function assign(faces,hands){
    const candidates=[],used=new Set(),occupied=new Set();
    for(const f of faces){f.hands=[];f.handSlots=f.handSlots||{left:null,right:null};}
@@ -48,14 +48,14 @@ const PortraitRig=(()=>{
      // Only update on a new detection frame, not on every animation frame.
      if(!prior||prior.seen!==observed.seen){
        let pts=toLocal(q.f,observed.points);
-       if(prior)pts=pts.map((p,i)=>{const old=prior.points[i];return dist(old,p)*q.f.size<2?old:{x:mix(old.x,p.x,.72),y:mix(old.y,p.y,.72)};});
+       if(prior)pts=pts.map((p,i)=>{const old=prior.points[i];return dist(old,p)*q.f.size<1.25?old:{x:mix(old.x,p.x,.90),y:mix(old.y,p.y,.90),z:mix(old.z||0,p.z||0,.90)};});
        q.f.handSlots[q.key]={points:pts,seen:observed.seen};
      }
      used.add(q.i);occupied.add(k);
    }
    for(const f of faces)for(const side of [-1,1]){
      const slot=f.handSlots[side<0?'left':'right'];
-     f.hands.push(slot?{points:toWorld(f,slot.points),side}:fallbackHand(f,side));
+     f.hands.push(slot?{points:toWorld(f,slot.points),side,tracked:true}:fallbackHand(f,side));
    }
    return faces;
  }

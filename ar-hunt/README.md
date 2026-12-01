@@ -125,3 +125,6 @@ V24: נוספו אצבעות בולטות יותר לידיים במצב 3D. ב�
 - מסגור 3D נמדד מכל הגאומטריה המצוירת בפועל, כולל נעליים וכנפיים. מצב תקריב נשאר תקריב.
 - סינון רעש בתנועות לפי משתתף; אין ריקוד או תנועה אוטומטית, גם בהדגמה. הפה עדיין מגיב לדיבור. תנוחת ידיים ורגליים שנקלטה נשמרת בעת אובדן זיהוי. אין הבטחה למעקב מדויק במצלמה אמיתית.
 - משחק המטמון וה-QR ללא שינוי.
+
+
+V26 – faster tracking: one participant by default; up to 4 via parent settings. GPU inference attempted in single-person mode, CPU fallback. Pose/face/hand scheduling uses one inference per display frame. 21 hand landmarks are fused with body wrists and articulated 3D fingers; approximate nose-contact mapping is based on 2D proximity, not physical contact detection. Hands persist during temporary occlusion. The renderer skips unchanged live frames.

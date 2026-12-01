@@ -157,9 +157,32 @@ const ThreeRig=(()=>{
     for(let i=-1.5;i<=1.5;i++) fingerBall(add(add(p,mul(axis[0],i*r*.34)),mul(axis[1],r*.82)),.18,skin,.65);fingerBall(add(add(p,mul(axis[0],r*.70)),mul(axis[1],r*.18)),.20,skin,.65);if(['cat','fox','bear','bunny','panda'].includes(kind))ball(add(p,mul(axis[2],r*.58)),[r*.37,r*.29,r*.12],'#eaa1b6',axis,.45);
   }
  }
+ // Convert live finger landmarks to a depth-aware hand. Near the face, map the
+ // observed nose contact to the character's own muzzle/screen instead of its head centre.
+ function trackedHand(kind,h,center,r,f,nose,depth){
+  if(!h?.tracked||h.points?.length!==21)return null;
+  const pts=h.points;if(pts.some(q=>!Number.isFinite(q.x)||!Number.isFinite(q.y)))return null;
+  const n=kind==='robot'?[0,.18,.91]:kind==='penguin'?[0,.24,.76]:['lion','fox','cat','bunny','bear','panda'].includes(kind)?[0,.23,.86]:[0,.25,.91];
+  const target=local(center,r,rotation(f.roll||0,clamp(f.yaw||0,-.55,.55)),n);
+  const contact=HandFusion.contact(pts,nose),near=nose&&Math.hypot(pts[9].x-nose.x,pts[9].y-nose.y)<Math.max(r*.9,nose.size*.55);
+  const front=near||contact?Math.max(depth,target[2]+r*.09):depth;
+  const dx=contact?target[0]-pts[contact.i].x:0,dy=contact?target[1]-pts[contact.i].y:0;
+  const ref=pts[0].z||0;
+  return pts.map(q=>V(q.x+dx,q.y+dy,front+clamp((q.z||0)-ref,-r*.10,r*.18)));
+ }
+ function drawTrackedHand(kind,pts,r){
+  const d=styles[kind],robot=kind==='robot',paw=['lion','fox','cat','bunny','bear','panda'].includes(kind),col=robot?d.accent:kind==='panda'?d.accent:d.skin;
+  const wrist=pts[0],palm=mid(pts[0],pts[9]),axis=align(wrist,pts[9]);
+  const palmWidth=clamp(len(sub(pts[5],pts[17]))*.63,r*.28,r*.75),palmLength=clamp(len(sub(wrist,pts[9]))*.65,r*.30,r*.95),thick=Math.max(2,palmWidth*.52);
+  if(kind==='unicorn'||kind==='penguin'){hand(kind,palm,Math.max(r*.70,palmWidth),axis);return;}
+  shape(robot?'box':'sphere',palm,[palmWidth,palmLength,thick],col,axis,.72);
+  const chains=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+  for(const chain of chains){let a=chain[0],radius=clamp(palmWidth*.20,1.6,r*.19);if(a===1)tube(wrist,pts[a],radius,col);for(let j=0;j<3;j++){let A=pts[chain[j]],B=pts[chain[j+1]],rr=radius*(1-j*.13);tube(A,B,rr,robot?'#48a5f5':col,rr*.86,robot?'box':'sphere');if(robot&&j<2)ball(B,[rr*.87,rr*.87,rr*.87],d.dark,I,.65);}let tip=pts[chain[3]];ball(tip,[radius*.75,radius*.75,radius*.75],robot?d.light:['dino','dragon'].includes(kind)?d.gold:col,I,.68);}
+  if(robot||paw)ball(add(palm,V(0,0,thick*.88)),[palmWidth*.42,palmLength*.42,thick*.25],robot?d.gold:'#eaa1b6',axis,.72);
+ }
  const P=p=>V(p.x,p.y,clamp(p.z||0,-95,95));
  function avatar(kind,o){const f=o.renderFace||o.state||o.face||{},m=o.voice||0,robot=kind==='robot',d=styles[kind],{skin,accent,dark,light,gold}=d;
-  if(!o.points){let r=o.size*.40;head(kind,V(o.x,o.y,0),r,f,m);for(let h of o.hands||[]){let palm=P(h.points[9]),wrist=P(h.points[0]);hand(kind,palm,r*.30,align(wrist,palm));}return;}
+  if(!o.points){let r=o.size*.40,N=V(o.x,o.y,0);head(kind,N,r,f,m);for(let h of o.hands||[]){let live=trackedHand(kind,h,N,r,f,{x:o.x,y:o.y,size:o.size},r*.88);if(live)drawTrackedHand(kind,live,r*.30);else{let palm=P(h.points[9]),wrist=P(h.points[0]);hand(kind,palm,r*.30,align(wrist,palm));}}return;}
   let p=o.points,S=mid(P(p[11]),P(p[12])),w=Math.max(15,len(sub(P(p[11]),P(p[12])))),valid=i=>DanceRig.visible(p[i]),held=i=>p[i]&&(valid(i)||p[i].held)&&Number.isFinite(p[i].x)&&Number.isFinite(p[i].y),H=held(23)&&held(24)?mid(P(p[23]),P(p[24])):add(S,V(0,w*1.1,0)),t=Math.max(w*.65,len(sub(H,S))),C=mid(S,H),a=align(S,H),r=w*.66;
   const B=(x,y,z,sx,sy,sz,col,g=.55)=>ball(local(C,w,a,[x,y*t/w,z]),[sx*w,sy*t,sz*w],col,a,g),Q=(x,y,z,sx,sy,sz,col,g=.65)=>box(local(C,w,a,[x,y*t/w,z]),[sx*w,sy*t,sz*w],col,a,g);
   const pos=(x,y,z)=>local(C,w,a,[x,y*t/w,z]);
@@ -183,10 +206,11 @@ const ThreeRig=(()=>{
   else if(human){Q(0,.25,.27,.43,.055,.14,dark,.75);Q(0,.25,.42,.13,.075,.055,gold,.9);if(kind==='fairy'||kind==='wizard'){shape('horn',pos(0,.43,.0),[w*.57,t*.28,w*.38],accent,a,.66);B(0,-.29,.32,.13,.08,.06,gold,.85);for(let i=-2;i<=2;i++)B(i*.16,.49,.31,.045,.035,.03,gold,.75);}else{Q(0,-.15,.25,.23,.32,.12,light,.5);for(let sign of [-1,1])for(let j=0;j<3;j++)B(sign*.28,-.24+j*.14,.36,.045,.036,.035,gold,.85);}}
   else if(oct){Q(0,-.34,.30,.46,.10,.15,'#3b85d9',.7);B(0,-.23,.43,.13,.09,.06,gold,.9);for(let i=0;i<4;i++)B(-.30+i*.20,.22,.36,.055,.045,.035,light,.65);}
   else {B(0,.05,.29,.40,.43,.19,light,.48);if(kind==='lion'||kind==='fox'){for(let i=-1;i<=1;i++)B(i*.16,-.30,.35,.18,.18,.12,light,.48);}if(kind==='panda'){Q(0,-.35,.25,.46,.12,.16,accent,.55);B(0,-.19,.45,.095,.14,.055,gold,.7);}else{Q(0,-.37,.27,.40,.060,.12,accent,.75);B(0,-.31,.43,.11,.09,.06,gold,.8);}}
-  for(let i=0;i<2;i++){let A=P(p[11+i]),sg=Math.sign(A[0]-S[0])||(i?1:-1),B=held(13+i)?P(p[13+i]):add(A,V(sg*w*.32,t*.32,0)),D=held(15+i)?P(p[15+i]):add(B,V(sg*w*.16,t*.32,0));const front=C[2]+w*d.depth;A=add(A,V(0,0,w*.12));B=V(B[0],B[1],Math.max(B[2],front+w*.09));D=V(D[0],D[1],Math.max(D[2],front+w*.24));const armColor=kind==='panda'?accent:human?skin:skin;
+  let N=valid(0)?P(p[0]):add(S,V(0,-w*.70,0));N=add(N,V(0,-r*.10,w*.10));
+  for(let i=0;i<2;i++){let A=P(p[11+i]),sg=Math.sign(A[0]-S[0])||(i?1:-1),B=held(13+i)?P(p[13+i]):add(A,V(sg*w*.32,t*.32,0)),D=held(15+i)?P(p[15+i]):add(B,V(sg*w*.16,t*.32,0));const front=C[2]+w*d.depth;A=add(A,V(0,0,w*.12));B=V(B[0],B[1],Math.max(B[2],front+w*.09));D=V(D[0],D[1],Math.max(D[2],front+w*.24));const live=trackedHand(kind,o.hands3D?.[i],N,r,f,o.nose,Math.max(D[2],front+w*.24));if(live)D=live[0];const armColor=kind==='panda'?accent:human?skin:skin;
    if(bird){tube(A,B,w*.15,skin,w*.085);tube(B,D,w*.12,skin,w*.065);ball(D,[w*.10,w*.19,w*.06],skin,align(B,D));}
-   else{ball(A,[w*d.arm*1.25,w*d.arm*1.25,w*d.arm*1.25],robot||human||kind==='alien'?accent:armColor);tube(A,B,w*d.arm,armColor);ball(B,[w*d.arm,w*d.arm,w*d.arm],robot?dark:armColor);tube(B,D,w*d.arm*.88,armColor);if(robot||human||kind==='alien')box(mid(B,D),[w*d.arm*1.02,w*.07,w*d.arm*.96],gold,align(B,D),.85);hand(kind,D,w*.19,align(B,D));}}
-  let N=valid(0)?P(p[0]):add(S,V(0,-w*.70,0));N=add(N,V(0,-r*.10,w*.10));tube(S,add(N,V(0,r*.40,0)),w*.15,human?skin:kind==='panda'?light:skin);head(kind,N,r,f,m);
+   else{ball(A,[w*d.arm*1.25,w*d.arm*1.25,w*d.arm*1.25],robot||human||kind==='alien'?accent:armColor);tube(A,B,w*d.arm,armColor);ball(B,[w*d.arm,w*d.arm,w*d.arm],robot?dark:armColor);tube(B,D,w*d.arm*.88,armColor);if(robot||human||kind==='alien')box(mid(B,D),[w*d.arm*1.02,w*.07,w*d.arm*.96],gold,align(B,D),.85);if(live)drawTrackedHand(kind,live,w*.19);else hand(kind,D,w*.19,align(B,D));}}
+  tube(S,add(N,V(0,r*.40,0)),w*.15,human?skin:kind==='panda'?light:skin);head(kind,N,r,f,m);
  }
  function render(ctx,kind,list,frame,dim,width,height){if(!supported(kind)||!init()||gl.isContextLost())return false;try{let ratio=Math.min(1,1200/Math.max(width,height)),W=Math.max(2,Math.round(width*ratio)),H=Math.max(2,Math.round(height*ratio));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);boundMesh=null;
  queue=[];for(let o of list)avatar(kind,o);let shapes=queue;queue=null;
