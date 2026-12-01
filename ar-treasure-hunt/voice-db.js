@@ -1,0 +1,4 @@
+const audioDB=()=>new Promise((resolve,reject)=>{let q=indexedDB.open('ar-hunt-voice-v5',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+async function voiceGet(n){let db=await audioDB();return new Promise((resolve,reject)=>{let tx=db.transaction('clips','readonly'),q=tx.objectStore('clips').get(n);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close()})}
+async function voicePut(n,blob){let db=await audioDB();return new Promise((resolve,reject)=>{let tx=db.transaction('clips','readwrite');tx.objectStore('clips').put(blob,n);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+const clipName=(n,ext)=>`station-${String(n).padStart(2,'0')}.${ext}`;
