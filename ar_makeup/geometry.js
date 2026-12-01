@@ -24,6 +24,9 @@ const MakeupGeometry=(()=>{
  function scale(pts){return Math.max(12,dist(pts[234],pts[454]));}
  function cover(w,h,vw,vh){let s=Math.max(w/vw,h/vh);return {x:(w-vw*s)/2,y:(h-vh*s)/2,w:vw*s,h:vh*s};}
  function project(lm,rect){return withShadow(lm.map(p=>({x:rect.x+(1-p.x)*rect.w,y:rect.y+p.y*rect.h,z:p.z})));}
- return {outer,inner,cheeks,eyes,brows,shadowRings,withShadow,bary,anchor,resolve,lashHit,scale,cover,project,dist,clamp};
+ // The mesh does not include actual ears. Estimate lobes from the lateral face contour.
+ function earPose(pts,side){const ids=side===0?[234,93,132,33]:[454,323,361,263],a=pts[ids[0]],b=pts[ids[1]],c=pts[ids[2]],eye=pts[ids[3]],top=pts[10],chin=pts[152];if([a,b,c,eye,top,chin].some(q=>!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)))return null;const w=scale(pts),n=Math.max(1,dist(top,chin)),down={x:(chin.x-top.x)/n,y:(chin.y-top.y)/n},right={x:down.y,y:-down.x},sign=Math.sign((a.x-pts[1].x)*right.x+(a.y-pts[1].y)*right.y)||1;const outward={x:right.x*sign,y:right.y*sign};const span=dist(a,eye),other=pts[side===0?454:234],otherEye=pts[side===0?263:33],ratio=span/Math.max(1,dist(other,otherEye));return {x:b.x*.64+c.x*.36+outward.x*w*.047,y:b.y*.64+c.y*.36+outward.y*w*.047,angle:Math.atan2(-down.x,down.y),scale:w,visible:ratio>.30};}
+ function earHit(q,pts){let best=null;for(let side=0;side<2;side++){const e=earPose(pts,side);if(!e||!e.visible)continue;const d=dist(q,e);if(d<e.scale*.16&&(!best||d<best.d))best={side,d};}return best;}
+ return {earPose,earHit,outer,inner,cheeks,eyes,brows,shadowRings,withShadow,bary,anchor,resolve,lashHit,scale,cover,project,dist,clamp};
 })();
 if(typeof module!=='undefined')module.exports=MakeupGeometry;
