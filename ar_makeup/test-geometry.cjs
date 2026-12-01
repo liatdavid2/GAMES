@@ -10,3 +10,8 @@ const close=(a,b)=>assert(Math.abs(a-b)<1e-7);
 for(const [a,expected] of [[lip,{x:200,y:227}],[blush,{x:120,y:195}]]){let q=G.resolve(a,p);close(q.x,expected.x);close(q.y,expected.y);for(let r of [0,.5,-.8,1.2]){let transform=q=>({x:35+1.4*(q.x*Math.cos(r)-q.y*Math.sin(r)),y:80+1.4*(q.x*Math.sin(r)+q.y*Math.cos(r))});let actual=G.resolve(a,p.map(transform)),target=transform(expected);close(actual.x,target.x);close(actual.y,target.y);}}
 assert(G.lashHit({x:140,y:138},p,5));assert.equal(G.lashHit({x:200,y:240},p,8),null);
 let rect=G.cover(300,500,640,480),q=G.project([{x:.2,y:.4}],rect)[0];close(q.x,rect.x+.8*rect.w);close(q.y,rect.y+.4*rect.h);console.log('PASS: lip/cheek regions, mouth exclusion, translation/rotation/scale anchors, lash targeting, mirrored video projection');
+// Brow/upper lid strip must follow face rotation, not paint the eyeball.
+G.brows.forEach((ids,i)=>ids.forEach((id,j)=>{p[id]={x:(i?245:120)+j*10,y:122-4*Math.sin(j*Math.PI/4)};}));
+let s=G.withShadow(p),target={x:140,y:132};let eye=G.anchor(target,s,'shadow');assert(eye);assert.equal(G.anchor({x:140,y:150},s,'shadow'),null);assert.equal(G.anchor({x:140,y:115},s,'shadow'),null);
+for(const r of [0,.5,-.8,1.2]){let tf=q=>({x:25+1.2*(q.x*Math.cos(r)-q.y*Math.sin(r)),y:17+1.2*(q.x*Math.sin(r)+q.y*Math.cos(r))});let q=G.resolve(eye,G.withShadow(p.map(tf))),v=tf(target);close(q.x,v.x);close(q.y,v.y);}
+console.log('PASS: eyeshadow targeting, eye exclusion, rotation and scale');
