@@ -89,3 +89,10 @@ HTTPS או localhost נדרשים למצלמה ולהקלטה. הדפדפן עש
 - הרזולוציה של הקנבס 960×960; לא הוגדל גודל הקובץ על ידי תמונות רשת. שלושה מודלים במצב האוטומטי עשויים להאט טלפונים ישנים; אפשר לבחור משתתף אחד או מצב תקריב.
 - בדיקות Chromium עם 16 דמויות, גוף חלקי, שינוי תנוחה, הבעות ומסגור ארבע דמויות מדומות. זיהוי במצלמה פיזית לא נבדק.
 - מסלול המטמון, קודי QR, החידות וההקלטות נשארו ללא שינוי.
+
+
+## V18 — Larger camera/studio stage
+- The studio starts with the stage, above the character picker on phones; desktop puts the picker beside it.
+- Use the large-screen button for a near-full viewport stage; camera framing preview uses the whole stage and `contain` (no crop). Raw video is never recorded.
+- Canvas aspect ratio follows the stage before recording; avatars retain their proportions and recording resolution is held constant until recording stops.
+- Camera view requests 1280×720 when supported; actual camera field of view depends on hardware. QR codes and treasure hunt unchanged.
