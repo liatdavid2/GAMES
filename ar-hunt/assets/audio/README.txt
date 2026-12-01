@@ -1,4 +1,1 @@
-Place recordings here. File names: station-01.mp3 ... station-10.mp3.
-M4A, WebM, OGG and WAV are also recognized. Keep one file per station.
-Record in parent.html, download, then commit these files to GitHub Pages.
-No speech recordings are bundled. The game can use a browser Hebrew voice when available, otherwise displays text for a parent to read aloud.
+Place intro.mp3 (or .m4a/.webm/.ogg/.wav) here for the wizard opening story, and station-01.mp3 through station-10.mp3 for station narration. Use one file per clip. Record using parent.html. No recordings are bundled.
