@@ -9,9 +9,13 @@ const MakeupGeometry=(()=>{
  // Eyelid band: derive the upper boundary from the lower eyebrow and upper eyelid.
  // Virtual vertices are recomputed each frame, so barycentric strokes follow expression and tilt.
  const brows=[[46,53,52,65,55],[276,283,282,295,285]];
+ const faceOval=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+ const eyeRings=[ [...eyes[0],155,154,153,145,144,163,7], [...eyes[1],382,381,380,374,373,390,249] ];
+ const browRings=[[46,53,52,65,55,107,66,105,63,70],[276,283,282,295,285,336,296,334,293,300]];
+ const nostrilRings=[[98,97,2,326,327,294,278,344,440,275,4,45,220,115,48,64]];
  const shadowTop=eyes.map((ids,s)=>ids.map((_,i)=>500+s*16+i));
  const shadowRings=eyes.map((ids,s)=>[...ids,...shadowTop[s].slice().reverse()]);
- function withShadow(pts){const q=pts.slice();for(let s=0;s<2;s++){const eye=eyes[s],brow=brows[s];for(let i=0;i<eye.length;i++){const e=pts[eye[i]],j=i/(eye.length-1)*(brow.length-1),k=Math.floor(j),f=j-k,a=pts[brow[k]],b=pts[brow[Math.min(k+1,brow.length-1)]];if(!e||!a||!b)continue;const u=.30+.38*Math.sin(Math.PI*i/(eye.length-1));q[shadowTop[s][i]]={x:e.x+(a.x+(b.x-a.x)*f-e.x)*u,y:e.y+(a.y+(b.y-a.y)*f-e.y)*u};}}return q;}
+ function withShadow(pts){const q=pts.slice();for(let s=0;s<2;s++){const eye=eyes[s],brow=brows[s];for(let i=0;i<eye.length;i++){const e=pts[eye[i]],j=i/(eye.length-1)*(brow.length-1),k=Math.floor(j),f=j-k,a=pts[brow[k]],b=pts[brow[Math.min(k+1,brow.length-1)]];if(!e||!a||!b)continue;const u=.82+.13*Math.sin(Math.PI*i/(eye.length-1));q[shadowTop[s][i]]={x:e.x+(a.x+(b.x-a.x)*f-e.x)*u,y:e.y+(a.y+(b.y-a.y)*f-e.y)*u};}}return q;}
  const shadowTriangles=eyes.flatMap((ids,s)=>ids.slice(0,-1).flatMap((v,i)=>[[v,ids[i+1],shadowTop[s][i]],[ids[i+1],shadowTop[s][i+1],shadowTop[s][i]]]));
  const lipTriangles=outer.flatMap((v,i)=>{let j=(i+1)%outer.length;return [[v,outer[j],inner[i]],[outer[j],inner[j],inner[i]]];});
  const cheekTriangles=cheeks.flatMap(({center,ring})=>ring.map((v,i)=>[center,v,ring[(i+1)%ring.length]]));
@@ -27,6 +31,6 @@ const MakeupGeometry=(()=>{
  // The mesh does not include actual ears. Estimate lobes from the lateral face contour.
  function earPose(pts,side){const ids=side===0?[234,93,132,33]:[454,323,361,263],a=pts[ids[0]],b=pts[ids[1]],c=pts[ids[2]],eye=pts[ids[3]],top=pts[10],chin=pts[152];if([a,b,c,eye,top,chin].some(q=>!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)))return null;const w=scale(pts),n=Math.max(1,dist(top,chin)),down={x:(chin.x-top.x)/n,y:(chin.y-top.y)/n},right={x:down.y,y:-down.x},sign=Math.sign((a.x-pts[1].x)*right.x+(a.y-pts[1].y)*right.y)||1;const outward={x:right.x*sign,y:right.y*sign};const span=dist(a,eye),other=pts[side===0?454:234],otherEye=pts[side===0?263:33],ratio=span/Math.max(1,dist(other,otherEye));return {x:b.x*.64+c.x*.36+outward.x*w*.047,y:b.y*.64+c.y*.36+outward.y*w*.047,angle:Math.atan2(-down.x,down.y),scale:w,visible:ratio>.30};}
  function earHit(q,pts){let best=null;for(let side=0;side<2;side++){const e=earPose(pts,side);if(!e||!e.visible)continue;const d=dist(q,e);if(d<e.scale*.16&&(!best||d<best.d))best={side,d};}return best;}
- return {earPose,earHit,outer,inner,cheeks,eyes,brows,shadowRings,withShadow,bary,anchor,resolve,lashHit,scale,cover,project,dist,clamp};
+ return {earPose,earHit,outer,inner,cheeks,eyes,brows,faceOval,eyeRings,browRings,nostrilRings,shadowRings,withShadow,bary,anchor,resolve,lashHit,scale,cover,project,dist,clamp};
 })();
 if(typeof module!=='undefined')module.exports=MakeupGeometry;
