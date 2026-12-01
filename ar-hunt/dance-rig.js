@@ -4,7 +4,7 @@ const DanceRig=(()=>{
  const mix=(a,b,k)=>a+(b-a)*k, mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const joints=[0,7,8,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32];
  const valid=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.32&&(p.presence??1)>=.25&&!p.held;
- function project(p,w,h){const s=Math.min(600/w,600/h);return {x:320+(.5-p.x)*w*s,y:320+(p.y-.5)*h*s,visibility:p.visibility??1,presence:p.presence??1,inFrame:p.x>.025&&p.x<.975&&p.y>.025&&p.y<.975};}
+ function project(p,w,h){const s=Math.min(600/w,600/h);return {x:320+(.5-p.x)*w*s,y:320+(p.y-.5)*h*s,z:-(p.z||0)*w*s*.50,visibility:p.visibility??1,presence:p.presence??1,inFrame:p.x>.025&&p.x<.975&&p.y>.025&&p.y<.975};}
  function projectPose(lm,w,h){return lm.map(p=>project(p,w,h));}
  function center(p){return [23,24].every(i=>visible(p[i]))?mid(p[23],p[24]):mid(p[11],p[12]);}
  const visible=p=>valid(p)&&p.inFrame!==false;
@@ -19,7 +19,7 @@ const DanceRig=(()=>{
      return {...p,held:false};
    }
    if(!valid(p)){let age=(q?.age||0)+dt;if(q&&(valid(q)||q.held)&&age<350)return {...q,x:q.x+delta.x,y:q.y+delta.y,age,held:true,inFrame:false};return {...p,age,held:false};}
-   if(!q||(!valid(q)&&!q.held))return {...p,age:0,held:false};let d=dist(q,p),k=clamp(.32+d/55,.32,.88);if(isArm&&d<2)return {...p,x:q.x,y:q.y,age:0,held:false};return {...p,x:mix(q.x,p.x,k),y:mix(q.y,p.y,k),age:0,held:false};});for(const i of [13,14,15,16])if(result[i].held&&old?.[i]){const si=(i===13||i===15)?11:12;result[i].x=old[i].x+result[si].x-old[si].x;result[i].y=old[i].y+result[si].y-old[si].y;}return result;}
+   if(!q||(!valid(q)&&!q.held))return {...p,age:0,held:false};let d=dist(q,p),k=clamp(.32+d/55,.32,.88);if(isArm&&d<2)return {...p,x:q.x,y:q.y,age:0,held:false};return {...p,x:mix(q.x,p.x,k),y:mix(q.y,p.y,k),z:mix(q.z||0,p.z||0,k),age:0,held:false};});for(const i of [13,14,15,16])if(result[i].held&&old?.[i]){const si=(i===13||i===15)?11:12;result[i].x=old[i].x+result[si].x-old[si].x;result[i].y=old[i].y+result[si].y-old[si].y;}return result;}
  function geometry(p){let s=mid(p[11],p[12]),h=mid(p[23],p[24]),t=Math.max(12,dist(s,h)),w=Math.max(10,dist(p[11],p[12]));return {s,h,t,w,head:Math.max(26,Math.max(w*1.43,t*.86)),angle:Math.atan2(h.y-s.y,h.x-s.x)-Math.PI/2};}
  function armGeometry(p,side){let {t,w}=geometry(p),shoulder=p[11+side],other=p[12-side],sign=Math.sign(shoulder.x-other.x)||(side===0?-1:1),usableJoint=v=>v&&(visible(v)||v.held)&&Number.isFinite(v.x)&&Number.isFinite(v.y),e=p[13+side],r=p[15+side];let upper=usableJoint(e)?e:{x:shoulder.x+sign*w*.38,y:shoulder.y+t*.30};let lower=usableJoint(r)?r:{x:upper.x+sign*w*.18,y:upper.y+t*.28};return {shoulder,upper,lower};}
  function bounds(raw){let p=prepare(raw),{s,h,t,w,head}=geometry(p),nose=p[0];let a=[s,h,...[11,12,23,24,25,26,27,28].filter(i=>visible(raw[i])).map(i=>raw[i]),...Object.values(armGeometry(p,0)),...Object.values(armGeometry(p,1))];return {minX:Math.min(...a.map(v=>v.x-w*.55),nose.x-head*.72,h.x-w*1.6),maxX:Math.max(...a.map(v=>v.x+w*.55),nose.x+head*.72,h.x+w*1.8),minY:Math.min(...a.map(v=>v.y-w*.5),nose.y-head*.9),maxY:Math.max(...a.map(v=>v.y+w*.48),h.y+t*.35)};}
