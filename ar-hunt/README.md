@@ -96,3 +96,6 @@ HTTPS או localhost נדרשים למצלמה ולהקלטה. הדפדפן עש
 - Use the large-screen button for a near-full viewport stage; camera framing preview uses the whole stage and `contain` (no crop). Raw video is never recorded.
 - Canvas aspect ratio follows the stage before recording; avatars retain their proportions and recording resolution is held constant until recording stops.
 - Camera view requests 1280×720 when supported; actual camera field of view depends on hardware. QR codes and treasure hunt unchanged.
+
+
+V19: הידיים תמיד נשארות מוצגות בדמויות. כאשר זיהוי הידיים נופל, מוצגות ידיים בתנוחה טבעית במקום להעלים אותן.
