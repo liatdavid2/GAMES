@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),G=require('./geometry.js');
+const p=Array.from({length:478},()=>({x:0,y:0}));
+function ellipse(ids,cx,cy,rx,ry){ids.forEach((id,i)=>{let a=Math.PI+i*Math.PI*2/ids.length;p[id]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)};});}
+ellipse(G.outer,200,240,45,19);ellipse(G.inner,200,240,30,7);
+for(const [i,c] of G.cheeks.entries()){let x=i?275:125;p[c.center]={x,y:195};ellipse(c.ring,x,195,25,20);}
+p[234]={x:95,y:190};p[454]={x:305,y:190};
+G.eyes.forEach((ids,i)=>ids.forEach((id,j)=>{let x=i?245:120;p[id]={x:x+j*5,y:145-7*Math.sin(j*Math.PI/(ids.length-1))};}));
+let lip=G.anchor({x:200,y:227},p,'lip'),blush=G.anchor({x:120,y:195},p,'blush');assert(lip&&blush);assert.equal(G.anchor({x:200,y:240},p,'lip'),null);assert.equal(G.anchor({x:200,y:195},p,'blush'),null);
+const close=(a,b)=>assert(Math.abs(a-b)<1e-7);
+for(const [a,expected] of [[lip,{x:200,y:227}],[blush,{x:120,y:195}]]){let q=G.resolve(a,p);close(q.x,expected.x);close(q.y,expected.y);for(let r of [0,.5,-.8,1.2]){let transform=q=>({x:35+1.4*(q.x*Math.cos(r)-q.y*Math.sin(r)),y:80+1.4*(q.x*Math.sin(r)+q.y*Math.cos(r))});let actual=G.resolve(a,p.map(transform)),target=transform(expected);close(actual.x,target.x);close(actual.y,target.y);}}
+assert(G.lashHit({x:140,y:138},p,5));assert.equal(G.lashHit({x:200,y:240},p,8),null);
+let rect=G.cover(300,500,640,480),q=G.project([{x:.2,y:.4}],rect)[0];close(q.x,rect.x+.8*rect.w);close(q.y,rect.y+.4*rect.h);console.log('PASS: lip/cheek regions, mouth exclusion, translation/rotation/scale anchors, lash targeting, mirrored video projection');
