@@ -6,31 +6,34 @@ const DanceRig=(()=>{
  const valid=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.32&&(p.presence??1)>=.25&&!p.held;
  function project(p,w,h){const s=Math.min(600/w,600/h);return {x:320+(.5-p.x)*w*s,y:320+(p.y-.5)*h*s,z:-(p.z||0)*w*s*.50,visibility:p.visibility??1,presence:p.presence??1,inFrame:p.x>.025&&p.x<.975&&p.y>.025&&p.y<.975};}
  function projectPose(lm,w,h){return lm.map(p=>project(p,w,h));}
- function center(p){return mid(p[11],p[12]);}
+ function center(p){return [23,24].every(i=>visible(p[i]))?mid(p[23],p[24]):mid(p[11],p[12]);}
  const visible=p=>valid(p)&&p.inFrame!==false;
- const drawable=p=>!!p&&(visible(p)||p.held)&&Number.isFinite(p.x)&&Number.isFinite(p.y);
- function usable(p){return p.length>=33&&joints.some(i=>visible(p[i])&&p[i].visibility>=.65);}
- function leg(p,side){return (side===0?[23,25,27]:[24,26,28]).every(i=>drawable(p[i]));}
+ function usable(p){return p.length>=33&&[11,12].every(i=>visible(p[i]))&&dist(p[11],p[12])>5;}
+ function leg(p,side){return (side===0?[23,25,27]:[24,26,28]).every(i=>visible(p[i]));}
  function arm(p,side){return (side===0?[11,13,15]:[12,14,16]).every(i=>visible(p[i]));}
- function prepare(raw){let q=raw.map(x=>({...x})),s=mid(q[11],q[12]),w=dist(q[11],q[12]);if(![23,24].every(i=>drawable(q[i]))){let dx=q[12].x-q[11].x,dy=q[12].y-q[11].y,sign=dx>=0?1:-1;let h={x:s.x-dy*sign*1.05,y:s.y+Math.abs(dx)*1.05};q[23]={x:h.x-dx*.34,y:h.y-dy*.34,visibility:1,synthetic:true};q[24]={x:h.x+dx*.34,y:h.y+dy*.34,visibility:1,synthetic:true};}if(!drawable(q[0]))q[0]={x:s.x,y:s.y-w*.66,visibility:1,synthetic:true};return q;}
- function update(old,obs,dt=66){
-  const shoulders=[11,12].every(i=>visible(obs[i]));const w=shoulders?Math.max(12,dist(obs[11],obs[12])):old?Math.max(12,dist(old[11],old[12])):100,eps=Math.max(3,w*.045);
-  const seed=demo(), sw=dist(seed[11],seed[12]), c=shoulders?mid(obs[11],obs[12]):old?center(old):{x:320,y:225};
-  return obs.map((p,i)=>{const q=old?.[i];
-   if(!visible(p)||p.visibility<.55||(p.presence??1)<.5){
-    if(q)return {...q,held:true};
-    const d=seed[i];return {x:c.x+(d.x-320)*w/sw,y:c.y+(d.y-225)*w/sw,z:0,visibility:1,presence:1,inFrame:false,held:true};
+ function prepare(raw){let q=raw.map(x=>({...x})),s=mid(q[11],q[12]),w=dist(q[11],q[12]);if(![23,24].every(i=>visible(q[i]))){let dx=q[12].x-q[11].x,dy=q[12].y-q[11].y,sign=dx>=0?1:-1;let h={x:s.x-dy*sign*1.05,y:s.y+Math.abs(dx)*1.05};q[23]={x:h.x-dx*.34,y:h.y-dy*.34,visibility:1,synthetic:true};q[24]={x:h.x+dx*.34,y:h.y+dy*.34,visibility:1,synthetic:true};}if(!visible(q[0]))q[0]={x:s.x,y:s.y-w*.66,visibility:1,synthetic:true};return q;}
+ function update(old,obs,dt=66){let delta=old?{x:center(obs).x-center(old).x,y:center(obs).y-center(old).y}:{x:0,y:0};const result=obs.map((p,i)=>{const q=old?.[i],isArm=[13,14,15,16].includes(i),isLeg=[23,24,25,26,27,28].includes(i),isHip=[23,24].includes(i),isKnee=[25,26].includes(i),isAnkle=[27,28].includes(i);
+   if((isArm||isLeg)&&!visible(p)){
+     // Retain each limb joint indefinitely while the same body is tracked.
+     if(q&&(visible(q)||q.held)){return {...q,held:true,inFrame:false,age:(q.age||0)+dt};}
+     return {...p,held:false};
    }
-   if(!q)return {...p,held:false};
-   const delta=Math.hypot(p.x-q.x,p.y-q.y,(p.z||0)-(q.z||0));
-   if(delta<eps)return {...q,held:false,inFrame:true};
-   const k=clamp(.24+delta/(w*3),.24,.65);
-   return {...p,x:mix(q.x,p.x,k),y:mix(q.y,p.y,k),z:mix(q.z||0,p.z||0,k),held:false};
-  });
- }
+   if(!valid(p)){let age=(q?.age||0)+dt;if(q&&(valid(q)||q.held)&&age<420)return {...q,x:q.x+delta.x,y:q.y+delta.y,age,held:true,inFrame:false};return {...p,age,held:false};}
+   if(!q||(!valid(q)&&!q.held))return {...p,age:0,held:false};
+   let d=dist(q,p),k=clamp(.65+d/40,.65,.96),freeze=.85;
+   if(isHip){k=clamp(.82+d/24,.82,.992);freeze=.35;}
+   else if(isKnee){k=clamp(.84+d/22,.84,.993);freeze=.45;}
+   else if(isAnkle){k=clamp(.86+d/20,.86,.995);freeze=.55;}
+   else if(isLeg){k=clamp(.82+d/24,.82,.993);freeze=.45;}
+   else if(isArm){freeze=.95;}
+   if((isArm||isLeg)&&d<freeze)return {...p,x:q.x,y:q.y,z:q.z??p.z,age:0,held:false};
+   return {...p,x:mix(q.x,p.x,k),y:mix(q.y,p.y,k),z:mix(q.z||0,p.z||0,k),age:0,held:false};});
+  for(const i of [13,14,15,16])if(result[i].held&&old?.[i]){const si=(i===13||i===15)?11:12;result[i].x=old[i].x+result[si].x-old[si].x;result[i].y=old[i].y+result[si].y-old[si].y;}
+  for(const i of [23,24,25,26,27,28])if(result[i]?.held&&old?.[i]){let si=i<25?(i===23?11:12):i<27?(i===25?23:24):(i===27?25:26);if(result[si]&&old[si]){result[i].x=old[i].x+result[si].x-old[si].x;result[i].y=old[i].y+result[si].y-old[si].y;}}
+  return result;}
  function geometry(p){let s=mid(p[11],p[12]),h=mid(p[23],p[24]),t=Math.max(12,dist(s,h)),w=Math.max(10,dist(p[11],p[12]));return {s,h,t,w,head:Math.max(26,Math.max(w*1.43,t*.86)),angle:Math.atan2(h.y-s.y,h.x-s.x)-Math.PI/2};}
  function armGeometry(p,side){let {t,w}=geometry(p),shoulder=p[11+side],other=p[12-side],sign=Math.sign(shoulder.x-other.x)||(side===0?-1:1),usableJoint=v=>v&&(visible(v)||v.held)&&Number.isFinite(v.x)&&Number.isFinite(v.y),e=p[13+side],r=p[15+side];let upper=usableJoint(e)?e:{x:shoulder.x+sign*w*.38,y:shoulder.y+t*.30};let lower=usableJoint(r)?r:{x:upper.x+sign*w*.18,y:upper.y+t*.28};return {shoulder,upper,lower};}
- function bounds(raw){let p=prepare(raw),{s,h,t,w,head}=geometry(p),nose=p[0];let a=[s,h,...[11,12,23,24,25,26,27,28].filter(i=>drawable(raw[i])).map(i=>raw[i]),...Object.values(armGeometry(p,0)),...Object.values(armGeometry(p,1))];return {minX:Math.min(...a.map(v=>v.x-w*.55),nose.x-head*.72,h.x-w*1.6),maxX:Math.max(...a.map(v=>v.x+w*.55),nose.x+head*.72,h.x+w*1.8),minY:Math.min(...a.map(v=>v.y-w*.5),nose.y-head*.9),maxY:Math.max(...a.map(v=>v.y+w*.48),h.y+t*.35)};}
+ function bounds(raw){let p=prepare(raw),{s,h,t,w,head}=geometry(p),nose=p[0];let a=[s,h,...[11,12,23,24,25,26,27,28].filter(i=>visible(raw[i])).map(i=>raw[i]),...Object.values(armGeometry(p,0)),...Object.values(armGeometry(p,1))];return {minX:Math.min(...a.map(v=>v.x-w*.55),nose.x-head*.72,h.x-w*1.6),maxX:Math.max(...a.map(v=>v.x+w*.55),nose.x+head*.72,h.x+w*1.8),minY:Math.min(...a.map(v=>v.y-w*.5),nose.y-head*.9),maxY:Math.max(...a.map(v=>v.y+w*.48),h.y+t*.35)};}
  const palettes={unicorn:['#f1d6ef','#fffafa','#ab79b5','#d18ce8','#f0bd67'],dino:['#8bca2b','#e4fb9b','#508c22','#ffd277','#f6e7a4'],robot:['#4e9dd4','#d9f7ff','#34577e','#ffbe63','#98e9ff'],fairy:['#a96ad6','#ffdeee','#784291','#b4efff','#ffdf91'],lion:['#d79143','#ffe1a1','#93512e','#c96a44','#f9cc6d'],alien:['#91ca36','#e3ffa1','#4a932c','#88d5ed','#c9ff81'],dragon:['#a861e4','#e5b4ff','#7739a6','#ae89e5','#ffce75'],octopus:['#e04eb6','#ffb4e4','#9e2885','#f2a9d7','#dcd1ff'],penguin:['#384c6b','#fff8e9','#1f324e','#ffb34c','#e0f0ff'],pirate:['#3d5785','#f9e2bd','#303b60','#e7b359','#c54b62'],wizard:['#6547b9','#ece0ff','#412d83','#ffd76b','#ab8ef3']};
  function oval(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);}
  function fill(c,color,stroke,width=1){c.fillStyle=color;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}}
@@ -45,7 +48,7 @@ const DanceRig=(()=>{
  else{ellipse(c,0,r*.22,r*.87,r*1.03,grad(c,0,0,r,r,p[1],end,p[2]),p[2],r*.08);if(kind==='lion'||kind==='dino'||kind==='dragon')for(let i=-1;i<=1;i++)ellipse(c,i*r*.36,r*.75,r*.17,r*.12,p[1]);if(kind==='octopus')for(let i=0;i<2;i++)ellipse(c,0,r*(.15+i*.49),r*.23,r*.15,p[3]);}c.restore();}
  function wings(c,kind,w,t,p){for(let sign of [-1,1]){c.save();c.scale(sign,1);c.beginPath();c.moveTo(w*.27,t*.43);c.bezierCurveTo(w*.52,-t*.57,w*1.68,-t*.45,w*1.22,t*.28);c.bezierCurveTo(w*1.60,t*.90,w*.76,t*.98,w*.27,t*.54);c.closePath();fill(c,grad(c,w*.8,t*.2,w*.7,t*.5,'#f6fdff',p[3],p[2]),p[2],1.5);for(let k=0;k<3;k++)curve(c,{x:w*.3,y:t*.47},{x:w*.66,y:t*.03+k*t*.18},{x:w*(1.19-k*.08),y:t*(-.12+k*.34)},1.6,'#ffffffa0');c.restore();}}
  function tail(c,kind,h,w,t,p){let a={x:h.x+w*.18,y:h.y},b={x:h.x+w*1.40,y:h.y+t*.57},d={x:h.x+w*1.42,y:h.y-t*.24};if(kind==='unicorn'){for(let i=0;i<5;i++){let off=(i-2)*w*.065;curve(c,{x:a.x,y:a.y+off},{x:b.x+off,y:b.y+off},{x:d.x+off,y:d.y},w*.15,['#e875bb','#ffc87e','#a6e6c3','#76c7ed','#ad7ae4'][i]);}star(c,d.x+w*.12,d.y-w*.12,w*.09,'#fff1a3');}else{curve(c,a,b,d,w*.30,p[2]);curve(c,a,b,d,w*.25,p[0]);curve(c,a,b,d,w*.07,p[1]);if(kind==='lion')ellipse(c,d.x,d.y,w*.18,w*.23,p[3],p[2]);if(kind==='dragon')star(c,d.x,d.y,w*.23,p[4]);}}
- function render(c,kind,raw,face,mouth,drawHead){if(![11,12].every(i=>drawable(raw[i])))return false;const p=prepare(raw),d=designs[kind],pal=palettes[kind]||[d.base,d.light,d.dark,d.base,"#fbd5a0"],[base,light,dark,accent,gold]=pal,{s,h,t,w,head,angle}=geometry(p);let width=Math.max(w*.36,t*.21),bw=w*.59;const legs=[leg(raw,0),leg(raw,1)];if(legs.every(Boolean)){const f=mid(p[27],p[28]);ellipse(c,f.x,f.y+width*.62,w*.82,width*.22,'#100b2c55');}
+ function render(c,kind,raw,face,mouth,drawHead){if(!usable(raw))return false;const p=prepare(raw),d=designs[kind],pal=palettes[kind]||[d.base,d.light,d.dark,d.base,"#fbd5a0"],[base,light,dark,accent,gold]=pal,{s,h,t,w,head,angle}=geometry(p);let width=Math.max(w*.36,t*.21),bw=w*.59;const legs=[leg(raw,0),leg(raw,1)];if(legs.every(Boolean)){const f=mid(p[27],p[28]);ellipse(c,f.x,f.y+width*.62,w*.82,width*.22,'#100b2c55');}
  if(['fairy','dragon'].includes(kind)){c.save();c.translate(s.x,s.y);c.rotate(angle);wings(c,kind,w,t,pal);c.restore();}if(legs.every(Boolean)&&['dino','dragon','lion','unicorn'].includes(kind))tail(c,kind,h,w,t,pal);if(kind==='octopus'&&legs.every(Boolean)){for(let sign of [-1,1])for(let k=1;k<=2;k++){const a={x:h.x+sign*w*.25,y:h.y-t*.1},b={x:h.x+sign*w*(.45+k*.25),y:h.y+t*.40},d={x:h.x+sign*w*(.55+k*.28),y:h.y+t*(.30-k*.09)};curve(c,a,b,d,width*.62,dark);curve(c,a,b,d,width*.52,base);curve(c,a,b,d,width*.14,light);}}
  if(legs[0])limb(c,p[23],p[25],p[27],width*1.08,pal,kind,true,p[31]);if(legs[1])limb(c,p[24],p[26],p[28],width*1.08,pal,kind,true,p[32]);
  const nose=p[0],hc={x:nose.x,y:nose.y-head*.13};segment(c,s,{x:hc.x,y:hc.y+head*.28},width*.56,width*.47,pal);
