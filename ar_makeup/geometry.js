@@ -20,6 +20,10 @@ const MakeupGeometry=(()=>{
  // Forehead band: top oval and an inner offset boundary, above the brows.
  const forehead=[162,21,54,103,67,109,10,338,297,332,284,251,389],foreInner=forehead.map((_,i)=>590+i);
  bronzeRings[2]=[...forehead,...foreInner.slice().reverse()];
+ // Added bronzer regions: nose sides and jawline bands.
+ const noseSides=[{center:98,ring:[64,98,97,2,326,327,294,278,98]},{center:327,ring:[98,97,2,326,327,294,278,344,327]}];
+ const jawBands=[{center:172,ring:[58,172,136,150,149,176,148,152]},{center:397,ring:[288,397,365,379,378,400,377,152]}];
+ bronzeRings[3]=noseSides[0].ring; bronzeRings[4]=noseSides[1].ring; bronzeRings[5]=jawBands[0].ring; bronzeRings[6]=jawBands[1].ring;
  function augment(pts){const q=withShadow(pts);if(!pts[454]||!pts[234])return q;for(let s=0;s<2;s++){const c=cheeks[s],a=pts[c.center];for(let i=0;i<c.ring.length;i++){const b=pts[c.ring[i]];q[wideCheeks[s].ring[i]]={x:a.x+(b.x-a.x)*1.40,y:a.y+(b.y-a.y)*1.38};}}const nose=pts[1];forehead.forEach((id,i)=>{let v=pts[id];q[foreInner[i]]={x:v.x+(nose.x-v.x)*.23,y:v.y+(nose.y-v.y)*.23};});return q;}
  const lowerEyes=[[33,7,163,144,145,153,154,155,133],[263,249,390,373,374,380,381,382,362]];
  const linePaths={liner:[outer],pencil:[...eyes,...lowerEyes],lash:eyes};
@@ -40,7 +44,9 @@ const MakeupGeometry=(()=>{
  const shadowTriangles=eyes.flatMap((ids,s)=>ids.slice(0,-1).flatMap((v,i)=>[[v,ids[i+1],shadowTop[s][i]],[ids[i+1],shadowTop[s][i+1],shadowTop[s][i]]]));
  const lipTriangles=outer.flatMap((v,i)=>{let j=(i+1)%outer.length;return [[v,outer[j],inner[i]],[outer[j],inner[j],inner[i]]];});
  const wideTriangles=wideCheeks.flatMap(({center,ring})=>ring.map((v,i)=>[center,v,ring[(i+1)%ring.length]]));
- const bronzeTriangles=[...wideTriangles,...forehead.slice(0,-1).flatMap((v,i)=>[[v,forehead[i+1],foreInner[i]],[forehead[i+1],foreInner[i+1],foreInner[i]]])];
+ const noseTriangles=noseSides.flatMap(({center,ring})=>ring.slice(0,-1).map((v,i)=>[center,v,ring[i+1]]));
+ const jawTriangles=jawBands.flatMap(({center,ring})=>ring.slice(0,-1).map((v,i)=>[center,v,ring[i+1]]));
+ const bronzeTriangles=[...wideTriangles,...forehead.slice(0,-1).flatMap((v,i)=>[[v,forehead[i+1],foreInner[i]],[forehead[i+1],foreInner[i+1],foreInner[i]]]),...noseTriangles,...jawTriangles];
  const cheekTriangles=cheeks.flatMap(({center,ring})=>ring.map((v,i)=>[center,v,ring[(i+1)%ring.length]]));
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function bary(p,a,b,c){let den=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);if(Math.abs(den)<.0001)return null;let u=((b.y-c.y)*(p.x-c.x)+(c.x-b.x)*(p.y-c.y))/den,v=((c.y-a.y)*(p.x-c.x)+(a.x-c.x)*(p.y-c.y))/den;return [u,v,1-u-v];}
