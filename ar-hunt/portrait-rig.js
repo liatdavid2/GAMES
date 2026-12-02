@@ -46,7 +46,7 @@ const PortraitRig=(()=>{
          if(h.id!=null&&other?.id===h.id)continue;
          if(h.label&&other?.label===h.label&&slot?.label!==h.label)continue;
          if(h.label&&slot?.label&&slot.label!==h.label)continue;
-         const anchor=slot?toWorld(f,slot.points)[0]:fallbackHand(f,side).points[0];
+         const anchor=slot?slot.points[0]:fallbackHand(f,side).points[0];
          let cost=dist(p,anchor)/Math.max(1,f.size)+(slot?0:.12);
          if(h.id!=null&&slot?.id===h.id)cost-=1.0;
          if(h.label&&slot?.label===h.label)cost-=.35;
@@ -57,14 +57,14 @@ const PortraitRig=(()=>{
    candidates.sort((a,b)=>a.cost-b.cost);
    for(const q of candidates){const k=q.f.id+':'+q.key;if(used.has(q.i)||occupied.has(k))continue;
      const observed=hands[q.i],prior=q.f.handSlots[q.key];
-     if(!prior||prior.seen!==observed.seen){let pts=toLocal(q.f,observed.points);
-       if(prior)pts=pts.map((p,i)=>{const old=prior.points[i];return dist(old,p)*q.f.size<1.25?old:{x:mix(old.x,p.x,.90),y:mix(old.y,p.y,.90),z:mix(old.z||0,p.z||0,.90)};});
+     if(!prior||prior.seen!==observed.seen){let pts=observed.points.map(p=>({...p}));
+       if(prior)pts=pts.map((p,i)=>{const old=prior.points[i];return dist(old,p)<3?old:{x:mix(old.x,p.x,.45),y:mix(old.y,p.y,.45),z:mix(old.z||0,p.z||0,.35)};});
        q.f.handSlots[q.key]={points:pts,seen:observed.seen,id:observed.id,label:observed.label||prior?.label||''};
      }
      used.add(q.i);occupied.add(k);
    }
-   for(const f of faces){for(const side of [-1,1]){const key=side<0?'left':'right',slot=f.handSlots[key];f.hands.push(fitHand(f,slot?{points:toWorld(f,slot.points),side,tracked:true,seen:slot.seen,id:slot.id}:fallbackHand(f,side)));}
-     const [l,r]=f.hands;if(dist(l.points[0],r.points[0])<f.size*.11&&l.seen!==r.seen){const stale=(l.seen??-1)<(r.seen??-1)?0:1;const side=stale===0?-1:1;f.hands[stale]=fitHand(f,fallbackHand(f,side));}
+   for(const f of faces){for(const side of [-1,1]){const key=side<0?'left':'right',slot=f.handSlots[key];f.hands.push(fitHand(f,slot?{points:slot.points,side,tracked:true,seen:slot.seen,id:slot.id}:fallbackHand(f,side)));}
+     
    }
    return faces;
  }

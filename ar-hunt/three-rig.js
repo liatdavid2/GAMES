@@ -173,13 +173,13 @@ const ThreeRig=(()=>{
     }else{const lid=[];for(let j=0;j<=8;j++){let u=j/8;lid.push([x-rx+2*rx*u,y+.019*Math.sin(Math.PI*u),z+.042+.025*Math.sin(Math.PI*u)]);}arc(lid,.012,'#6e434b');}
     const brow=[];for(let j=0;j<=8;j++){let u=j/8,bx=x+s*(-.139+u*.286),by=y-.23-.065*Math.sin(Math.PI*u)-(f.brow||0)*.075;brow.push([bx,by,.12+.56*Math.sqrt(Math.max(.05,1-(bx/.70)**2-((by-.015)/.79)**2))+.014]);}arc(brow,.014,mer?'#a54e29':'#89523d');
    }
-   const tongue=clamp(f.tongue||0,0,1),op=Math.max(m,tongue*.45),mw=(.150+.044*sm)*(1-(f.round||0)*.28),mh=.015+.103*op+.020*sm,my=.365,mz=.627,curve=sm*.34;
+   const op=m,mw=(.150+.044*sm)*(1-(f.round||0)*.28),mh=.015+.103*op+.020*sm,my=.365,mz=.627,curve=sm*.34;
    const lip=(y,z,w,h,depth,col,bend)=>shape('sphere',p(0,y,z),[r*w,r*h,r*depth],col,a,.24,bend);
    // A narrow rose lip outline, shallow mouth cavity, visible teeth only when appropriate.
    lip(my,mz,mw+.012,mh+.018,.027,'#cb7880',curve);lip(my,mz+.019,mw,mh,.020,'#7a3c4c',curve);
    if(op>.19||sm>.53)lip(my-.005,mz+.036,mw*.76,Math.min(.021,mh*.37),.009,'#fff6e7',curve*.82);
    if(op>.19)lip(my+mh*.53,mz+.034,mw*.52,mh*.24,.008,'#df8a96',0);
-   if(tongue>.45){const drop=.06+.105*tongue;B(0,my+.05+drop*.46,mz+.065,mw*.52,drop,.039,'#e88c9e',.25);}
+   
    return;
   }
   // Eyes
@@ -197,11 +197,11 @@ const ThreeRig=(()=>{
   if(kind==='dino'||kind==='dragon'){for(let s of [-1,1])B(s*.19,.25,.80,.045,.028,.022,'#815861',.45);}
   if(kind==='alien'){B(0,.30,.68,.30,.18,.16,'#cfeee0',.45);}
   const my=elegant(kind)?.41:mech?.32:(kind==='penguin'?.40:.48),mz=elegant(kind)?.67:mech?.805:(kind==='penguin'?.80:['lion','unicorn','alien','dino','dragon','fox','cat','bunny','bear','panda'].includes(kind)?.90:.77),mw=((elegant(kind)?.155:.20)+.07*sm)*(1-(f.round||0)*.24),mh=.028+.15*m;
-  const tongue=clamp(f.tongue||0,0,1),open=Math.max(m,tongue*.45),ww=mw+sm*.09,hh=Math.max(.028+.15*open,.028+sm*.035),curve=sm*.68;
+  const open=m,ww=mw+sm*.09,hh=Math.max(.028+.15*open,.028+sm*.035),curve=sm*.68;
   const mouthMesh=(x,y,z,sx,sy,sz,col,g,bend=curve)=>shape('sphere',p(x,y,z),[sx*r,sy*r,sz*r],col,a,g,bend);
   mouthMesh(0,my+.045*open,mz,ww,hh,.072,mech?'#06112e':outline,.3);
   if(open>.16||sm>.50){mouthMesh(0,my-.015,mz+.060,ww*.76,Math.min(.030,hh*.36),.018,'#fff9e8',.35,curve*.76);if(open>.16)mouthMesh(0,my+.045*open+hh*.50,mz+.058,ww*.58,hh*.32,.019,kind==='penguin'?'#f7aa4d':'#f878aa',.45,0);}
-  if(tongue>.45){let drop=.075+.15*tongue;B(0,my+.08+drop*.46,mz+.125,ww*.51,drop,.064,'#ef689c',.55);B(0,my+.10+drop*.70,mz+.177,.012,drop*.46,.007,'#c44978',.35);}
+  
 
  }
  function hand(kind,p,r,axis=I){
@@ -377,7 +377,7 @@ const ThreeRig=(()=>{
    if(kind==='lion'){Q(0,-.36,.40,.40,.055,.08,'#3157aa',.87);G(0,-.29,.52,.13,.10,.06,'#ffce64');G(0,-.14,.45,.065,.075,.045,'#7bcbff');}
    else{let col=kind==='panda'?'#76c55e':kind==='fox'?'#43b6ad':kind==='cat'?'#e683b9':kind==='bunny'?'#ac8de9':'#368ac9';B(-.11,-.31,.43,.13,.08,.075,col,.8);B(.11,-.31,.43,.13,.08,.075,col,.8);G(0,-.31,.53,.07,.065,.055,gold);}
   }
-  let N=valid(0)?P(p[0]):add(S,V(0,-w*.70,0));if(!bust)N=add(N,V(0,-r*.10,w*.10));
+  let N=held(0)?P(p[0]):add(S,V(0,-w*.70,0));if(!bust)N=add(N,V(0,-r*.10,w*.10));
   for(let i=0;i<2;i++){let A=P(p[11+i]),sg=Math.sign(A[0]-S[0])||(i?1:-1),B=held(13+i)?P(p[13+i]):add(A,V(sg*w*.32,t*.32,0)),D=held(15+i)?P(p[15+i]):add(B,V(sg*w*.16,t*.32,0));const front=C[2]+w*d.depth;A=add(A,V(0,0,w*.12));B=V(B[0],B[1],Math.max(B[2],front+w*.09));D=V(D[0],D[1],Math.max(D[2],front+w*.24));const mic=bust&&o.micSide===(i?1:-1),h=o.hands3D?.[i],live=trackedHand(kind,h,N,r,f,mic?null:o.nose,Math.max(D[2],front+w*.24));if(live)D=live[0];if(bust){const arm=PortraitRig.armPose({x:A[0],y:A[1]},{x:D[0],y:D[1]},sg,r);B=V(arm.elbow.x,arm.elbow.y,B[2]);}const grip=live?mid(live[0],live[9]):h?.points?.[9]?V(h.points[9].x,h.points[9].y,D[2]):D;const armColor=kind==='panda'?accent:human?skin:skin;if(elegant(kind)){let inner=pos(sg*.235,-.36,0);tube(inner,A,w*(dressed?.087:.107),skin,w*(dressed?.084:.105));if(dressed){const sleeveAxis=align(A,B),sleeve=add(A,mul(sub(B,A),.12));ball(sleeve,[w*.112,w*.135,w*.108],kind==='princess'?'#f39dcb':'#d9b0ed',sleeveAxis,.40);let edge=add(sleeve,mul(sleeveAxis[1],w*.086));ball(edge,[w*.106,w*.027,w*.104],kind==='princess'?'#ffdbed':'#f8d8ee',sleeveAxis,.45);for(let j=-1;j<=1;j++)ball(add(sleeve,V(j*w*.052,0,w*.095)),[w*.014,w*.066,w*.016],'#ffe0ed',sleeveAxis,.45);}}
    if(bird){tube(A,B,w*.15,skin,w*.085);tube(B,D,w*.12,skin,w*.065);ball(D,[w*.10,w*.19,w*.06],skin,align(B,D));}
    else{ball(A,[w*d.arm*(dressed?.96:1.25),w*d.arm*(dressed?.96:1.25),w*d.arm*(dressed?.96:1.25)],robot||(human&&!elegant(kind))||kind==='alien'?accent:armColor);tube(A,B,w*d.arm,armColor);ball(B,[w*d.arm,w*d.arm,w*d.arm],robot?dark:armColor);tube(B,D,w*d.arm*.88,armColor);if(elegant(kind)){ball(add(D,mul(sub(B,D),.10)),[w*.105,w*.032,w*.10],gold,align(B,D),.90);}else if(robot||human||kind==='alien')box(mid(B,D),[w*d.arm*1.02,w*.07,w*d.arm*.96],gold,align(B,D),.85);if(mic){const hr=w*.16;box(grip,[hr*.78,hr*.78,hr*.65],robot?accent:armColor,I,.75);for(let j=0;j<4;j++)ball(add(grip,V((j-1.5)*hr*.34,0,hr*.44)),[hr*.19,hr*.43,hr*.27],robot?'#48a5f5':armColor,I,.72);}else if(live)drawTrackedHand(kind,live,w*(elegant(kind)?.14:.19));else if(bust&&o.hands3D?.[i]){let h=o.hands3D[i],palm=P(h.points[9]),wrist=P(h.points[0]);palm[2]=D[2];wrist[2]=D[2];hand(kind,palm,w*.19,align(wrist,palm));}else hand(kind,D,w*(elegant(kind)?.14:.19),align(B,D));}if(mic){if(bird)ball(grip,[w*.11,w*.12,w*.08],skin,I,.65);microphone(add(grip,V(0,0,w*.06)),r);}}
