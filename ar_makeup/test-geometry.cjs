@@ -36,3 +36,8 @@ for(const tool of ['liner','pencil','lash'])for(const [side,ids] of G.linePaths[
 const seam=G.lineCoverage({side:0,i:0,t:0},p,'liner',4);assert(seam.some(d=>d.i===0));assert(seam.some(d=>d.i===G.outer.length-1));
 const merged=G.mergeLineDabs([{side:0,i:1,from:.1,to:.4}],[{side:0,i:1,from:.3,to:.6}]);assert.deepEqual(merged,[{side:0,i:1,from:.1,to:.6}]);
 console.log('PASS: V8 continuous full-path coverage, lip seam, interval merging and transformed line coordinates');
+// V10: user-defined lobe adjustment follows translation, scale and head roll.
+p[93]={x:91,y:202};p[132]={x:102,y:219};p[323]={x:309,y:202};p[361]={x:298,y:219};
+const e=G.earPose(p,0),drop={x:e.x-8,y:e.y+5},offset=G.earOffset(drop,p,0);let adjusted=G.earResolve(e,offset);close(adjusted.x,drop.x);close(adjusted.y,drop.y);
+const tf=q=>({x:20-q.y*1.4,y:33+q.x*1.4}),adjusted2=G.earResolve(G.earPose(p.map(tf),0),offset);close(adjusted2.x,tf(drop).x);close(adjusted2.y,tf(drop).y);
+console.log('PASS: V10 earring custom drop offset and rotation/scale tracking');

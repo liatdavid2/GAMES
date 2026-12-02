@@ -10,3 +10,4 @@
 
 /* V7: nine tools, generous touch targets */
 .tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools button{min-height:48px;white-space:normal;line-height:1.15}@media(max-width:650px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools button{font-size:12px;flex-direction:row;gap:4px}.tool-icon{font-size:19px}}
+#brightnessWrap{margin-top:5px}#tattooZone{width:100%;padding:8px;background:#3d2a51;color:#fff;border:1px solid #ffffff35;border-radius:9px;font:inherit}#tattooStyles button{flex:1 0 42%}#eraseTool{font-size:12px}.actions .full{grid-column:1/-1}@media(max-width:650px){.actions{grid-template-columns:1fr 1fr}.actions .full{grid-column:1/-1}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
