@@ -10,18 +10,25 @@ const FaceArt=(()=>{
  function preview(id){return `assets/face-art/${id}-preview.webp`;}
  function mid(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
  function path(c,p,ids){ids.forEach((id,i)=>i?c.lineTo(p[id].x,p[id].y):c.moveTo(p[id].x,p[id].y));c.closePath();}
- function draw(c,p,style,zone,col,strength,size=3){
-  const im=images.get(style),ix=styles.findIndex(s=>s[0]===style);if(!im?.complete||!im.naturalWidth||ix<0)return;
-  const [xl,xr,ey,fy]=calib[ix],xm=(xl+xr)/2;
-  const eyes=[mid(p[33],p[133]),mid(p[263],p[362])].sort((a,b)=>a.x-b.x);const [l,r]=eyes,m=mid(l,r),f=p[10];
-  const k=[.86,.93,1,1.04,1.08][Math.max(0,Math.min(4,size-1))];
-  const ax=(r.x-l.x)/(xr-xl)*k,ay=(r.y-l.y)/(xr-xl)*k;
-  const bx=(m.x-f.x)/(ey-fy)*k,by=(m.y-f.y)/(ey-fy)*k;
-  if(![ax,ay,bx,by].every(Number.isFinite)||Math.abs(ax*by-ay*bx)<.001)return;
+ // A similarity transform: one scale for both axes, no shear or stretching.
+ function placement(p,style,position={}){
+  const ix=styles.findIndex(s=>s[0]===style);if(ix<0)return null;
+  const [xl,xr,ey]=calib[ix],xm=(xl+xr)/2;
+  const eyes=[mid(p[33],p[133]),mid(p[263],p[362])].sort((a,b)=>a.x-b.x),[l,r]=eyes,m=mid(l,r);
+  const dx=r.x-l.x,dy=r.y-l.y,span=Math.hypot(dx,dy);if(!Number.isFinite(span)||span<2)return null;
+  const ux=dx/span,uy=dy/span,k=Math.max(.5,Math.min(1.4,Number(position.scale??100)/100));
+  const factor=span/(xr-xl)*k,ax=ux*factor,ay=uy*factor,bx=-ay,by=ax;
+  const ox=Number(position.x??0)*span/100,oy=Number(position.y??0)*span/100;
+  const cx=m.x+ux*ox-uy*oy,cy=m.y+uy*ox+ux*oy;
+  return {ax,ay,bx,by,tx:cx-ax*xm-bx*ey,ty:cy-ay*xm-by*ey,ey};
+ }
+ function draw(c,p,style,zone,col,strength,position={}){
+  const im=images.get(style),a=placement(p,style,position);if(!im?.complete||!im.naturalWidth||!a)return;
+  const {ax,ay,bx,by,tx,ty,ey}=a;
   c.save();c.beginPath();path(c,p,MakeupGeometry.faceOval);for(const ids of MakeupGeometry.eyeRings)path(c,p,ids);c.clip('evenodd');
-  c.transform(ax,ay,bx,by,m.x-ax*xm-bx*ey,m.y-ay*xm-by*ey);
+  c.transform(ax,ay,bx,by,tx,ty);
   if(zone==='forehead'||zone==='eyes'){c.beginPath();if(zone==='forehead')c.rect(0,0,384,ey-49);else c.rect(0,ey-49,384,341-(ey-49));c.clip();}
   c.globalAlpha*=.48+Math.max(1,Math.min(5,strength))*.104;c.drawImage(im,0,0,384,341);c.restore();
  }
- return {styles,draw,preview};
+ return {styles,draw,preview,placement};
 })();

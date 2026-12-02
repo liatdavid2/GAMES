@@ -13,3 +13,5 @@
 #brightnessWrap{margin-top:5px}#tattooZone{width:100%;padding:8px;background:#3d2a51;color:#fff;border:1px solid #ffffff35;border-radius:9px;font:inherit}#tattooStyles button{flex:1 0 42%}#eraseTool{font-size:12px}.actions .full{grid-column:1/-1}@media(max-width:650px){.actions{grid-template-columns:1fr 1fr}.actions .full{grid-column:1/-1}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 #tattooStyles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#tattooStyles button{display:flex;flex-direction:column;gap:5px;padding:4px;overflow:hidden;align-items:center;font-size:11px;line-height:1.2}#tattooStyles img{width:100%;aspect-ratio:1.15;object-fit:cover;border-radius:7px;pointer-events:none}@media(max-width:650px){#tattooStyles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.tattoo-adjust{margin:12px 0 4px;padding:10px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff09}.tattoo-adjust .label{font-weight:700}.tattoo-adjust input{direction:ltr}.tattoo-adjust button{width:100%;font-size:12px;padding:7px;margin-top:5px}.tattoo-adjust .range-label span{font-variant-numeric:tabular-nums;direction:ltr}
