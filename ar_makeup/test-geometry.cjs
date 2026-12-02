@@ -21,3 +21,18 @@ const wide=G.augment(p),q7={x:155,y:195};assert.equal(G.anchor(q7,p,'blush'),nul
 assert(G.lineHit(p[G.outer[0]],wide,'liner',3));assert(G.lineHit(p[G.eyes[0][2]],wide,'pencil',3));
 let hair=G.hairAnchor({x:120,y:55},wide),hr=G.hairResolve(hair,wide.map(q=>q&&({x:q.x+21,y:q.y+12})));close(hr.x,141);close(hr.y,67);
 console.log('PASS: enlarged blush, bronzer, outline tools, head-relative hair anchors');
+// V8: full continuous coverage even across unequal-length landmark segments.
+for(const [side,ids] of G.linePaths.pencil.entries())if(side>=2)ids.forEach((id,j)=>{if(j>0&&j<ids.length-1)p[id]={x:(side===2?120:245)+j*5,y:145+7*Math.sin(j*Math.PI/(ids.length-1))};});
+for(const tool of ['liner','pencil','lash'])for(const [side,ids] of G.linePaths[tool].entries()){
+ const count=tool==='liner'?ids.length:ids.length-1;let merged=[];
+ for(let i=0;i<count;i++){
+  const a=p[ids[i]],b=p[ids[(i+1)%ids.length]];
+  const n=Math.max(1,Math.ceil(G.dist(a,b)/2));
+  for(let j=0;j<=n;j++)merged=G.mergeLineDabs(merged,G.lineCoverage({side,i,t:j/n},p,tool,3));
+ }
+ for(let i=0;i<count;i++){const v=merged.find(d=>d.i===i);assert(v,`${tool} missing ${side}:${i}`);close(v.from,0);close(v.to,1);}
+ const v=merged[0],a=G.linePosition(v,p,tool,.4),tf=q=>({x:20-q.y*1.4,y:33+q.x*1.4});const b=G.linePosition(v,p.map(tf),tool,.4);close(b.x,tf(a).x);close(b.y,tf(a).y);
+}
+const seam=G.lineCoverage({side:0,i:0,t:0},p,'liner',4);assert(seam.some(d=>d.i===0));assert(seam.some(d=>d.i===G.outer.length-1));
+const merged=G.mergeLineDabs([{side:0,i:1,from:.1,to:.4}],[{side:0,i:1,from:.3,to:.6}]);assert.deepEqual(merged,[{side:0,i:1,from:.1,to:.6}]);
+console.log('PASS: V8 continuous full-path coverage, lip seam, interval merging and transformed line coordinates');

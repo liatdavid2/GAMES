@@ -22,8 +22,17 @@ const MakeupGeometry=(()=>{
  bronzeRings[2]=[...forehead,...foreInner.slice().reverse()];
  function augment(pts){const q=withShadow(pts);if(!pts[454]||!pts[234])return q;for(let s=0;s<2;s++){const c=cheeks[s],a=pts[c.center];for(let i=0;i<c.ring.length;i++){const b=pts[c.ring[i]];q[wideCheeks[s].ring[i]]={x:a.x+(b.x-a.x)*1.40,y:a.y+(b.y-a.y)*1.38};}}const nose=pts[1];forehead.forEach((id,i)=>{let v=pts[id];q[foreInner[i]]={x:v.x+(nose.x-v.x)*.23,y:v.y+(nose.y-v.y)*.23};});return q;}
  const lowerEyes=[[33,7,163,144,145,153,154,155,133],[263,249,390,373,374,380,381,382,362]];
- const linePaths={liner:[outer],pencil:[...eyes,...lowerEyes]};
+ const linePaths={liner:[outer],pencil:[...eyes,...lowerEyes],lash:eyes};
  function lineHit(p,pts,tool,tol){let best=null;for(const [side,ids] of linePaths[tool].entries()){let n=tool==='liner'?ids.length:ids.length-1;for(let i=0;i<n;i++){const a=pts[ids[i]],b=pts[ids[(i+1)%ids.length]],s=segment(p,a,b);if(s.d<=tol&&(!best||s.d<best.d))best={side,i,t:s.t,d:s.d};}}return best;}
+ function lineCoverage(hit,pts,tool,radius){
+   const ids=linePaths[tool][hit.side],closed=tool==='liner',n=closed?ids.length:ids.length-1;
+   const lengths=[],offsets=[0];for(let i=0;i<n;i++){lengths.push(dist(pts[ids[i]],pts[ids[(i+1)%ids.length]]));offsets.push(offsets[i]+lengths[i]);}
+   const total=offsets[n];if(total<.001)return [];const center=offsets[hit.i]+lengths[hit.i]*hit.t,lo=center-radius,hi=center+radius,out=[];
+   for(let i=0;i<n;i++){if(lengths[i]<.001)continue;for(const shift of closed?[-total,0,total]:[0]){const a=Math.max(lo,offsets[i]+shift),b=Math.min(hi,offsets[i+1]+shift);if(b>a)out.push({side:hit.side,i,from:clamp((a-offsets[i]-shift)/lengths[i],0,1),to:clamp((b-offsets[i]-shift)/lengths[i],0,1)});}}
+   return out;
+ }
+ function mergeLineDabs(old,added){const all=[...old,...added].sort((a,b)=>a.side-b.side||a.i-b.i||a.from-b.from),out=[];for(const d of all){const last=out[out.length-1];if(last&&last.side===d.side&&last.i===d.i&&d.from<=last.to+1e-6)last.to=Math.max(last.to,d.to);else out.push({...d});}return out;}
+ function linePosition(d,pts,tool,t){const ids=linePaths[tool][d.side],a=pts[ids[d.i]],b=pts[ids[(d.i+1)%ids.length]];return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
  function headBasis(p){let a=p[10],b=p[152],w=scale(p),n=Math.max(1,dist(a,b));return {a,w,down:{x:(b.x-a.x)/n,y:(b.y-a.y)/n},right:{x:(b.y-a.y)/n,y:-(b.x-a.x)/n}};}
  function hairAnchor(q,p){let {a,w,down,right}=headBasis(p),x=q.x-a.x,y=q.y-a.y;return {u:(x*right.x+y*right.y)/w,v:(x*down.x+y*down.y)/w};}
  function hairResolve(d,p){let {a,w,down,right}=headBasis(p);return {x:a.x+w*(d.u*right.x+d.v*down.x),y:a.y+w*(d.u*right.y+d.v*down.y)};}
@@ -45,6 +54,6 @@ const MakeupGeometry=(()=>{
  // The mesh does not include actual ears. Estimate lobes from the lateral face contour.
  function earPose(pts,side){const ids=side===0?[234,93,132,33]:[454,323,361,263],a=pts[ids[0]],b=pts[ids[1]],c=pts[ids[2]],eye=pts[ids[3]],top=pts[10],chin=pts[152];if([a,b,c,eye,top,chin].some(q=>!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)))return null;const w=scale(pts),n=Math.max(1,dist(top,chin)),down={x:(chin.x-top.x)/n,y:(chin.y-top.y)/n},right={x:down.y,y:-down.x},sign=Math.sign((a.x-pts[1].x)*right.x+(a.y-pts[1].y)*right.y)||1;const outward={x:right.x*sign,y:right.y*sign};const span=dist(a,eye),other=pts[side===0?454:234],otherEye=pts[side===0?263:33],ratio=span/Math.max(1,dist(other,otherEye));return {x:b.x*.64+c.x*.36+outward.x*w*.047,y:b.y*.64+c.y*.36+outward.y*w*.047,angle:Math.atan2(-down.x,down.y),scale:w,visible:ratio>.30};}
  function earHit(q,pts){let best=null;for(let side=0;side<2;side++){const e=earPose(pts,side);if(!e||!e.visible)continue;const d=dist(q,e);if(d<e.scale*.16&&(!best||d<best.d))best={side,d};}return best;}
- return {augment,wideCheeks,bronzeRings,linePaths,lineHit,hairAnchor,hairResolve,earPose,earHit,outer,inner,cheeks,eyes,brows,faceOval,eyeRings,browRings,nostrilRings,shadowRings,withShadow,bary,anchor,resolve,lashHit,scale,cover,project,dist,clamp};
+ return {augment,wideCheeks,bronzeRings,linePaths,lineHit,lineCoverage,mergeLineDabs,linePosition,hairAnchor,hairResolve,earPose,earHit,outer,inner,cheeks,eyes,brows,faceOval,eyeRings,browRings,nostrilRings,shadowRings,withShadow,bary,anchor,resolve,lashHit,scale,cover,project,dist,clamp};
 })();
 if(typeof module!=='undefined')module.exports=MakeupGeometry;
