@@ -15,3 +15,9 @@ G.brows.forEach((ids,i)=>ids.forEach((id,j)=>{p[id]={x:(i?245:120)+j*10,y:122-4*
 let s=G.withShadow(p),target={x:140,y:132};let eye=G.anchor(target,s,'shadow');assert(eye);assert.equal(G.anchor({x:140,y:150},s,'shadow'),null);assert.equal(G.anchor({x:140,y:115},s,'shadow'),null);
 for(const r of [0,.5,-.8,1.2]){let tf=q=>({x:25+1.2*(q.x*Math.cos(r)-q.y*Math.sin(r)),y:17+1.2*(q.x*Math.sin(r)+q.y*Math.cos(r))});let q=G.resolve(eye,G.withShadow(p.map(tf))),v=tf(target);close(q.x,v.x);close(q.y,v.y);}
 console.log('PASS: eyeshadow targeting, eye exclusion, rotation and scale');
+// Expanded cheek mesh, outline brushes and head-relative hair anchors.
+p[10]={x:200,y:60};p[152]={x:200,y:300};p[1]={x:200,y:170};
+const wide=G.augment(p),q7={x:155,y:195};assert.equal(G.anchor(q7,p,'blush'),null);assert(G.anchor(q7,wide,'blush'));assert(G.anchor(q7,wide,'bronzer'));
+assert(G.lineHit(p[G.outer[0]],wide,'liner',3));assert(G.lineHit(p[G.eyes[0][2]],wide,'pencil',3));
+let hair=G.hairAnchor({x:120,y:55},wide),hr=G.hairResolve(hair,wide.map(q=>q&&({x:q.x+21,y:q.y+12})));close(hr.x,141);close(hr.y,67);
+console.log('PASS: enlarged blush, bronzer, outline tools, head-relative hair anchors');
