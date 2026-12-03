@@ -60,3 +60,6 @@ body.ar-editor main{display:block;height:100dvh;min-height:0;isolation:isolate;b
 @media(min-width:801px){.drawer-close{display:none;}}
 .ar-editor .capture-label{font-size:12px;}
 @media(max-width:800px){.ar-editor #save .capture-label,.ar-editor #record .capture-label{display:none;}}
+
+/* Keep a single camera start/shutter control. */
+.ar-editor #start{display:none!important}.ar-editor #editOverlay{pointer-events:auto;touch-action:none}.ar-editor #editToggle{touch-action:manipulation}

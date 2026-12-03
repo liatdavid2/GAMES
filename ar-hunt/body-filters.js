@@ -91,7 +91,7 @@ function createPicker(){
  if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row'; const title=document.createElement('h2');title.className='gallery-title';title.textContent=META[kind].label;host.append(title);
  for(const entry of ['none:ללא',...META[kind].items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
  if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const im=imgs[kind+'-'+id].cloneNode();im.alt=label;b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
- b.onclick=()=>{picked[kind]=id;activeKind=kind;editing=false;openKind=null;last=-1;createPicker();};row.append(b);}
+ b.onclick=()=>{picked[kind]=id;activeKind=kind;editing=id!=='none';openKind=null;last=-1;createPicker();};row.append(b);}
  host.append(row);const close=document.createElement('button');close.className='drawer-close';close.textContent='×';close.setAttribute('aria-label','סגירת אביזרים');close.onclick=()=>{openKind=null;createPicker();};host.append(close);requestAnimationFrame(()=>row.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}));}
  if(!openKind)return;
  const tools=document.createElement('div');tools.className='ar-edit-tools';
@@ -106,7 +106,7 @@ function point(p){ return { x: frame.x+(facing==='user'?1-p.x:p.x)*frame.w, y: f
 function updateFrame(){const mobile=matchMedia('(max-width:800px) and (orientation:portrait)').matches; const vw=v.videoWidth||960,vh=v.videoHeight||720; const ratio=mobile?Math.max(.25,$('editViewport').clientWidth/Math.max(1,$('editViewport').clientHeight)):vw/vh; let w=mobile?720:vw,h=mobile?Math.round(w/ratio):vh; if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;} if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};maskReady=false;last=-1;} const scale=Math.max(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
 function valid(p){ return p && (p.visibility ?? 1) > .65 && (p.presence ?? 1) > .5 && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1; }
 function pair(a, b){ a = point(a); b = point(b); if(a.x > b.x) [a,b] = [b,a]; return { x:(a.x+b.x)/2, y:(a.y+b.y)/2, w:Math.hypot(b.x-a.x,b.y-a.y), angle:Math.atan2(b.y-a.y,b.x-a.x) }; }
-function smooth(k, n){ const o = anchors[k]; if(!o){ anchors[k] = {...n}; return; } for(const key of ['x','y','w','angle']){ let d = n[key] - o[key]; if(Math.abs(d) > (key === 'angle' ? .015 : 2)) o[key] += d * .35; } }
+function smooth(k, n){ if(drag?.kind===k)return; const o = anchors[k]; if(!o){ anchors[k] = {...n}; return; } for(const key of ['x','y','w','angle']){ let d = n[key] - o[key]; if(Math.abs(d) > (key === 'angle' ? .015 : 2)) o[key] += d * .35; } }
 function segmentation(mask){
   const w = mask.width, h = mask.height, arr = mask.getAsFloat32Array();
   matte.width = w; matte.height = h;
@@ -126,15 +126,26 @@ function drawAsset(ctx,kind,anchor){
  ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
 }
 function local(b,p){const x=p.x-b.cx,y=p.y-b.cy,co=Math.cos(b.angle),si=Math.sin(b.angle);return {x:x*co+y*si,y:-x*si+y*co};}
-function pointer(e){const r=overlay.getBoundingClientRect();return {x:(e.clientX-r.left)*overlay.width/r.width,y:(e.clientY-r.top)*overlay.height/r.height};}
+function displayScale(){const r=overlay.getBoundingClientRect();return Math.min(r.width/overlay.width,r.height/overlay.height)||1;}
+function pointer(e){const r=overlay.getBoundingClientRect(),s=displayScale();return {x:(e.clientX-r.left-(r.width-overlay.width*s)/2)/s,y:(e.clientY-r.top-(r.height-overlay.height*s)/2)/s};}
 function drawEditor(){
  if(overlay.width!==c.width||overlay.height!==c.height){overlay.width=c.width;overlay.height=c.height;}
  og.clearRect(0,0,overlay.width,overlay.height);if(stream&&picked.wing!=='none'&&(!maskReady||!anchors.wing)){og.save();og.globalAlpha=.65;drawAsset(og,'wing',anchors.wing||previewAnchor('wing'));og.restore();}const b=boxes[activeKind];if(!editing||!b)return;
- const unit=c.width/Math.max(1,overlay.getBoundingClientRect().width);og.save();og.translate(b.cx,b.cy);og.rotate(b.angle);og.strokeStyle='#b67aff';og.lineWidth=2*unit;og.setLineDash([5*unit,4*unit]);og.strokeRect(-b.w/2,-b.h/2,b.w,b.h);og.setLineDash([]);
+ const unit=1/displayScale();og.save();og.translate(b.cx,b.cy);og.rotate(b.angle);og.strokeStyle='#b67aff';og.lineWidth=2*unit;og.setLineDash([5*unit,4*unit]);og.strokeRect(-b.w/2,-b.h/2,b.w,b.h);og.setLineDash([]);
  for(const x of [-b.w/2,b.w/2])for(const y of [-b.h/2,b.h/2]){og.beginPath();og.arc(x,y,7*unit,0,Math.PI*2);og.fillStyle='white';og.fill();og.stroke();}og.restore();
 }
-overlay.addEventListener('pointerdown',e=>{if(drag)return;if(openKind){openKind=null;createPicker();return;}if(!editing)return;const p=pointer(e),b=boxes[activeKind];if(!b)return;const q=local(b,p),tol=24*c.width/Math.max(1,overlay.getBoundingClientRect().width);const corner=Math.abs(Math.abs(q.x)-b.w/2)<tol&&Math.abs(Math.abs(q.y)-b.h/2)<tol;if(!corner&&(Math.abs(q.x)>b.w/2||Math.abs(q.y)>b.h/2))return;
- const kind=activeKind;drag={id:e.pointerId,kind,p,b:{...b},cfg:{...settings[kind]},corner,r:Math.max(1,Math.hypot(q.x,q.y))};overlay.setPointerCapture(e.pointerId);e.preventDefault();});
+overlay.addEventListener('pointerdown',e=>{
+ if(drag)return;
+ const p=pointer(e),tol=24/displayScale();
+ const hit=(k,allowCorner)=>{const b=boxes[k];if(!b)return false;const q=local(b,p);return Math.abs(q.x)<=b.w/2+(allowCorner?tol:0)&&Math.abs(q.y)<=b.h/2+(allowCorner?tol:0);};
+ let kind=editing&&hit(activeKind,true)?activeKind:['mask','crown','hat','ear','wing'].find(k=>hit(k,false));
+ if(!kind){editing=false;openKind=null;createPicker();return;}
+ activeKind=kind;editing=true;openKind=null;createPicker();
+ const b=boxes[kind],q=local(b,p);
+ const corner=Math.abs(Math.abs(q.x)-b.w/2)<tol&&Math.abs(Math.abs(q.y)-b.h/2)<tol;
+ drag={id:e.pointerId,kind,p,b:{...b},cfg:{...settings[kind]},corner,r:Math.max(1,Math.hypot(q.x,q.y))};
+ overlay.setPointerCapture(e.pointerId);e.preventDefault();
+});
 overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.hypot(q.x,q.y)/d.r,.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-(d.kind==='hat'&&picked.hat==='new-space'?.36:META[d.kind].vertical));cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;});
 function previewAnchor(k){const w=c.width,h=c.height;return {x:w*.5,y:h*({crown:.27,mask:.38,wing:.56,hat:.27,ear:.27}[k]),w:Math.min(w,h)*({crown:.23,mask:.22,wing:.28,hat:.23,ear:.23}[k]),angle:0};}
@@ -200,13 +211,14 @@ function renderFrame(ts){
 requestAnimationFrame(renderFrame);
 
 $('start').onclick = async () => {
-  const e = ++epoch; $('start').disabled = true;
+  if(stream||$('start').disabled)return;
+  const e = ++epoch; $('start').disabled = true; $('save').disabled=true;
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{exact:facing}, width:{ ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?720:1280 },height:{ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?1280:720} }, audio:false });
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
     stream = st; v.srcObject = st; await v.play();
     updateCameraButton();
-    $('end').disabled = false; $('save').disabled = false; $('record').disabled = !c.captureStream || !window.MediaRecorder;
+    $('end').disabled = false; updatePhotoButton(); $('record').disabled = !c.captureStream || !window.MediaRecorder;
     if(recordMode!=='save'&&recordMode!=='processing')setRecordButton('record');else setRecordButton(recordMode);
     $('message').textContent = 'טוען זיהוי גוף ופנים…';
     const cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
@@ -227,7 +239,7 @@ $('start').onclick = async () => {
   } catch(err){
     $('message').textContent = 'לא ניתן להפעיל מצלמה או זיהוי גוף. בדקו הרשאות וחיבור לאינטרנט.';
     if(stream)stop();
-    $('start').disabled = false; updateCameraButton();
+    $('start').disabled = false; updateCameraButton(); updatePhotoButton();
   }
 };
 
@@ -254,13 +266,14 @@ function stop(){
   ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;
   anchors = {}; maskReady = false; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
-  setRecordButton(recordMode==='save'||recordMode==='processing'?recordMode:'record');
+  setRecordButton(recordMode==='save'||recordMode==='processing'?recordMode:'record'); updatePhotoButton();
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'המצלמה כבויה.';
 }
 $('editToggle').onclick=()=>{if(picked[activeKind]==='none')activeKind=Object.keys(picked).find(k=>picked[k]!=='none')||'crown';editing=!editing;openKind=null;createPicker();};
 $('clearAll').onclick=()=>{editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
-$('save').onclick = () => { const a = document.createElement('a'); a.download = 'ar-accessory-'+Date.now()+'.png'; a.href = c.toDataURL('image/png'); document.body.append(a);a.click();a.remove();notifyDownload(a.download); };
+function updatePhotoButton(){const b=$('save'),label=stream?'שמירת תמונה':'פתיחת מצלמה';b.disabled=!stream&&$('start').disabled;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=captureIcon('photo')+'<span class="capture-label">'+label+'</span>';}
+$('save').onclick = () => { if(!stream){$('start').onclick();return;} const a = document.createElement('a'); a.download = 'ar-accessory-'+Date.now()+'.png'; a.href = c.toDataURL('image/png'); document.body.append(a);a.click();a.remove();notifyDownload(a.download); };
 function finishRecording(){if(rec?.state==='recording'){setRecordButton('processing');rec.stop();}}
 $('record').onclick=()=>{
  if(recordMode==='save'&&url){$('download').click();notifyDownload($('download').download);const old=url;url='';setTimeout(()=>URL.revokeObjectURL(old),60000);setRecordButton('record');$('message').textContent='ההורדה נפתחה. אפשר להקליט שוב.';return;}
@@ -269,7 +282,7 @@ $('record').onclick=()=>{
  }catch(e){cs?.getTracks().forEach(t=>t.stop());rec=null;setRecordButton('record');$('message').textContent='הקלטה אינה נתמכת במכשיר זה.';}
 };
 
-$('save').innerHTML=captureIcon('photo')+'<span class="capture-label">שמירת תמונה</span>';
+updatePhotoButton();
 preload();
 createPicker();
 setRecordButton('record');
