@@ -99,3 +99,6 @@ main{max-width:1500px;padding:clamp(12px,2vw,28px);position:relative;z-index:1}h
 /* V32 — direct photo and video exports. */
 .desktop-capture{display:flex;gap:10px;align-items:center}.record-action.recording{background:linear-gradient(145deg,#a81749,#6a143d);border-color:#ff9eb1;box-shadow:0 0 10px #ff416d80}.record-indicator{position:absolute;z-index:4;top:52px;left:12px;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;background:#250d2be6;color:white;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}.record-dot{width:9px;height:9px;border-radius:50%;background:#ff476c;box-shadow:0 0 7px #ff476c}.record-label{white-space:nowrap}.record-action svg{flex-shrink:0}
 @media(max-width:899px){.desktop-capture{display:none}.record-indicator{top:39px;left:7px}.record-action .record-label{font-size:10px}}
+
+/* V33 camera controls */
+.camera-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.switch-camera{min-height:42px;border-radius:999px;background:linear-gradient(135deg,#30204b,#523570);border:1px solid #d8a7ff;color:#fff;box-shadow:0 0 10px #7e54b544}.switch-camera:hover{box-shadow:0 0 16px #b974ff66}.camera-controls .camera-start{align-self:auto}@media(max-width:899px){.camera-controls{gap:8px}.switch-camera,.camera-controls .camera-start{min-width:0;flex:1 1 0}}
