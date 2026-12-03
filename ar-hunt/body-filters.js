@@ -42,13 +42,15 @@ const META = {
   }
 };
 
-const picked = { crown: 'none', mask: 'none', wing: 'none' };
+META.crown.items.push(...["new-rescue:חילוץ", "new-heart:לב", "new-frost:קרח", "new-fairyflower:פרחי פיה", "new-horn:חד קרן", "new-sea:ים", "new-rainbow:קשת", "new-jungle:ג׳ונגל", "new-candy:ממתקים", "new-moon:ירח", "new-royal:מלכותי", "new-daisy:חרציות"]);
+META.mask.items.push(...["new-dot:חיפושית", "new-darkbat:עטלף", "new-web:עכביש", "new-frost:קרח", "new-fairy:פיה", "new-horn:חד קרן", "new-fox:שועל", "new-panda:פנדה", "new-rescue:חילוץ", "new-sea:ים", "new-rainbow:קשת", "new-goldstar:כוכב"]);
+META.wing.items.push(...["new-rose:פיה ורודה", "new-frost:קריסטל", "new-white:מלאך לבן", "new-rainbow:קשת", "new-tropical:טווס", "new-fire:דרקון אש", "new-rescue:חילוץ", "new-sea:ים", "new-garden:פרחים", "new-sunset:שקיעה", "new-moon:ירח", "new-royal:זהב"]);
+META.hat={label:'🎩 כובעים',width:1.35,offset:.10,vertical:.88,maxSize:220,items:['fire:כבאי','pilot:טייס','wizard:קוסם','party:מסיבה','space:חלל','cat:חתול','rabbit:ארנב','chef:שף','winter:חורף','pirate:פיראט','safari:ספארי','stars:כוכבים'].map(x=>'new-'+x)};
+META.ear={label:'🐾 אוזני חיות',width:1.45,offset:.13,vertical:.78,maxSize:220,items:['dog:כלב','cat:חתול','rabbit:ארנב','fox:שועל','panda:פנדה','deer:אייל']};
+
+const picked = Object.fromEntries(Object.keys(META).map(k=>[k,'none']));
 const imgs = {};
-const settings = {
-  crown: { size: 1, x: 0, y: 0 },
-  mask:  { size: 1, x: 0, y: 0 },
-  wing:  { size: 1, x: 0, y: 0 }
-};
+const settings = Object.fromEntries(Object.keys(META).map(k=>[k,{size:1,x:0,y:0}]));
 
 function preload(){
   for(const [kind, meta] of Object.entries(META)){
@@ -116,13 +118,13 @@ overlay.addEventListener('pointerdown',e=>{if(!editing||drag)return;const p=poin
  const kind=activeKind;drag={id:e.pointerId,kind,p,b:{...b},cfg:{...settings[kind]},corner,r:Math.max(1,Math.hypot(q.x,q.y))};overlay.setPointerCapture(e.pointerId);e.preventDefault();});
 overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.hypot(q.x,q.y)/d.r,.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-META[d.kind].vertical);cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;});
-function previewAnchor(k){const w=c.width,h=c.height;return {x:w*.5,y:h*({crown:.27,mask:.38,wing:.56}[k]),w:Math.min(w,h)*({crown:.23,mask:.22,wing:.28}[k]),angle:0};}
+function previewAnchor(k){const w=c.width,h=c.height;return {x:w*.5,y:h*({crown:.27,mask:.38,wing:.56,hat:.27,ear:.27}[k]),w:Math.min(w,h)*({crown:.23,mask:.22,wing:.28,hat:.23,ear:.23}[k]),angle:0};}
 function renderFrame(ts){
   requestAnimationFrame(renderFrame);
   if(!stream || v.readyState < 2){
     for(const k of Object.keys(boxes))delete boxes[k];
     g.fillStyle='#272449';g.fillRect(0,0,c.width,c.height);
-    for(const k of ['wing','crown','mask']) drawAsset(g,k,previewAnchor(k));
+    for(const k of ['wing','ear','hat','crown','mask']) drawAsset(g,k,previewAnchor(k));
     drawEditor();return;
   }
   for(const k of Object.keys(boxes))delete boxes[k];
@@ -145,7 +147,7 @@ function renderFrame(ts){
       }
     } catch(err){console.warn(err);maskReady=false;}
     try {
-      if(faceModel && (picked.crown !== 'none' || picked.mask !== 'none')){
+      if(faceModel && (['crown','mask','hat','ear'].some(k=>picked[k]!=='none'))){
         const res = faceModel.detectForVideo(v, ts);
         const p = res.faceLandmarks?.[0];
         if(p){
@@ -153,7 +155,7 @@ function renderFrame(ts){
           const crownBase = pair(p[234], p[454]);
           const top = point(p[10]);
           crownBase.x = top.x; crownBase.y = top.y;
-          smooth('crown', crownBase);
+          smooth('crown', crownBase); smooth('hat',crownBase); smooth('ear',crownBase);
         }
       }
     } catch(err){ console.warn(err); }
@@ -170,10 +172,11 @@ function renderFrame(ts){
   if(picked.wing !== 'none' && !maskReady){
     // Preview only on editor overlay; never burn unoccluded wings into saved media.
   }
+  for(const k of ['ear','hat']) if(picked[k]!=='none') drawAsset(g,k,anchors[k]||previewAnchor(k));
   if(picked.crown !== 'none') drawAsset(g, 'crown', anchors.crown || previewAnchor('crown'));
   if(picked.mask !== 'none') drawAsset(g, 'mask', anchors.mask || previewAnchor('mask'));
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
-  const pendingFace=['crown','mask'].some(k=>picked[k]!=='none'&&!anchors[k]);
+  const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
   if(model||faceModel) $('message').textContent=pendingWing?'כנפיים: הציגו ראש וכתפיים לזיהוי הגוף. תצוגה זמנית בלבד.':pendingFace?'תצוגה זמנית — הציגו פנים למצלמה.':'המצלמה פעילה. גררו אביזר או פינה לשינוי גודל.';
   drawEditor();
 }
