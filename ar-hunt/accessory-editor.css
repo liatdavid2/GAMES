@@ -18,3 +18,45 @@ body.ar-editor{background:#21182f;min-height:100dvh}body.ar-editor main{position
 
 .ar-editor #saveNotice{position:fixed;z-index:30;bottom:max(84px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92vw,480px);padding:12px 16px;border:1px solid #d4a5ff;border-radius:14px;background:#2c2048f5;color:white;line-height:1.5;font-size:14px;text-align:center;box-shadow:0 4px 18px #0008}.ar-editor #flipCamera small{font-size:10px}
 @media(max-width:800px) and (orientation:portrait){.ar-editor #flipCamera{position:absolute;top:max(12px,env(safe-area-inset-top));left:108px;z-index:5;width:42px;height:42px;min-height:0;padding:2px;gap:0;border:0;border-radius:50%;background:#352b48d0;box-shadow:none}.ar-editor #flipCamera span{font-size:21px;line-height:1}.ar-editor #flipCamera small{font-size:9px}}
+/* Camera focus: menus float above the image, never resize the live frame. */
+@media(max-width:800px){
+body.ar-editor main{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;height:100dvh;min-height:0;max-width:none;padding:0;gap:0;overflow:hidden}
+.ar-editor .ar-top{display:contents}.ar-editor .stage{grid-column:1;grid-row:1;align-self:stretch;height:100%;min-height:0;padding:0;border:0;border-radius:0;position:relative;overflow:hidden}
+.ar-editor #editViewport{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto!important;overflow:hidden}
+.ar-editor #editViewport #view,.ar-editor #editViewport #editOverlay{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;border-radius:0;box-shadow:none}
+.ar-editor .ar-tabs{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px 6px;background:#30243e;border:0;border-radius:0;max-width:none;width:100%;box-shadow:none}
+.ar-editor .ar-tabs button{min-height:44px;padding:4px;border-radius:12px}.ar-editor .cat-name{display:none}.ar-editor .cat-icon{font-size:24px}
+.ar-editor .ar-actions{grid-column:1;grid-row:3;display:flex;justify-content:center;gap:10px;padding:5px 10px max(6px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#30243e;box-shadow:none}
+.ar-editor .ar-actions button{min-height:44px}.ar-editor #save,.ar-editor #record{flex:0 1 120px;padding:4px;font-size:0}.ar-editor #save span,.ar-editor #record span{font-size:25px}
+.ar-editor .accessory-picker{position:absolute;z-index:8;bottom:calc(110px + env(safe-area-inset-bottom));left:6px;right:6px;width:auto;max-height:45dvh;overflow:auto;background:#30243ef2;border:1px solid #a97de0;border-radius:16px;padding:6px;box-shadow:0 4px 20px #0008}
+.ar-editor .accessory-row{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px}.ar-editor .accessory-row::-webkit-scrollbar{display:none}.ar-editor .accessory-choice{flex:0 0 58px;height:58px;border-radius:50%}.ar-editor .accessory-label{display:none}.ar-editor .gallery-title{display:none}
+.ar-editor #message{position:absolute;bottom:4px;left:8px;right:8px;z-index:3;font-size:10px;pointer-events:none;background:#241c3277;padding:3px;margin:0;border-radius:8px}
+.ar-editor .home,.ar-editor #start,.ar-editor #end,.ar-editor #flipCamera,.ar-editor #clearAll,.ar-editor #editToggle{position:absolute;z-index:9;top:max(8px,env(safe-area-inset-top));width:36px;height:36px;min-height:0;border-radius:50%;padding:3px;background:#352b48bc;border:0;box-shadow:none;font-size:0;display:grid;place-items:center;gap:0}
+.ar-editor .home{font-size:20px}.ar-editor .home:first-child{left:8px}.ar-editor .home:last-child{right:8px}.ar-editor #start,.ar-editor #end{left:50px}.ar-editor #flipCamera{left:92px}.ar-editor #clearAll{right:50px}.ar-editor #editToggle{right:92px}.ar-editor #editToggle[aria-pressed=true]{background:#8d39c5}.ar-editor #start:disabled,.ar-editor #end:disabled{display:none}.ar-editor #flipCamera small{display:none}.ar-editor .ar-actions button span{font-size:21px}
+}
+/* Floating camera controls inspired by the approved mobile mockup. */
+@media(max-width:800px){
+body.ar-editor main{display:block;height:100dvh;min-height:0;isolation:isolate;background:#21182f;}
+.ar-editor .stage{position:absolute;inset:0;width:100%;height:100%;margin:0;}
+.ar-editor .ar-tabs{position:absolute;z-index:6;bottom:calc(92px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;display:flex;justify-content:space-evenly;gap:5px;background:#30243eb0;border-radius:40px;padding:5px;backdrop-filter:blur(12px);}
+.ar-editor .ar-tabs button{flex:0 1 54px;aspect-ratio:1;min-height:0;max-width:54px;border-radius:50%;background:#372b49b0;border:1px solid #ffffff40;display:grid;place-items:center;padding:4px;}
+.ar-editor .ar-tabs button[aria-pressed=true]{background:#7426a9;border:2px solid white;box-shadow:0 0 12px #df46ff;}
+.ar-editor .cat-icon{font-size:clamp(22px,6vw,32px)}
+.ar-editor .ar-actions{position:static;background:none;padding:0;display:block;}
+.ar-editor #save,.ar-editor #record{position:absolute;z-index:7;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;place-items:center;border-radius:50%;padding:0;gap:0;font-size:0;}
+.ar-editor #save{left:50%;transform:translateX(-50%);width:68px;height:68px;background:linear-gradient(#a617db,#59158e);border:3px solid white;box-shadow:0 0 17px #db42ff;}
+.ar-editor #record{left:calc(50% + 53px);width:52px;height:52px;bottom:calc(20px + env(safe-area-inset-bottom));background:#58316cbb;border:2px solid #f0c6ff;box-shadow:none;}
+.ar-editor #record[data-mode=stop]{background:#bd1748;}
+.ar-editor #save svg{width:32px;height:32px}.ar-editor #record svg{width:25px;height:25px}
+.ar-editor .accessory-picker{bottom:calc(158px + env(safe-area-inset-bottom));left:8px;right:8px;padding:9px 6px;background:#30243ef0;border:0;border-radius:20px;overflow:visible;max-height:none;}
+.ar-editor .accessory-choice{background:#453951;border:2px solid #ffffff45;flex-basis:56px;height:56px;}
+.ar-editor .accessory-choice[aria-pressed=true]{background:#65327e;border-color:white;box-shadow:0 0 9px #ed43ff;}
+.ar-editor .ar-edit-tools{display:none;}
+.ar-editor .drawer-close{position:absolute;top:-16px;right:8px;width:32px;height:32px;border-radius:50%;padding:0;font-size:22px;background:#30243e;border:2px solid #edcfff;}
+.ar-editor #message{bottom:calc(160px + env(safe-area-inset-bottom));left:12px;right:12px;background:#241c3255;}
+.ar-editor #saveNotice{bottom:calc(166px + env(safe-area-inset-bottom));}
+.ar-editor .home:last-child{display:none;}.ar-editor #flipCamera{left:auto;right:8px;}.ar-editor #clearAll{right:50px;}.ar-editor #editToggle{right:92px;}
+}
+@media(min-width:801px){.drawer-close{display:none;}}
+.ar-editor .capture-label{font-size:12px;}
+@media(max-width:800px){.ar-editor #save .capture-label,.ar-editor #record .capture-label{display:none;}}
