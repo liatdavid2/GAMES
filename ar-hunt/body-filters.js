@@ -103,7 +103,7 @@ const matte = document.createElement('canvas'), mg = matte.getContext('2d');
 
 let frame={x:0,y:0,w:c.width,h:c.height};
 function point(p){ return { x: frame.x+(facing==='user'?1-p.x:p.x)*frame.w, y: frame.y+p.y*frame.h }; }
-function updateFrame(){const mobile=matchMedia('(max-width:800px) and (orientation:portrait)').matches; const vw=v.videoWidth||960,vh=v.videoHeight||720; const ratio=mobile?Math.max(.25,$('editViewport').clientWidth/Math.max(1,$('editViewport').clientHeight)):vw/vh; let w=mobile?720:vw,h=mobile?Math.round(w/ratio):vh; if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;} if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};maskReady=false;last=-1;} const scale=Math.max(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
+function updateFrame(){const mobile=matchMedia('(max-width:800px) and (orientation:portrait)').matches; const vw=v.videoWidth||960,vh=v.videoHeight||720; const ratio=mobile?Math.max(.25,$('editViewport').clientWidth/Math.max(1,$('editViewport').clientHeight)):vw/vh; let w=mobile?720:vw,h=mobile?Math.round(w/ratio):vh; if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;} if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};maskReady=false;last=-1;} const scale=mobile?Math.min(w/vw,h/vh):Math.max(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
 function valid(p){ return p && (p.visibility ?? 1) > .65 && (p.presence ?? 1) > .5 && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1; }
 function pair(a, b){ a = point(a); b = point(b); if(a.x > b.x) [a,b] = [b,a]; return { x:(a.x+b.x)/2, y:(a.y+b.y)/2, w:Math.hypot(b.x-a.x,b.y-a.y), angle:Math.atan2(b.y-a.y,b.x-a.x) }; }
 function smooth(k, n){ if(drag?.kind===k)return; const o = anchors[k]; if(!o){ anchors[k] = {...n}; return; } for(const key of ['x','y','w','angle']){ let d = n[key] - o[key]; if(Math.abs(d) > (key === 'angle' ? .015 : 2)) o[key] += d * .35; } }
@@ -160,6 +160,7 @@ function renderFrame(ts){
   }
   for(const k of Object.keys(boxes))delete boxes[k];
   updateFrame();
+  g.fillStyle='#21182f';g.fillRect(0,0,c.width,c.height);
   g.save(); if(facing==='user'){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,frame.x,frame.y,frame.w,frame.h);g.restore();
 
   if(v.currentTime !== last){
@@ -217,6 +218,10 @@ $('start').onclick = async () => {
     const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{exact:facing}, width:{ ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?720:1280 },height:{ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?1280:720} }, audio:false });
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
     stream = st; v.srcObject = st; await v.play();
+    if(matchMedia('(max-width:800px)').matches){
+      const track=st.getVideoTracks()[0], zoom=track?.getCapabilities?.().zoom;
+      if(zoom && Number.isFinite(zoom.min)){try{await track.applyConstraints({advanced:[{zoom:zoom.min}]});}catch(err){console.debug('Minimum camera zoom unavailable',err);}}
+    }
     updateCameraButton();
     $('end').disabled = false; updatePhotoButton(); $('record').disabled = !c.captureStream || !window.MediaRecorder;
     if(recordMode!=='save'&&recordMode!=='processing')setRecordButton('record');else setRecordButton(recordMode);
