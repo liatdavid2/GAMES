@@ -61,119 +61,24 @@ function preload(){
   }
 }
 
+let activeKind='crown', editing=true, openKind='crown', drag=null;
+const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function createPicker(){
-  const host = $('filters');
-  host.innerHTML = '';
-  for(const [kind, meta] of Object.entries(META)){
-    const group = document.createElement('section');
-    group.className = 'accessory-group';
-
-    const head = document.createElement('div');
-    head.className = 'accessory-head';
-    head.innerHTML = '<h3>' + meta.label + '</h3>';
-    group.append(head);
-
-    const row = document.createElement('div');
-    row.className = 'accessory-row';
-    group.append(row);
-
-    const allEntries = ['none:ללא', ...meta.items];
-    for(const entry of allEntries){
-      const [id, label] = entry.split(':');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'accessory-choice';
-      b.dataset.kind = kind;
-      b.dataset.id = id;
-      b.setAttribute('aria-pressed', id === 'none' ? 'true' : 'false');
-      if(id !== 'none'){
-        const im = imgs[kind + '-' + id].cloneNode();
-        im.alt = label;
-        b.append(im);
-      } else {
-        const placeholder = document.createElement('div');
-        placeholder.className = 'accessory-placeholder';
-        placeholder.textContent = 'ללא';
-        b.append(placeholder);
-      }
-      const cap = document.createElement('span');
-      cap.className = 'accessory-label';
-      cap.textContent = label;
-      b.append(cap);
-      b.onclick = () => {
-        picked[kind] = id;
-        for(const x of row.children){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }
-      };
-      row.append(b);
-    }
-
-    const controls = document.createElement('div');
-    controls.className = 'accessory-controls';
-    controls.append(
-      sliderField(kind, 'size', meta.sizeLabel, 50, meta.maxSize, 5, 100, '%'),
-      sliderField(kind, 'x', meta.xLabel, -meta.maxShift, meta.maxShift, 5, 0, 'px'),
-      sliderField(kind, 'y', meta.yLabel, -meta.maxShift, meta.maxShift, 5, 0, 'px')
-    );
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.className = 'reset-accessory';
-    reset.textContent = 'איפוס ' + meta.label.replace(/^.?\s*/, '');
-    reset.onclick = () => resetKind(kind);
-    controls.append(reset);
-    group.append(controls);
-    host.append(group);
-  }
+ const host=$('filters'); host.replaceChildren();
+ const tabs=document.createElement('div'); tabs.className='ar-tabs';
+ for(const [kind,meta] of Object.entries(META)){
+  const b=document.createElement('button'); b.textContent=meta.label; b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{activeKind=kind;editing=true;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
+ }
+ host.append(tabs);
+ if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row';
+ for(const entry of ['none:ללא',...META[kind].items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
+ if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const im=imgs[kind+'-'+id].cloneNode();im.alt=label;b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
+ b.onclick=()=>{picked[kind]=id;activeKind=kind;editing=true;for(const x of row.children)x.setAttribute('aria-pressed',x===b);};row.append(b);}
+ host.append(row);}
+ const tools=document.createElement('div');tools.className='ar-edit-tools';
+ const reset=document.createElement('button');reset.textContent='איפוס אביזר';reset.onclick=()=>{settings[activeKind]={size:1,x:0,y:0};};
+ const done=document.createElement('button');done.textContent=editing?'סיום עריכה':'עריכת מיקום וגודל';done.onclick=()=>{editing=!editing;createPicker();};tools.append(reset,done);host.append(tools);
 }
-
-function sliderField(kind, prop, labelText, min, max, step, value, suffix){
-  const wrap = document.createElement('label');
-  wrap.className = 'control-field';
-  wrap.htmlFor = kind + '-' + prop;
-
-  const top = document.createElement('div');
-  top.className = 'control-top';
-  const title = document.createElement('span');
-  title.className = 'control-name';
-  title.textContent = labelText;
-  const out = document.createElement('output');
-  out.className = 'control-value';
-  out.id = kind + '-' + prop + '-value';
-  top.append(title, out);
-
-  const input = document.createElement('input');
-  input.type = 'range';
-  input.id = kind + '-' + prop;
-  input.min = String(min);
-  input.max = String(max);
-  input.step = String(step);
-  input.value = String(value);
-  input.dataset.kind = kind;
-  input.dataset.prop = prop;
-  input.dataset.suffix = suffix;
-  input.oninput = () => applyControl(kind, prop, input.value, suffix);
-
-  wrap.append(top, input);
-  queueMicrotask(() => applyControl(kind, prop, value, suffix));
-  return wrap;
-}
-
-function applyControl(kind, prop, raw, suffix){
-  const num = Number(raw);
-  if(prop === 'size') settings[kind].size = num / 100;
-  else settings[kind][prop] = num;
-  const out = $(kind + '-' + prop + '-value');
-  if(out) out.textContent = num + suffix;
-}
-
-function resetKind(kind){
-  for(const prop of ['size','x','y']){
-    const input = $(kind + '-' + prop);
-    if(!input) continue;
-    input.value = prop === 'size' ? '100' : '0';
-    applyControl(kind, prop, input.value, input.dataset.suffix || '');
-  }
-}
-
 const layer = document.createElement('canvas'), lg = layer.getContext('2d');
 const matte = document.createElement('canvas'), mg = matte.getContext('2d');
 
@@ -190,47 +95,31 @@ function segmentation(mask){
 }
 function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
 
-function drawAsset(ctx, kind, anchor){
-  const id = picked[kind];
-  const im = imgs[kind + '-' + id];
-  if(!anchor || !im?.complete || !im.naturalWidth || id === 'none') return;
-  const meta = META[kind], cfg = settings[kind];
-  let w = anchor.w * meta.width * cfg.size;
-  let h = w * im.naturalHeight / im.naturalWidth;
-  const margin = kind === 'wing' ? 6 : 10;
-  let ax = anchor.x + cfg.x;
-  let ay = anchor.y + cfg.y + meta.offset * anchor.w;
-
-  const maxCanvasW = c.width - margin * 2;
-  const maxCanvasH = c.height - margin * 2;
-  if(w > maxCanvasW){ const s = maxCanvasW / w; w *= s; h *= s; }
-  if(h > maxCanvasH){ const s = maxCanvasH / h; w *= s; h *= s; }
-
-  ax = clamp(ax, margin + w / 2, c.width - margin - w / 2);
-  ay = clamp(ay, margin + h * meta.vertical, c.height - margin - h * (1 - meta.vertical));
-
-  const maxHalfW = Math.max(40, Math.min(ax - margin, c.width - margin - ax));
-  const topRoom = (ay - margin) / Math.max(.08, meta.vertical);
-  const bottomRoom = (c.height - margin - ay) / Math.max(.08, 1 - meta.vertical);
-  const maxHByAnchor = Math.max(60, Math.min(topRoom, bottomRoom));
-  const maxWByAnchor = Math.max(60, Math.min(maxHalfW * 2, maxHByAnchor * im.naturalWidth / im.naturalHeight));
-  if(w > maxWByAnchor){
-    const s = maxWByAnchor / w;
-    w *= s; h *= s;
-    ax = clamp(ax, margin + w / 2, c.width - margin - w / 2);
-    ay = clamp(ay, margin + h * meta.vertical, c.height - margin - h * (1 - meta.vertical));
-  }
-
-  ctx.save();
-  ctx.translate(ax, ay);
-  ctx.rotate(anchor.angle || 0);
-  ctx.drawImage(im, -w / 2, -h * meta.vertical, w, h);
-  ctx.restore();
+function drawAsset(ctx,kind,anchor){
+ const im=imgs[kind+'-'+picked[kind]]; if(!anchor||!im?.complete||!im.naturalWidth)return;
+ const m=META[kind],cfg=settings[kind],base=Math.max(1,anchor.w);
+ const w=base*m.width*cfg.size,h=w*im.naturalHeight/im.naturalWidth,angle=anchor.angle||0;
+ const ax=anchor.x+cfg.x*base,ay=anchor.y+cfg.y*base+m.offset*base;
+ const dx=0,dy=h*(.5-m.vertical),cx=ax-Math.sin(angle)*dy,cy=ay+Math.cos(angle)*dy;
+ boxes[kind]={cx,cy,w,h,angle,base};
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
 }
-
+function local(b,p){const x=p.x-b.cx,y=p.y-b.cy,co=Math.cos(b.angle),si=Math.sin(b.angle);return {x:x*co+y*si,y:-x*si+y*co};}
+function pointer(e){const r=overlay.getBoundingClientRect();return {x:(e.clientX-r.left)*overlay.width/r.width,y:(e.clientY-r.top)*overlay.height/r.height};}
+function drawEditor(){
+ if(overlay.width!==c.width||overlay.height!==c.height){overlay.width=c.width;overlay.height=c.height;}
+ og.clearRect(0,0,overlay.width,overlay.height);const b=boxes[activeKind];if(!editing||!b)return;
+ const unit=c.width/Math.max(1,overlay.getBoundingClientRect().width);og.save();og.translate(b.cx,b.cy);og.rotate(b.angle);og.strokeStyle='#b67aff';og.lineWidth=2*unit;og.setLineDash([5*unit,4*unit]);og.strokeRect(-b.w/2,-b.h/2,b.w,b.h);og.setLineDash([]);
+ for(const x of [-b.w/2,b.w/2])for(const y of [-b.h/2,b.h/2]){og.beginPath();og.arc(x,y,7*unit,0,Math.PI*2);og.fillStyle='white';og.fill();og.stroke();}og.restore();
+}
+overlay.addEventListener('pointerdown',e=>{if(!editing||drag)return;const p=pointer(e),b=boxes[activeKind];if(!b)return;const q=local(b,p),tol=24*c.width/Math.max(1,overlay.getBoundingClientRect().width);const corner=Math.abs(Math.abs(q.x)-b.w/2)<tol&&Math.abs(Math.abs(q.y)-b.h/2)<tol;if(!corner&&(Math.abs(q.x)>b.w/2||Math.abs(q.y)>b.h/2))return;
+ const kind=activeKind;drag={id:e.pointerId,kind,p,b:{...b},cfg:{...settings[kind]},corner,r:Math.max(1,Math.hypot(q.x,q.y))};overlay.setPointerCapture(e.pointerId);e.preventDefault();});
+overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.hypot(q.x,q.y)/d.r,.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-META[d.kind].vertical);cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;});
 function renderFrame(ts){
   requestAnimationFrame(renderFrame);
-  if(!stream || v.readyState < 2) return;
+  if(!stream || v.readyState < 2){og.clearRect(0,0,overlay.width,overlay.height);return;}
+  for(const k of Object.keys(boxes))delete boxes[k];
   if(rec?.state !== 'recording' && (c.width !== v.videoWidth || c.height !== v.videoHeight)){
     c.width = v.videoWidth; c.height = v.videoHeight; anchors = {};
   }
@@ -272,6 +161,7 @@ function renderFrame(ts){
   }
   if(anchors.crown && picked.crown !== 'none') drawAsset(g, 'crown', anchors.crown);
   if(anchors.mask && picked.mask !== 'none') drawAsset(g, 'mask', anchors.mask);
+  drawEditor();
 }
 requestAnimationFrame(renderFrame);
 
