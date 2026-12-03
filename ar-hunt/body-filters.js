@@ -66,26 +66,21 @@ function preload(){
 let activeKind='crown', editing=true, openKind='crown', drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function setRecordButton(mode){
-  recordMode = mode;
-  const btn = $('record');
-  if(!btn) return;
-  if(mode === 'stop') btn.innerHTML = '<span>■</span>עצירה';
-  else if(mode === 'save') btn.innerHTML = '<span>⬇</span>שמור וידאו';
-  else btn.innerHTML = '<span>●</span>סרטון';
+ recordMode=mode; const btn=$('record'); const labels={record:['●','הקלטת סרטון'],stop:['■','עצירת הקלטה'],processing:['…','מכין סרטון'],save:['⬇','שמירת וידאו']}; const [symbol,label]=labels[mode];btn.innerHTML='<span>'+symbol+'</span>'+label;btn.setAttribute('aria-label',label);btn.dataset.mode=mode;btn.disabled=mode==='processing'||(mode==='record'&&(!stream||!c.captureStream||!window.MediaRecorder));
 }
 
 function createPicker(){
  const host=$('filters'); host.replaceChildren();
  const tabs=$('categoryTabs'); tabs.replaceChildren();
- for(const [kind,meta] of Object.entries(META)){
-  const b=document.createElement('button'); b.textContent=meta.label; b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{activeKind=kind;editing=true;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
+ for(const kind of ['crown','mask','hat','wing','ear']){const meta=META[kind];
+  const b=document.createElement('button'); b.innerHTML='<span class="cat-icon">'+meta.label.split(' ')[0]+'</span><span class="cat-name">'+({crown:'כתרים',mask:'מסכות',hat:'כובעים',wing:'כנפיים',ear:'אוזניים'}[kind])+'</span>'; b.title=meta.label; b.setAttribute('aria-label',meta.label); b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{activeKind=kind;editing=true;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
  }
  
  if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row'; const title=document.createElement('h2');title.className='gallery-title';title.textContent=META[kind].label;host.append(title);
  for(const entry of ['none:ללא',...META[kind].items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
  if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const im=imgs[kind+'-'+id].cloneNode();im.alt=label;b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
  b.onclick=()=>{picked[kind]=id;activeKind=kind;editing=true;last=-1;createPicker();};row.append(b);}
- host.append(row);}
+ host.append(row);requestAnimationFrame(()=>row.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}));}
  const tools=document.createElement('div');tools.className='ar-edit-tools';
  const reset=document.createElement('button');reset.textContent='איפוס אביזר';reset.onclick=()=>{settings[activeKind]={size:1,x:0,y:0};};
  const done=document.createElement('button');done.textContent=editing?'סיום עריכה':'עריכת מיקום וגודל';done.onclick=()=>{editing=!editing;createPicker();};const remove=document.createElement('button');remove.textContent='מחיקה';remove.onclick=()=>{picked[activeKind]='none';createPicker();};tools.append(reset,done,remove);host.append(tools);
@@ -93,7 +88,9 @@ function createPicker(){
 const layer = document.createElement('canvas'), lg = layer.getContext('2d');
 const matte = document.createElement('canvas'), mg = matte.getContext('2d');
 
-function point(p){ return { x: (1 - p.x) * c.width, y: p.y * c.height }; }
+let frame={x:0,y:0,w:c.width,h:c.height};
+function point(p){ return { x: frame.x+(1-p.x)*frame.w, y: frame.y+p.y*frame.h }; }
+function updateFrame(){const mobile=matchMedia('(max-width:800px) and (orientation:portrait)').matches; const vw=v.videoWidth||960,vh=v.videoHeight||720; const ratio=mobile?Math.max(.48,Math.min(.85,$('editViewport').clientWidth/Math.max(1,$('editViewport').clientHeight))):vw/vh; let w=mobile?720:vw,h=mobile?Math.round(w/ratio):vh; if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;} if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};maskReady=false;last=-1;} const scale=Math.max(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
 function valid(p){ return p && (p.visibility ?? 1) > .65 && (p.presence ?? 1) > .5 && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1; }
 function pair(a, b){ a = point(a); b = point(b); if(a.x > b.x) [a,b] = [b,a]; return { x:(a.x+b.x)/2, y:(a.y+b.y)/2, w:Math.hypot(b.x-a.x,b.y-a.y), angle:Math.atan2(b.y-a.y,b.x-a.x) }; }
 function smooth(k, n){ const o = anchors[k]; if(!o){ anchors[k] = {...n}; return; } for(const key of ['x','y','w','angle']){ let d = n[key] - o[key]; if(Math.abs(d) > (key === 'angle' ? .015 : 2)) o[key] += d * .35; } }
@@ -137,11 +134,8 @@ function renderFrame(ts){
     drawEditor();return;
   }
   for(const k of Object.keys(boxes))delete boxes[k];
-  if(rec?.state !== 'recording' && (c.width !== v.videoWidth || c.height !== v.videoHeight)){
-    c.width = v.videoWidth; c.height = v.videoHeight; anchors = {};
-  }
-
-  g.save(); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(v, 0, 0, c.width, c.height); g.restore();
+  updateFrame();
+  g.save(); g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,frame.x,frame.y,frame.w,frame.h);g.restore();
 
   if(v.currentTime !== last){
     last = v.currentTime;
@@ -174,7 +168,7 @@ function renderFrame(ts){
     layer.width = c.width; layer.height = c.height; lg.clearRect(0,0,layer.width,layer.height);
     drawAsset(lg, 'wing', anchors.wing);
     lg.globalCompositeOperation = 'destination-out';
-    lg.save(); lg.translate(c.width, 0); lg.scale(-1, 1); lg.drawImage(matte, 0, 0, c.width, c.height); lg.restore();
+    lg.save(); lg.translate(c.width, 0); lg.scale(-1, 1); lg.drawImage(matte,frame.x,frame.y,frame.w,frame.h); lg.restore();
     lg.globalCompositeOperation = 'source-over';
     g.drawImage(layer, 0, 0);
   }
@@ -186,7 +180,7 @@ function renderFrame(ts){
   if(picked.mask !== 'none') drawAsset(g, 'mask', anchors.mask || previewAnchor('mask'));
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
   const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
-  if(model||faceModel) $('message').textContent=pendingWing?'כנפיים: הציגו ראש וכתפיים לזיהוי הגוף. תצוגה זמנית בלבד.':pendingFace?'תצוגה זמנית — הציגו פנים למצלמה.':'המצלמה פעילה. גררו אביזר או פינה לשינוי גודל.';
+  if((model||faceModel)&&recordMode==='record') $('message').textContent=pendingWing?'כנפיים: הציגו ראש וכתפיים לזיהוי הגוף. תצוגה זמנית בלבד.':pendingFace?'תצוגה זמנית — הציגו פנים למצלמה.':'המצלמה פעילה. גררו אביזר או פינה לשינוי גודל.';
   drawEditor();
 }
 requestAnimationFrame(renderFrame);
@@ -194,11 +188,11 @@ requestAnimationFrame(renderFrame);
 $('start').onclick = async () => {
   const e = ++epoch; $('start').disabled = true;
   try {
-    const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ ideal:1280 } }, audio:false });
+    const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?720:1280 },height:{ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?1280:720} }, audio:false });
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
     stream = st; v.srcObject = st; await v.play();
     $('end').disabled = false; $('save').disabled = false; $('record').disabled = !c.captureStream || !window.MediaRecorder;
-    setRecordButton('record');
+    if(recordMode!=='save'&&recordMode!=='processing')setRecordButton('record');else setRecordButton(recordMode);
     $('message').textContent = 'טוען זיהוי גוף ופנים…';
     const cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
     const { PoseLandmarker, FaceLandmarker, FilesetResolver } = await import(cdn + '/vision_bundle.mjs');
@@ -222,48 +216,24 @@ $('start').onclick = async () => {
 };
 
 function stop(){
-  if(rec?.state === 'recording') rec.stop();
+  if(rec?.state === 'recording') finishRecording();
   ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;
   anchors = {}; maskReady = false; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
-  setRecordButton('record');
-  $('output').hidden = true; $('download').hidden = true;
+  setRecordButton(recordMode==='save'||recordMode==='processing'?recordMode:'record');
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'המצלמה כבויה.';
 }
 $('clearAll').onclick=()=>{for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
-$('gallery').onclick=()=>{if($('output').src){$('output').hidden=!$('output').hidden;$('download').hidden=$('output').hidden;}else $('message').textContent='עדיין אין סרטון שמור. צלמו או הקליטו תחילה.';};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
 $('save').onclick = () => { const a = document.createElement('a'); a.download = 'ar-accessory.png'; a.href = c.toDataURL('image/png'); a.click(); };
-$('record').onclick = () => {
-  if(recordMode === 'save' && url){
-    $('download').click();
-    setRecordButton('record');
-    $('message').textContent = 'הווידאו נשמר. אפשר להקליט שוב.';
-    return;
-  }
-  if(rec?.state === 'recording' || recordMode === 'stop'){
-    rec?.stop();
-    setRecordButton('save');
-    $('message').textContent = 'מכין את הווידאו…';
-    return;
-  }
-  try {
-    const cs = c.captureStream(30), chunks = []; rec = new MediaRecorder(cs);
-    $('output').hidden = true; $('download').hidden = true;
-    rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
-    rec.onstop = () => {
-      clearTimeout(timer); cs.getTracks().forEach(t=>t.stop()); if(url) URL.revokeObjectURL(url);
-      const type = rec.mimeType || 'video/webm'; url = URL.createObjectURL(new Blob(chunks, {type}));
-      $('output').src = url; $('output').hidden = false; $('download').href = url; $('download').download = 'ar-accessory.' + (type.includes('mp4') ? 'mp4' : 'webm'); $('download').hidden = true;
-      setRecordButton('save');
-      $('message').textContent = 'הווידאו מוכן. לחצו שוב לשמירה.';
-    };
-    rec.start();
-    setRecordButton('stop');
-    $('message').textContent = 'מקליט וידאו…';
-    timer = setTimeout(() => { if(rec?.state === 'recording') rec.stop(); }, 60000);
-  } catch(err){ setRecordButton('record'); $('message').textContent = 'הקלטת וידאו אינה נתמכת במכשיר זה.'; }
+function finishRecording(){if(rec?.state==='recording'){setRecordButton('processing');rec.stop();}}
+$('record').onclick=()=>{
+ if(recordMode==='save'&&url){$('download').click();const old=url;url='';setTimeout(()=>URL.revokeObjectURL(old),60000);setRecordButton('record');$('message').textContent='ההורדה נפתחה. אפשר להקליט שוב.';return;}
+ if(recordMode==='stop'){finishRecording();return;}if(recordMode!=='record'||!stream)return;
+ let cs;try{cs=c.captureStream(30);const chunks=[];const mime=['video/mp4','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));const r=new MediaRecorder(cs,mime?{mimeType:mime}:{});rec=r;let failed=false;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onerror=()=>{failed=true;if(r.state!=='inactive')finishRecording();};r.onstop=()=>{clearTimeout(timer);cs.getTracks().forEach(t=>t.stop());rec=null;const type=r.mimeType||chunks[0]?.type||'video/webm';const blob=new Blob(chunks,{type});if(failed||!blob.size){setRecordButton('record');$('message').textContent='לא התקבל סרטון תקין.';return;}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('download').href=url;$('download').download='ar-accessory-'+Date.now()+'.'+(type.includes('mp4')?'mp4':'webm');setRecordButton('save');$('message').textContent='הסרטון מוכן לשמירה.';};r.start(250);setRecordButton('stop');$('message').textContent='מקליט וידאו…';timer=setTimeout(finishRecording,60000);
+ }catch(e){cs?.getTracks().forEach(t=>t.stop());rec=null;setRecordButton('record');$('message').textContent='הקלטה אינה נתמכת במכשיר זה.';}
 };
 
 preload();
 createPicker();
+setRecordButton('record');
