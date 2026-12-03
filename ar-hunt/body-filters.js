@@ -1,6 +1,7 @@
 
 'use strict';
 const $ = id => document.getElementById(id), c = $('view'), g = c.getContext('2d'), v = $('source');
+let facing='user', switching=false, noticeTimer=0;
 const viewport = $('editViewport');
 let stream = null, model = null, faceModel = null, epoch = 0, last = -1, rec = null, timer = 0, url = '', anchors = {}, maskReady = false, recordMode = 'record';
 
@@ -72,7 +73,7 @@ function syncViewportAspect(){
 }
 
 function setRecordButton(mode){
- recordMode=mode; const btn=$('record'); const labels={record:['●','הקלטת סרטון'],stop:['■','עצירת הקלטה'],processing:['…','מכין סרטון'],save:['⬇','שמירת וידאו']}; const [symbol,label]=labels[mode];btn.innerHTML='<span>'+symbol+'</span>'+label;btn.setAttribute('aria-label',label);btn.dataset.mode=mode;btn.disabled=mode==='processing'||(mode==='record'&&(!stream||!c.captureStream||!window.MediaRecorder));
+ recordMode=mode; const btn=$('record'); const labels={record:['●','הקלטת סרטון'],stop:['■','עצירת הקלטה'],processing:['…','מכין סרטון'],save:['⬇','שמירת וידאו']}; const [symbol,label]=labels[mode];btn.innerHTML='<span>'+symbol+'</span>'+label;btn.setAttribute('aria-label',label);btn.dataset.mode=mode;updateCameraButton();btn.disabled=mode==='processing'||(mode==='record'&&(!stream||!c.captureStream||!window.MediaRecorder));
 }
 
 function createPicker(){
@@ -95,7 +96,7 @@ const layer = document.createElement('canvas'), lg = layer.getContext('2d');
 const matte = document.createElement('canvas'), mg = matte.getContext('2d');
 
 let frame={x:0,y:0,w:c.width,h:c.height};
-function point(p){ return { x: frame.x+(1-p.x)*frame.w, y: frame.y+p.y*frame.h }; }
+function point(p){ return { x: frame.x+(facing==='user'?1-p.x:p.x)*frame.w, y: frame.y+p.y*frame.h }; }
 function updateFrame(){const mobile=matchMedia('(max-width:800px) and (orientation:portrait)').matches; const vw=v.videoWidth||960,vh=v.videoHeight||720; const ratio=mobile?Math.max(.48,Math.min(.85,$('editViewport').clientWidth/Math.max(1,$('editViewport').clientHeight))):vw/vh; let w=mobile?720:vw,h=mobile?Math.round(w/ratio):vh; if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;} if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};maskReady=false;last=-1;} const scale=Math.max(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
 function valid(p){ return p && (p.visibility ?? 1) > .65 && (p.presence ?? 1) > .5 && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1; }
 function pair(a, b){ a = point(a); b = point(b); if(a.x > b.x) [a,b] = [b,a]; return { x:(a.x+b.x)/2, y:(a.y+b.y)/2, w:Math.hypot(b.x-a.x,b.y-a.y), angle:Math.atan2(b.y-a.y,b.x-a.x) }; }
@@ -142,7 +143,7 @@ function renderFrame(ts){
   }
   for(const k of Object.keys(boxes))delete boxes[k];
   updateFrame();
-  g.save(); g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,frame.x,frame.y,frame.w,frame.h);g.restore();
+  g.save(); if(facing==='user'){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,frame.x,frame.y,frame.w,frame.h);g.restore();
 
   if(v.currentTime !== last){
     last = v.currentTime;
@@ -175,7 +176,7 @@ function renderFrame(ts){
     layer.width = c.width; layer.height = c.height; lg.clearRect(0,0,layer.width,layer.height);
     drawAsset(lg, 'wing', anchors.wing);
     lg.globalCompositeOperation = 'destination-out';
-    lg.save(); lg.translate(c.width, 0); lg.scale(-1, 1); lg.drawImage(matte,frame.x,frame.y,frame.w,frame.h); lg.restore();
+    lg.save(); if(facing==='user'){lg.translate(c.width, 0); lg.scale(-1, 1);} lg.drawImage(matte,frame.x,frame.y,frame.w,frame.h); lg.restore();
     lg.globalCompositeOperation = 'source-over';
     g.drawImage(layer, 0, 0);
   }
@@ -195,9 +196,10 @@ requestAnimationFrame(renderFrame);
 $('start').onclick = async () => {
   const e = ++epoch; $('start').disabled = true;
   try {
-    const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?720:1280 },height:{ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?1280:720} }, audio:false });
+    const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{exact:facing}, width:{ ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?720:1280 },height:{ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?1280:720} }, audio:false });
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
     stream = st; v.srcObject = st; await v.play();
+    updateCameraButton();
     $('end').disabled = false; $('save').disabled = false; $('record').disabled = !c.captureStream || !window.MediaRecorder;
     if(recordMode!=='save'&&recordMode!=='processing')setRecordButton('record');else setRecordButton(recordMode);
     $('message').textContent = 'טוען זיהוי גוף ופנים…';
@@ -218,10 +220,29 @@ $('start').onclick = async () => {
     $('message').textContent=model&&faceModel?'המצלמה פעילה. בחרו אביזרים.': 'חלק ממודלי הזיהוי לא נטענו. בדקו חיבור לאינטרנט והפעילו מחדש.';
   } catch(err){
     $('message').textContent = 'לא ניתן להפעיל מצלמה או זיהוי גוף. בדקו הרשאות וחיבור לאינטרנט.';
-    if(!stream) $('start').disabled = false;
+    if(stream)stop();
+    $('start').disabled = false; updateCameraButton();
   }
 };
 
+function updateCameraButton(){
+ const b=$('flipCamera'); if(!b)return;
+ b.disabled=switching||recordMode==='stop'||recordMode==='processing';
+ b.title=b.getAttribute('aria-label')||'';
+ b.setAttribute('aria-label',facing==='user'?'מעבר למצלמה אחורית':'מעבר למצלמה קדמית');
+ b.title=b.getAttribute('aria-label');
+ b.querySelector('small').textContent=facing==='user'?'קדמית':'אחורית';
+}
+function notifyDownload(name){
+ const n=$('saveNotice'); n.textContent='ההורדה נשלחה: '+name+' · חפשו בתיקיית הורדות (Downloads) או בהורדות הדפדפן. במכשירים מסוימים תתבקשו לבחור מיקום שמירה.';
+ n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,9000);
+}
+$('flipCamera').onclick=async()=>{
+ if(switching||recordMode==='stop'||recordMode==='processing')return;
+ switching=true;const previous=facing;const hadCamera=!!stream;facing=facing==='user'?'environment':'user';updateCameraButton();
+ try{if(hadCamera){stop();await $('start').onclick();if(!stream){facing=previous;await $('start').onclick();$('message').textContent='המצלמה השנייה אינה זמינה.';}}}
+ finally{switching=false;updateCameraButton();}
+};
 function stop(){
   if(rec?.state === 'recording') finishRecording();
   ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;
@@ -232,10 +253,10 @@ function stop(){
 }
 $('clearAll').onclick=()=>{for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
-$('save').onclick = () => { const a = document.createElement('a'); a.download = 'ar-accessory.png'; a.href = c.toDataURL('image/png'); a.click(); };
+$('save').onclick = () => { const a = document.createElement('a'); a.download = 'ar-accessory-'+Date.now()+'.png'; a.href = c.toDataURL('image/png'); document.body.append(a);a.click();a.remove();notifyDownload(a.download); };
 function finishRecording(){if(rec?.state==='recording'){setRecordButton('processing');rec.stop();}}
 $('record').onclick=()=>{
- if(recordMode==='save'&&url){$('download').click();const old=url;url='';setTimeout(()=>URL.revokeObjectURL(old),60000);setRecordButton('record');$('message').textContent='ההורדה נפתחה. אפשר להקליט שוב.';return;}
+ if(recordMode==='save'&&url){$('download').click();notifyDownload($('download').download);const old=url;url='';setTimeout(()=>URL.revokeObjectURL(old),60000);setRecordButton('record');$('message').textContent='ההורדה נפתחה. אפשר להקליט שוב.';return;}
  if(recordMode==='stop'){finishRecording();return;}if(recordMode!=='record'||!stream)return;
  let cs;try{cs=c.captureStream(30);const chunks=[];const mime=['video/mp4','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));const r=new MediaRecorder(cs,mime?{mimeType:mime}:{});rec=r;let failed=false;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onerror=()=>{failed=true;if(r.state!=='inactive')finishRecording();};r.onstop=()=>{clearTimeout(timer);cs.getTracks().forEach(t=>t.stop());rec=null;const type=r.mimeType||chunks[0]?.type||'video/webm';const blob=new Blob(chunks,{type});if(failed||!blob.size){setRecordButton('record');$('message').textContent='לא התקבל סרטון תקין.';return;}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('download').href=url;$('download').download='ar-accessory-'+Date.now()+'.'+(type.includes('mp4')?'mp4':'webm');setRecordButton('save');$('message').textContent='הסרטון מוכן לשמירה.';};r.start(250);setRecordButton('stop');$('message').textContent='מקליט וידאו…';timer=setTimeout(finishRecording,60000);
  }catch(e){cs?.getTracks().forEach(t=>t.stop());rec=null;setRecordButton('record');$('message').textContent='הקלטה אינה נתמכת במכשיר זה.';}
