@@ -11,7 +11,7 @@ const META = {
     yLabel: 'למעלה / למטה',
     width: 1.12,
     offset: 0.07,
-    vertical: 0.86,
+    vertical: 0.94,
     maxSize: 180,
     maxShift: 180,
     items: ['rose:ורדים','violet:פרחים סגולים','sunflower:חמניות','lily:שושן לבן','blue:כתר כחול','crystal:כתר קריסטל','ruby:כתר אדום','pearl:כתר פנינים']
@@ -45,7 +45,7 @@ const META = {
 META.crown.items.push(...["new-rescue:חילוץ", "new-heart:לב", "new-frost:קרח", "new-fairyflower:פרחי פיה", "new-horn:חד קרן", "new-sea:ים", "new-rainbow:קשת", "new-jungle:ג׳ונגל", "new-candy:ממתקים", "new-moon:ירח", "new-royal:מלכותי", "new-daisy:חרציות"]);
 META.mask.items.push(...["new-dot:חיפושית", "new-darkbat:עטלף", "new-web:עכביש", "new-frost:קרח", "new-fairy:פיה", "new-horn:חד קרן", "new-fox:שועל", "new-panda:פנדה", "new-rescue:חילוץ", "new-sea:ים", "new-rainbow:קשת", "new-goldstar:כוכב"]);
 META.wing.items.push(...["new-rose:פיה ורודה", "new-frost:קריסטל", "new-white:מלאך לבן", "new-rainbow:קשת", "new-tropical:טווס", "new-fire:דרקון אש", "new-rescue:חילוץ", "new-sea:ים", "new-garden:פרחים", "new-sunset:שקיעה", "new-moon:ירח", "new-royal:זהב"]);
-META.hat={label:'🎩 כובעים',width:1.35,offset:.10,vertical:.88,maxSize:220,items:['fire:כבאי','pilot:טייס','wizard:קוסם','party:מסיבה','space:חלל','cat:חתול','rabbit:ארנב','chef:שף','winter:חורף','pirate:פיראט','safari:ספארי','stars:כוכבים'].map(x=>'new-'+x)};
+META.hat={label:'🎩 כובעים',width:1.35,offset:.10,vertical:.95,maxSize:220,items:['fire:כבאי','pilot:טייס','wizard:קוסם','party:מסיבה','space:חלל','cat:חתול','rabbit:ארנב','chef:שף','winter:חורף','pirate:פיראט','safari:ספארי','stars:כוכבים'].map(x=>'new-'+x)};
 META.ear={label:'🐾 אוזני חיות',width:1.45,offset:.13,vertical:.78,maxSize:220,items:['dog:כלב','cat:חתול','rabbit:ארנב','fox:שועל','panda:פנדה','deer:אייל']};
 
 const picked = Object.fromEntries(Object.keys(META).map(k=>[k,'none']));
@@ -57,7 +57,7 @@ function preload(){
     for(const entry of meta.items){
       const [id] = entry.split(':');
       const im = new Image();
-      im.src = 'assets/accessories/' + kind + '-' + id + '.png';
+      im.src = 'assets/accessories/' + kind + '-' + id + '.png?v=11';
       imgs[kind + '-' + id] = im;
     }
   }
@@ -99,7 +99,7 @@ function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
 
 function drawAsset(ctx,kind,anchor){
  const im=imgs[kind+'-'+picked[kind]]; if(!anchor||!im?.complete||!im.naturalWidth)return;
- const m=META[kind],cfg=settings[kind],base=Math.max(1,anchor.w);
+ const m=kind==='hat'&&picked.hat==='new-space'?{...META.hat,width:1.75,vertical:.36,offset:.10}:META[kind],cfg=settings[kind],base=Math.max(1,anchor.w);
  const w=base*m.width*cfg.size,h=w*im.naturalHeight/im.naturalWidth,angle=anchor.angle||0;
  const ax=anchor.x+cfg.x*base,ay=anchor.y+cfg.y*base+m.offset*base;
  const dx=0,dy=h*(.5-m.vertical),cx=ax-Math.sin(angle)*dy,cy=ay+Math.cos(angle)*dy;
@@ -116,7 +116,7 @@ function drawEditor(){
 }
 overlay.addEventListener('pointerdown',e=>{if(!editing||drag)return;const p=pointer(e),b=boxes[activeKind];if(!b)return;const q=local(b,p),tol=24*c.width/Math.max(1,overlay.getBoundingClientRect().width);const corner=Math.abs(Math.abs(q.x)-b.w/2)<tol&&Math.abs(Math.abs(q.y)-b.h/2)<tol;if(!corner&&(Math.abs(q.x)>b.w/2||Math.abs(q.y)>b.h/2))return;
  const kind=activeKind;drag={id:e.pointerId,kind,p,b:{...b},cfg:{...settings[kind]},corner,r:Math.max(1,Math.hypot(q.x,q.y))};overlay.setPointerCapture(e.pointerId);e.preventDefault();});
-overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.hypot(q.x,q.y)/d.r,.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-META[d.kind].vertical);cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
+overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.hypot(q.x,q.y)/d.r,.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-(d.kind==='hat'&&picked.hat==='new-space'?.36:META[d.kind].vertical));cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;});
 function previewAnchor(k){const w=c.width,h=c.height;return {x:w*.5,y:h*({crown:.27,mask:.38,wing:.56,hat:.27,ear:.27}[k]),w:Math.min(w,h)*({crown:.23,mask:.22,wing:.28,hat:.23,ear:.23}[k]),angle:0};}
 function renderFrame(ts){
