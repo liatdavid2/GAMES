@@ -1,6 +1,7 @@
 
 'use strict';
 const $ = id => document.getElementById(id), c = $('view'), g = c.getContext('2d'), v = $('source');
+const viewport = $('editViewport');
 let stream = null, model = null, faceModel = null, epoch = 0, last = -1, rec = null, timer = 0, url = '', anchors = {}, maskReady = false, recordMode = 'record';
 
 const META = {
@@ -65,6 +66,11 @@ function preload(){
 
 let activeKind='crown', editing=true, openKind='crown', drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
+function syncViewportAspect(){
+  if(!viewport || !c.width || !c.height) return;
+  viewport.style.aspectRatio = `${c.width} / ${c.height}`;
+}
+
 function setRecordButton(mode){
  recordMode=mode; const btn=$('record'); const labels={record:['●','הקלטת סרטון'],stop:['■','עצירת הקלטה'],processing:['…','מכין סרטון'],save:['⬇','שמירת וידאו']}; const [symbol,label]=labels[mode];btn.innerHTML='<span>'+symbol+'</span>'+label;btn.setAttribute('aria-label',label);btn.dataset.mode=mode;btn.disabled=mode==='processing'||(mode==='record'&&(!stream||!c.captureStream||!window.MediaRecorder));
 }
@@ -129,6 +135,7 @@ function renderFrame(ts){
   requestAnimationFrame(renderFrame);
   if(!stream || v.readyState < 2){
     for(const k of Object.keys(boxes))delete boxes[k];
+    syncViewportAspect();
     g.fillStyle='#272449';g.fillRect(0,0,c.width,c.height);
     for(const k of ['wing','ear','hat','crown','mask']) drawAsset(g,k,previewAnchor(k));
     drawEditor();return;
