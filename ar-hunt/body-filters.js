@@ -1,7 +1,7 @@
 
 'use strict';
 const $ = id => document.getElementById(id), c = $('view'), g = c.getContext('2d'), v = $('source');
-let stream = null, model = null, faceModel = null, epoch = 0, last = -1, rec = null, timer = 0, url = '', anchors = {}, maskReady = false;
+let stream = null, model = null, faceModel = null, epoch = 0, last = -1, rec = null, timer = 0, url = '', anchors = {}, maskReady = false, recordMode = 'record';
 
 const META = {
   crown: {
@@ -65,6 +65,15 @@ function preload(){
 
 let activeKind='crown', editing=true, openKind='crown', drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
+function setRecordButton(mode){
+  recordMode = mode;
+  const btn = $('record');
+  if(!btn) return;
+  if(mode === 'stop') btn.innerHTML = '<span>■</span>עצירה';
+  else if(mode === 'save') btn.innerHTML = '<span>⬇</span>שמור וידאו';
+  else btn.innerHTML = '<span>●</span>סרטון';
+}
+
 function createPicker(){
  const host=$('filters'); host.replaceChildren();
  const tabs=$('categoryTabs'); tabs.replaceChildren();
@@ -189,6 +198,7 @@ $('start').onclick = async () => {
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
     stream = st; v.srcObject = st; await v.play();
     $('end').disabled = false; $('save').disabled = false; $('record').disabled = !c.captureStream || !window.MediaRecorder;
+    setRecordButton('record');
     $('message').textContent = 'טוען זיהוי גוף ופנים…';
     const cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
     const { PoseLandmarker, FaceLandmarker, FilesetResolver } = await import(cdn + '/vision_bundle.mjs');
@@ -216,6 +226,8 @@ function stop(){
   ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;
   anchors = {}; maskReady = false; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
+  setRecordButton('record');
+  $('output').hidden = true; $('download').hidden = true;
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'המצלמה כבויה.';
 }
 $('clearAll').onclick=()=>{for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
@@ -223,17 +235,34 @@ $('gallery').onclick=()=>{if($('output').src){$('output').hidden=!$('output').hi
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
 $('save').onclick = () => { const a = document.createElement('a'); a.download = 'ar-accessory.png'; a.href = c.toDataURL('image/png'); a.click(); };
 $('record').onclick = () => {
-  if(rec?.state === 'recording'){ rec.stop(); return; }
+  if(recordMode === 'save' && url){
+    $('download').click();
+    setRecordButton('record');
+    $('message').textContent = 'הווידאו נשמר. אפשר להקליט שוב.';
+    return;
+  }
+  if(rec?.state === 'recording' || recordMode === 'stop'){
+    rec?.stop();
+    setRecordButton('save');
+    $('message').textContent = 'מכין את הווידאו…';
+    return;
+  }
   try {
     const cs = c.captureStream(30), chunks = []; rec = new MediaRecorder(cs);
+    $('output').hidden = true; $('download').hidden = true;
     rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
     rec.onstop = () => {
       clearTimeout(timer); cs.getTracks().forEach(t=>t.stop()); if(url) URL.revokeObjectURL(url);
       const type = rec.mimeType || 'video/webm'; url = URL.createObjectURL(new Blob(chunks, {type}));
-      $('output').src = url; $('output').hidden = false; $('download').href = url; $('download').download = 'ar-accessory.' + (type.includes('mp4') ? 'mp4' : 'webm'); $('download').hidden = false; $('record').textContent = '● סרטון';
+      $('output').src = url; $('output').hidden = false; $('download').href = url; $('download').download = 'ar-accessory.' + (type.includes('mp4') ? 'mp4' : 'webm'); $('download').hidden = true;
+      setRecordButton('save');
+      $('message').textContent = 'הווידאו מוכן. לחצו שוב לשמירה.';
     };
-    rec.start(); $('record').textContent = '■ סיום'; timer = setTimeout(() => { if(rec?.state === 'recording') rec.stop(); }, 60000);
-  } catch(err){ $('message').textContent = 'הקלטת וידאו אינה נתמכת במכשיר זה.'; }
+    rec.start();
+    setRecordButton('stop');
+    $('message').textContent = 'מקליט וידאו…';
+    timer = setTimeout(() => { if(rec?.state === 'recording') rec.stop(); }, 60000);
+  } catch(err){ setRecordButton('record'); $('message').textContent = 'הקלטת וידאו אינה נתמכת במכשיר זה.'; }
 };
 
 preload();
