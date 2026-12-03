@@ -26,7 +26,7 @@ const FaceArt=(()=>{
  function draw(c,p,style,zone,col,strength,position={}){
   const im=images.get(style),a=placement(p,style,position);if(!im?.complete||!im.naturalWidth||!a)return;
   const {ax,ay,bx,by,tx,ty,ey}=a;
-  c.save();c.beginPath();path(c,p,MakeupGeometry.faceOval);for(const ids of MakeupGeometry.eyeRings)path(c,p,ids);c.clip('evenodd');
+  c.save();
   c.transform(ax,ay,bx,by,tx,ty);
   if(zone==='forehead'||zone==='eyes'){c.beginPath();if(zone==='forehead')c.rect(0,0,384,ey-49);else c.rect(0,ey-49,384,341-(ey-49));c.clip();}
   c.globalAlpha*=.48+Math.max(1,Math.min(5,strength))*.104;c.drawImage(im,0,0,384,341);c.restore();
