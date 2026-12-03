@@ -73,7 +73,7 @@ function createPicker(){
  if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row';
  for(const entry of ['none:ללא',...META[kind].items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
  if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const im=imgs[kind+'-'+id].cloneNode();im.alt=label;b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
- b.onclick=()=>{picked[kind]=id;activeKind=kind;editing=true;for(const x of row.children)x.setAttribute('aria-pressed',x===b);};row.append(b);}
+ b.onclick=()=>{picked[kind]=id;activeKind=kind;editing=true;last=-1;createPicker();};row.append(b);}
  host.append(row);}
  const tools=document.createElement('div');tools.className='ar-edit-tools';
  const reset=document.createElement('button');reset.textContent='איפוס אביזר';reset.onclick=()=>{settings[activeKind]={size:1,x:0,y:0};};
@@ -108,7 +108,7 @@ function local(b,p){const x=p.x-b.cx,y=p.y-b.cy,co=Math.cos(b.angle),si=Math.sin
 function pointer(e){const r=overlay.getBoundingClientRect();return {x:(e.clientX-r.left)*overlay.width/r.width,y:(e.clientY-r.top)*overlay.height/r.height};}
 function drawEditor(){
  if(overlay.width!==c.width||overlay.height!==c.height){overlay.width=c.width;overlay.height=c.height;}
- og.clearRect(0,0,overlay.width,overlay.height);const b=boxes[activeKind];if(!editing||!b)return;
+ og.clearRect(0,0,overlay.width,overlay.height);if(stream&&picked.wing!=='none'&&(!maskReady||!anchors.wing)){og.save();og.globalAlpha=.65;drawAsset(og,'wing',anchors.wing||previewAnchor('wing'));og.restore();}const b=boxes[activeKind];if(!editing||!b)return;
  const unit=c.width/Math.max(1,overlay.getBoundingClientRect().width);og.save();og.translate(b.cx,b.cy);og.rotate(b.angle);og.strokeStyle='#b67aff';og.lineWidth=2*unit;og.setLineDash([5*unit,4*unit]);og.strokeRect(-b.w/2,-b.h/2,b.w,b.h);og.setLineDash([]);
  for(const x of [-b.w/2,b.w/2])for(const y of [-b.h/2,b.h/2]){og.beginPath();og.arc(x,y,7*unit,0,Math.PI*2);og.fillStyle='white';og.fill();og.stroke();}og.restore();
 }
@@ -116,9 +116,15 @@ overlay.addEventListener('pointerdown',e=>{if(!editing||drag)return;const p=poin
  const kind=activeKind;drag={id:e.pointerId,kind,p,b:{...b},cfg:{...settings[kind]},corner,r:Math.max(1,Math.hypot(q.x,q.y))};overlay.setPointerCapture(e.pointerId);e.preventDefault();});
 overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.hypot(q.x,q.y)/d.r,.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-META[d.kind].vertical);cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;});
+function previewAnchor(k){const w=c.width,h=c.height;return {x:w*.5,y:h*({crown:.27,mask:.38,wing:.56}[k]),w:Math.min(w,h)*({crown:.23,mask:.22,wing:.28}[k]),angle:0};}
 function renderFrame(ts){
   requestAnimationFrame(renderFrame);
-  if(!stream || v.readyState < 2){og.clearRect(0,0,overlay.width,overlay.height);return;}
+  if(!stream || v.readyState < 2){
+    for(const k of Object.keys(boxes))delete boxes[k];
+    g.fillStyle='#272449';g.fillRect(0,0,c.width,c.height);
+    for(const k of ['wing','crown','mask']) drawAsset(g,k,previewAnchor(k));
+    drawEditor();return;
+  }
   for(const k of Object.keys(boxes))delete boxes[k];
   if(rec?.state !== 'recording' && (c.width !== v.videoWidth || c.height !== v.videoHeight)){
     c.width = v.videoWidth; c.height = v.videoHeight; anchors = {};
@@ -137,6 +143,8 @@ function renderFrame(ts){
         try { if(r.segmentationMasks?.[0]) segmentation(r.segmentationMasks[0]); }
         finally { for(const m of r.segmentationMasks ?? []) m.close(); }
       }
+    } catch(err){console.warn(err);maskReady=false;}
+    try {
       if(faceModel && (picked.crown !== 'none' || picked.mask !== 'none')){
         const res = faceModel.detectForVideo(v, ts);
         const p = res.faceLandmarks?.[0];
@@ -148,7 +156,7 @@ function renderFrame(ts){
           smooth('crown', crownBase);
         }
       }
-    } catch(err){ console.warn(err); maskReady = false; }
+    } catch(err){ console.warn(err); }
   }
 
   if(maskReady && anchors.wing && picked.wing !== 'none'){
@@ -159,8 +167,14 @@ function renderFrame(ts){
     lg.globalCompositeOperation = 'source-over';
     g.drawImage(layer, 0, 0);
   }
-  if(anchors.crown && picked.crown !== 'none') drawAsset(g, 'crown', anchors.crown);
-  if(anchors.mask && picked.mask !== 'none') drawAsset(g, 'mask', anchors.mask);
+  if(picked.wing !== 'none' && !maskReady){
+    // Preview only on editor overlay; never burn unoccluded wings into saved media.
+  }
+  if(picked.crown !== 'none') drawAsset(g, 'crown', anchors.crown || previewAnchor('crown'));
+  if(picked.mask !== 'none') drawAsset(g, 'mask', anchors.mask || previewAnchor('mask'));
+  const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
+  const pendingFace=['crown','mask'].some(k=>picked[k]!=='none'&&!anchors[k]);
+  if(model||faceModel) $('message').textContent=pendingWing?'כנפיים: הציגו ראש וכתפיים לזיהוי הגוף. תצוגה זמנית בלבד.':pendingFace?'תצוגה זמנית — הציגו פנים למצלמה.':'המצלמה פעילה. גררו אביזר או פינה לשינוי גודל.';
   drawEditor();
 }
 requestAnimationFrame(renderFrame);
@@ -176,21 +190,18 @@ $('start').onclick = async () => {
     const cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
     const { PoseLandmarker, FaceLandmarker, FilesetResolver } = await import(cdn + '/vision_bundle.mjs');
     const files = await FilesetResolver.forVisionTasks(cdn + '/wasm');
-    const pose = await PoseLandmarker.createFromOptions(files, {
+    const results = await Promise.allSettled([PoseLandmarker.createFromOptions(files, {
       baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task' },
       runningMode:'VIDEO', numPoses:1, outputSegmentationMasks:true
-    });
-    if(e !== epoch){ pose.close(); return; }
-    model = pose;
-    try {
-      const face = await FaceLandmarker.createFromOptions(files, {
+    }), FaceLandmarker.createFromOptions(files, {
         baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task' },
         runningMode:'VIDEO', numFaces:1
-      });
-      if(e !== epoch){ face.close(); return; }
-      faceModel = face;
-    } catch(err){ console.warn(err); }
-    $('message').textContent = 'המצלמה פעילה. בחרו אביזרים וכיוונו גודל ומיקום לפי הצורך.';
+    })]);
+    if(e!==epoch){for(const r of results)if(r.status==='fulfilled')r.value.close();return;}
+    model=results[0].status==='fulfilled'?results[0].value:null;
+    faceModel=results[1].status==='fulfilled'?results[1].value:null;
+    last=-1;
+    $('message').textContent=model&&faceModel?'המצלמה פעילה. בחרו אביזרים.': 'חלק ממודלי הזיהוי לא נטענו. בדקו חיבור לאינטרנט והפעילו מחדש.';
   } catch(err){
     $('message').textContent = 'לא ניתן להפעיל מצלמה או זיהוי גוף. בדקו הרשאות וחיבור לאינטרנט.';
     if(!stream) $('start').disabled = false;
