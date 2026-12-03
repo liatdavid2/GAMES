@@ -65,19 +65,19 @@ let activeKind='crown', editing=true, openKind='crown', drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function createPicker(){
  const host=$('filters'); host.replaceChildren();
- const tabs=document.createElement('div'); tabs.className='ar-tabs';
+ const tabs=$('categoryTabs'); tabs.replaceChildren();
  for(const [kind,meta] of Object.entries(META)){
   const b=document.createElement('button'); b.textContent=meta.label; b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{activeKind=kind;editing=true;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
  }
- host.append(tabs);
- if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row';
+ 
+ if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row'; const title=document.createElement('h2');title.className='gallery-title';title.textContent=META[kind].label;host.append(title);
  for(const entry of ['none:ללא',...META[kind].items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
  if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const im=imgs[kind+'-'+id].cloneNode();im.alt=label;b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
  b.onclick=()=>{picked[kind]=id;activeKind=kind;editing=true;last=-1;createPicker();};row.append(b);}
  host.append(row);}
  const tools=document.createElement('div');tools.className='ar-edit-tools';
  const reset=document.createElement('button');reset.textContent='איפוס אביזר';reset.onclick=()=>{settings[activeKind]={size:1,x:0,y:0};};
- const done=document.createElement('button');done.textContent=editing?'סיום עריכה':'עריכת מיקום וגודל';done.onclick=()=>{editing=!editing;createPicker();};tools.append(reset,done);host.append(tools);
+ const done=document.createElement('button');done.textContent=editing?'סיום עריכה':'עריכת מיקום וגודל';done.onclick=()=>{editing=!editing;createPicker();};const remove=document.createElement('button');remove.textContent='מחיקה';remove.onclick=()=>{picked[activeKind]='none';createPicker();};tools.append(reset,done,remove);host.append(tools);
 }
 const layer = document.createElement('canvas'), lg = layer.getContext('2d');
 const matte = document.createElement('canvas'), mg = matte.getContext('2d');
@@ -215,6 +215,8 @@ function stop(){
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'המצלמה כבויה.';
 }
+$('clearAll').onclick=()=>{for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
+$('gallery').onclick=()=>{if($('output').src){$('output').hidden=!$('output').hidden;$('download').hidden=$('output').hidden;}else $('message').textContent='עדיין אין סרטון שמור. צלמו או הקליטו תחילה.';};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
 $('save').onclick = () => { const a = document.createElement('a'); a.download = 'ar-accessory.png'; a.href = c.toDataURL('image/png'); a.click(); };
 $('record').onclick = () => {
