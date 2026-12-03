@@ -20,3 +20,6 @@
 
 /* V24 compact controls */
 .camera-column{min-width:0;display:flex;flex-direction:column;gap:8px;align-self:start}.camera-start{align-self:center;min-width:180px}.panel-heading{gap:5px}.panel h2{font-size:16px}.panel-icons{display:flex;gap:5px;flex-shrink:0}.panel-icons button{display:grid;place-items:center;width:35px;height:35px;padding:6px}.panel-icons svg,.no-choice svg{width:23px;height:23px;display:block}.colors button.no-choice{background:#ffffff12;color:#fff;display:grid;place-items:center}.colors.jewels button.no-choice{width:100%;height:65px}.no-choice[aria-pressed=true]{outline:2px solid #ffe4bd;outline-offset:2px}#tattooStyles .no-choice{min-height:45px;justify-content:center;color:#fff}#status{margin:0;font-size:12px;min-height:0}@media(max-width:650px){.panel-icons button{width:38px;height:38px}.camera-start{min-height:40px}.panel-heading h2{font-size:15px}}
+
+/* V25 photographed jewelry */
+.colors.jewels button{height:89px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 2px;font-size:10px;line-height:1.15;text-align:center;overflow:hidden}.colors.jewels img{height:53px;width:56px;object-fit:contain;filter:drop-shadow(0 2px 3px #0004)}.colors.jewels button.no-choice{height:89px}.jewel-ghost{object-fit:contain}.colors.jewels button:focus-visible{outline-offset:-2px}
