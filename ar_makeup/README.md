@@ -142,3 +142,12 @@ V15: ברונזר בגוונים חומים ניטרליים, דעיכה רדי�
 - הוסרו עגילים וברונזר מהכלים הפעילים ומרינדור.
 - מובייל: מראה גדולה, כפתור צילום עגול, גלריה זמנית מקומית ושמירה ישירה. פילטרים מתקפלים.
 - גלריה נשמרת בזיכרון בלבד עד סגירת הדף; עד 12 תמונות.
+
+## V30 — Compact mobile
+Mobile: camera-first layout with horizontal category and option rails, compact bottom capture controls, per-tool none, undo/clear, and optional adjustment controls. Desktop and all nine active filters retained.
+
+
+## V31
+- עיצוב ניאון קומפקטי לפי ההמחשה שאושרה: שורת קטגוריות, עיגולי צבעים ועיטורים, צילום ושמירה בתחתית.
+- השרשראות הוסרו מהתפריט, מהרינדור ומהנכסים. העגילים והברונזר נשארים מחוץ למשחק.
+- פתיחת וסגירת הפילטרים והגדרות נוספות נשמרו.
