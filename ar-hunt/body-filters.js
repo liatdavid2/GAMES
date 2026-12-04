@@ -54,8 +54,8 @@ const BODY_KINDS=['chest','belt','wrist','knee','shoulder','shoe'];
 const paired=new Set(['wrist','knee','shoulder','shoe']);
 const kindOf=k=>k.split(':')[0];
 const slots=k=>paired.has(k)?[k+':L',k+':R']:[k];
-const themeItems=['butterfly:פרפר קסום','heart:לב קריסטל','star:כוכב זהב','rainbow:קשת בענן','flower:פרח זוהר'];
-for(const [k,label,width] of [['chest','👕 סמלי חזה',.92],['belt','🎀 חגורות',1.15],['wrist','💎 צמידים',.34],['knee','⭐ ברכיים',.40],['shoulder','🌸 כתפיים',.43],['shoe','👟 נעליים',.64]]) META[k]={label,width,offset:0,vertical:.5,maxSize:250,items:themeItems};
+const bodyItems={"chest":["butterfly:פרפר קשת","heart:לב קריסטל","star:מגן כוכב","rainbow:קשת בעננים","unicorn:חד קרן"],"belt":["heart:לב מכונף","butterfly:פרפר סגול","star:כוכב קשת","flower:פרחים ורודים","ice:קריסטל קרח"],"wrist":["gem:אבן סגולה","rainbow:כוכב קשת","ice:פתית שלג","flower:פרח ורוד","star:כוכב גיבורי על"],"knee":["star:כוכב זהב","heart:לב קריסטל","ice:פתית שלג","rainbow:קשת בעננים","butterfly:פרפר קסום"],"shoulder":["flower:פרחים ורודים","butterfly:פרפר קשת","gold:כנפי זהב","ice:קריסטלים כחולים","rainbow:נוצות קשת"],"shoe":["butterfly:נעל כנפיים","heart:נעל לב ורוד","rainbow:נעל קשת","ice:נעל קרח","star:נעל גיבורי על"]};
+for(const [k,label,width] of [['chest','👕 סמלי חזה',.92],['belt','🎀 חגורות',1.15],['wrist','💎 צמידים',.34],['knee','⭐ ברכיים',.40],['shoulder','🌸 כתפיים',.43],['shoe','👟 נעליים',.64]]) META[k]={label,width,offset:0,vertical:.5,maxSize:250,items:bodyItems[k]};
 const picked = Object.fromEntries(Object.keys(META).map(k=>[k,'none']));
 const imgs = {};
 const settings = Object.fromEntries(Object.keys(META).map(k=>[k,{size:1,x:0,y:0}]));
@@ -65,7 +65,7 @@ function preload(){
     for(const entry of meta.items){
       const [id] = entry.split(':');
       const im = new Image();
-      im.src = 'assets/accessories/' + kind + '-' + id + '.png?v=11';
+      im.src = 'assets/accessories/' + kind + '-' + id + '.png?v=12';
       imgs[kind + '-' + id] = im;
     }
   }
@@ -367,7 +367,7 @@ function finishRecording(){if(rec?.state==='recording'){setRecordButton('process
 $('record').onclick=async()=>{
  if(recordMode==='save'&&url){$('download').click();notifyDownload($('download').download);const old=url;url='';setTimeout(()=>URL.revokeObjectURL(old),60000);setRecordButton('record');$('message').textContent='ההורדה נפתחה. אפשר להקליט שוב.';return;}
  if(recordMode==='stop'){finishRecording();return;}if(recordMode!=='record'||!stream||micPending)return;
- if(Object.keys(picked).some(k=>picked[k]!=='none'&&(!slots(k).some(slot=>visibleAnchor(slot))||(k==='wing'&&!maskReady)))){statusUntil=performance.now()+4500;$('message').textContent='האביזרים עדיין לא זוהו. התרחקו מעט והציגו את הגוף לפני ההקלטה.';return;}
+ // Recording is independent of body and face tracking; detected accessories are rendered as they become available.
  let cs,mic;const request=++audioRequest;micPending=true;$('record').disabled=true;updateCameraButton();$('message').textContent='מבקש הרשאת מיקרופון להקלטת המוזיקה והקול…';
  try{mic=await navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},autoGainControl:{ideal:false}}});
  if(request!==audioRequest||!stream){mic.getTracks().forEach(t=>t.stop());return;}
