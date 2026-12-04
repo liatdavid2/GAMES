@@ -101,12 +101,13 @@ function createPicker(){
 const layer = document.createElement('canvas'), lg = layer.getContext('2d');
 const matte = document.createElement('canvas'), mg = matte.getContext('2d');
 
+let lastFaceSeen=-Infinity;
 let frame={x:0,y:0,w:c.width,h:c.height};
 function point(p){ return { x: frame.x+(facing==='user'?1-p.x:p.x)*frame.w, y: frame.y+p.y*frame.h }; }
-function updateFrame(){const mobile=matchMedia('(max-width:800px) and (orientation:portrait)').matches; const vw=v.videoWidth||960,vh=v.videoHeight||720; const ratio=mobile?Math.max(.25,$('editViewport').clientWidth/Math.max(1,$('editViewport').clientHeight)):vw/vh; let w=mobile?720:vw,h=mobile?Math.round(w/ratio):vh; if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;} if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};maskReady=false;last=-1;} const scale=mobile?Math.min(w/vw,h/vh):Math.max(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
-function valid(p){ return p && (p.visibility ?? 1) > .65 && (p.presence ?? 1) > .5 && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1; }
+function updateFrame(){const vw=v.videoWidth||960,vh=v.videoHeight||720;let w=vw,h=vh;if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;}if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};maskReady=false;last=-1;}const scale=Math.min(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
+function valid(p){ return p && (p.visibility ?? 1) > .35 && (p.presence ?? 1) > .35 && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1; }
 function pair(a, b){ a = point(a); b = point(b); if(a.x > b.x) [a,b] = [b,a]; return { x:(a.x+b.x)/2, y:(a.y+b.y)/2, w:Math.hypot(b.x-a.x,b.y-a.y), angle:Math.atan2(b.y-a.y,b.x-a.x) }; }
-function smooth(k, n){ if(drag?.kind===k)return; const o = anchors[k]; if(!o){ anchors[k] = {...n}; return; } for(const key of ['x','y','w','angle']){ let d = n[key] - o[key]; if(Math.abs(d) > (key === 'angle' ? .015 : 2)) o[key] += d * .35; } }
+function smooth(k, n){ if(drag?.kind===k)return; const o = anchors[k]; if(!o){ anchors[k] = {...n}; return; } for(const key of ['x','y','w','angle']){ let d = n[key] - o[key]; if(Math.abs(d) > (key === 'angle' ? .015 : 2)) o[key] += d * (Math.abs(d)>(key==='angle'?.15: o.w*.12)?.82:.55); } }
 function segmentation(mask){
   const w = mask.width, h = mask.height, arr = mask.getAsFloat32Array();
   matte.width = w; matte.height = h;
@@ -114,6 +115,20 @@ function segmentation(mask){
   for(let i=0;i<arr.length;i++) data.data[i*4 + 3] = Math.round(255 * Math.max(0, Math.min(1, (arr[i] - .2) / .5)));
   mg.putImageData(data, 0, 0); maskReady = true;
 }
+// Approximate foreground silhouette when the segmentation mask is unavailable.
+// Coordinates are in the original, unmirrored camera frame.
+function poseMatte(p){
+ if(!p||!valid(p[11])||!valid(p[12]))return false;
+ matte.width=320;matte.height=Math.round(320*v.videoHeight/Math.max(1,v.videoWidth));
+ const q=i=>({x:p[i].x*matte.width,y:p[i].y*matte.height});
+ const a=q(11),b=q(12),w=Math.hypot(a.x-b.x,a.y-b.y);if(w<3)return false;
+ mg.fillStyle='#fff';mg.strokeStyle='#fff';mg.lineCap='round';mg.lineJoin='round';
+ const line=(i,j,r)=>{if(!valid(p[i])||!valid(p[j]))return;const a=q(i),b=q(j);mg.lineWidth=w*r;mg.beginPath();mg.moveTo(a.x,a.y);mg.lineTo(b.x,b.y);mg.stroke();};
+ if(valid(p[23])&&valid(p[24])){mg.beginPath();for(const [n,i] of [11,12,24,23].entries()){const t=q(i);n?mg.lineTo(t.x,t.y):mg.moveTo(t.x,t.y);}mg.closePath();mg.fill();mg.lineWidth=w*.25;mg.stroke();}else{mg.lineWidth=w*.85;mg.beginPath();mg.moveTo((a.x+b.x)/2,(a.y+b.y)/2);mg.lineTo((a.x+b.x)/2,(a.y+b.y)/2+w*1.5);mg.stroke();}
+ for(const [i,j,r] of [[11,13,.32],[13,15,.24],[12,14,.32],[14,16,.24],[23,25,.42],[25,27,.3],[24,26,.42],[26,28,.3]])line(i,j,r);
+ if(valid(p[0])){const n=q(0);mg.beginPath();mg.ellipse(n.x,n.y-w*.08,w*.38,w*.48,0,0,Math.PI*2);mg.fill();}return true;
+}
+function poseHead(p){if(!valid(p[7])||!valid(p[8]))return;const a=pair(p[7],p[8]);if(a.w<4)return;const top={...a,y:a.y-a.w*.64};for(const k of ['crown','hat','ear'])smooth(k,top);if(valid(p[2])&&valid(p[5]))smooth('mask',pair(p[2],p[5]));}
 function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
 
 function drawAsset(ctx,kind,anchor){
@@ -130,7 +145,7 @@ function displayScale(){const r=overlay.getBoundingClientRect();return Math.min(
 function pointer(e){const r=overlay.getBoundingClientRect(),s=displayScale();return {x:(e.clientX-r.left-(r.width-overlay.width*s)/2)/s,y:(e.clientY-r.top-(r.height-overlay.height*s)/2)/s};}
 function drawEditor(){
  if(overlay.width!==c.width||overlay.height!==c.height){overlay.width=c.width;overlay.height=c.height;}
- og.clearRect(0,0,overlay.width,overlay.height);if(stream&&picked.wing!=='none'&&(!maskReady||!anchors.wing)){og.save();og.globalAlpha=.65;drawAsset(og,'wing',anchors.wing||previewAnchor('wing'));og.restore();}const b=boxes[activeKind];if(!editing||!b)return;
+ og.clearRect(0,0,overlay.width,overlay.height);const b=boxes[activeKind];if(!editing||!b)return;
  const unit=1/displayScale();og.save();og.translate(b.cx,b.cy);og.rotate(b.angle);og.strokeStyle='#b67aff';og.lineWidth=2*unit;og.setLineDash([5*unit,4*unit]);og.strokeRect(-b.w/2,-b.h/2,b.w,b.h);og.setLineDash([]);
  for(const x of [-b.w/2,b.w/2])for(const y of [-b.h/2,b.h/2]){og.beginPath();og.arc(x,y,7*unit,0,Math.PI*2);og.fillStyle='white';og.fill();og.stroke();}og.restore();
 }
@@ -166,20 +181,21 @@ function renderFrame(ts){
   if(v.currentTime !== last){
     last = v.currentTime;
     try {
-      if(model && picked.wing !== 'none'){
+      if(model && Object.values(picked).some(x=>x!=='none')){
         const r = model.detectForVideo(v, ts);
         const p = r.landmarks[0];
         if(p && valid(p[11]) && valid(p[12])) smooth('wing', pair(p[11], p[12]));
-        maskReady = false;
-        try { if(r.segmentationMasks?.[0]) segmentation(r.segmentationMasks[0]); }
+        if(p){if(!faceModel||!anchors.crown||ts-lastFaceSeen>250)poseHead(p);}
+        try { if(r.segmentationMasks?.[0] && p) segmentation(r.segmentationMasks[0]); else if(p && poseMatte(p))maskReady=true; } catch(err){if(p && poseMatte(p))maskReady=true;}
         finally { for(const m of r.segmentationMasks ?? []) m.close(); }
       }
-    } catch(err){console.warn(err);maskReady=false;}
+    } catch(err){console.warn(err);}
     try {
       if(faceModel && (['crown','mask','hat','ear'].some(k=>picked[k]!=='none'))){
         const res = faceModel.detectForVideo(v, ts);
         const p = res.faceLandmarks?.[0];
         if(p){
+          lastFaceSeen=ts;
           smooth('mask', pair(p[33], p[263]));
           const crownBase = pair(p[234], p[454]);
           const top = point(p[10]);
@@ -201,9 +217,9 @@ function renderFrame(ts){
   if(picked.wing !== 'none' && !maskReady){
     // Preview only on editor overlay; never burn unoccluded wings into saved media.
   }
-  for(const k of ['ear','hat']) if(picked[k]!=='none') drawAsset(g,k,anchors[k]||previewAnchor(k));
-  if(picked.crown !== 'none') drawAsset(g, 'crown', anchors.crown || previewAnchor('crown'));
-  if(picked.mask !== 'none') drawAsset(g, 'mask', anchors.mask || previewAnchor('mask'));
+  for(const k of ['ear','hat']) if(picked[k]!=='none'&&anchors[k]) drawAsset(g,k,anchors[k]);
+  if(picked.crown !== 'none'&&anchors.crown) drawAsset(g, 'crown', anchors.crown);
+  if(picked.mask !== 'none'&&anchors.mask) drawAsset(g, 'mask', anchors.mask);
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
   const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
   if((model||faceModel)&&recordMode==='record') $('message').textContent=pendingWing?'כנפיים: הציגו ראש וכתפיים לזיהוי הגוף. תצוגה זמנית בלבד.':pendingFace?'תצוגה זמנית — הציגו פנים למצלמה.':'המצלמה פעילה. גררו אביזר או פינה לשינוי גודל.';
@@ -215,7 +231,7 @@ $('start').onclick = async () => {
   if(stream||$('start').disabled)return;
   const e = ++epoch; $('start').disabled = true; $('save').disabled=true;
   try {
-    const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{exact:facing}, width:{ ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?720:1280 },height:{ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?1280:720} }, audio:false });
+    const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{exact:facing}, width:{ideal:1280},height:{ideal:matchMedia('(max-width:800px) and (orientation:portrait)').matches?960:720},...(matchMedia('(max-width:800px) and (orientation:portrait)').matches?{resizeMode:{ideal:'none'}}:{}) }, audio:false });
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
     stream = st; v.srcObject = st; await v.play();
     if(matchMedia('(max-width:800px)').matches){
@@ -231,7 +247,7 @@ $('start').onclick = async () => {
     const files = await FilesetResolver.forVisionTasks(cdn + '/wasm');
     const results = await Promise.allSettled([PoseLandmarker.createFromOptions(files, {
       baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task' },
-      runningMode:'VIDEO', numPoses:1, outputSegmentationMasks:true
+      runningMode:'VIDEO', numPoses:1, minPoseDetectionConfidence:.35,minPosePresenceConfidence:.35,minTrackingConfidence:.35, outputSegmentationMasks:true
     }), FaceLandmarker.createFromOptions(files, {
         baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task' },
         runningMode:'VIDEO', numFaces:1
@@ -269,7 +285,7 @@ $('flipCamera').onclick=async()=>{
 function stop(){
   if(rec?.state === 'recording') finishRecording();
   ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;
-  anchors = {}; maskReady = false; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
+  anchors = {}; maskReady = false; lastFaceSeen=-Infinity; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
   setRecordButton(recordMode==='save'||recordMode==='processing'?recordMode:'record'); updatePhotoButton();
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'המצלמה כבויה.';
@@ -283,6 +299,7 @@ function finishRecording(){if(rec?.state==='recording'){setRecordButton('process
 $('record').onclick=()=>{
  if(recordMode==='save'&&url){$('download').click();notifyDownload($('download').download);const old=url;url='';setTimeout(()=>URL.revokeObjectURL(old),60000);setRecordButton('record');$('message').textContent='ההורדה נפתחה. אפשר להקליט שוב.';return;}
  if(recordMode==='stop'){finishRecording();return;}if(recordMode!=='record'||!stream)return;
+ if(Object.keys(picked).some(k=>picked[k]!=='none'&&(!anchors[k]||(k==='wing'&&!maskReady)))){$('message').textContent='האביזרים עדיין לא זוהו. התרחקו מעט והציגו את הגוף לפני ההקלטה.';return;}
  let cs;try{cs=c.captureStream(30);const chunks=[];const mime=['video/mp4','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));const r=new MediaRecorder(cs,mime?{mimeType:mime}:{});rec=r;let failed=false;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onerror=()=>{failed=true;if(r.state!=='inactive')finishRecording();};r.onstop=()=>{clearTimeout(timer);cs.getTracks().forEach(t=>t.stop());rec=null;const type=r.mimeType||chunks[0]?.type||'video/webm';const blob=new Blob(chunks,{type});if(failed||!blob.size){setRecordButton('record');$('message').textContent='לא התקבל סרטון תקין.';return;}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('download').href=url;$('download').download='ar-accessory-'+Date.now()+'.'+(type.includes('mp4')?'mp4':'webm');setRecordButton('save');$('message').textContent='הסרטון מוכן לשמירה.';};r.start(250);setRecordButton('stop');$('message').textContent='מקליט וידאו…';timer=setTimeout(finishRecording,60000);
  }catch(e){cs?.getTracks().forEach(t=>t.stop());rec=null;setRecordButton('record');$('message').textContent='הקלטה אינה נתמכת במכשיר זה.';}
 };

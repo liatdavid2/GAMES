@@ -82,3 +82,73 @@ body.ar-editor main{position:relative;display:block;width:100%;height:100dvh;min
 .ar-editor #message{position:absolute;z-index:3;bottom:8px;left:50%;transform:translateX(-50%);max-width:65%;width:max-content;padding:5px 12px;margin:0;background:#241c3277;border-radius:10px;pointer-events:none;font-size:12px}.ar-editor #saveNotice{bottom:20px}
 }
 @media(min-width:801px) and (max-height:460px){.ar-editor .ar-tabs{left:8px;width:54px;gap:2px;top:58%}.ar-editor .ar-tabs button{height:32px}.ar-editor .cat-icon{font-size:21px}.ar-editor #save{width:60px;height:60px;right:12px;top:36%}.ar-editor #record{width:48px;height:48px;right:18px;top:58%}.ar-editor .accessory-picker{left:70px;right:80px;bottom:5px;padding:4px}.ar-editor .accessory-choice{flex-basis:50px;height:50px}.ar-editor .accessory-choice img{max-height:36px}}
+
+/* Compact portrait preview: reserve room for controls and preserve full camera frame. */
+@media(max-width:800px) and (orientation:portrait){
+.ar-editor .stage{top:max(52px,calc(env(safe-area-inset-top) + 44px));bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:92%;height:min(56dvh,calc(100dvh - 230px - env(safe-area-inset-bottom)));min-height:0;border-radius:16px;}
+.ar-editor #editViewport{width:100%;height:100%;}
+.ar-editor #message{bottom:5px;}
+.ar-editor .ar-tabs{bottom:calc(83px + env(safe-area-inset-bottom));}
+.ar-editor .accessory-picker{bottom:calc(145px + env(safe-area-inset-bottom));}
+}
+
+
+/* Mobile landscape: keep the menu at the bottom, not mid-screen. */
+@media(max-width:800px) and (orientation:landscape){
+  .ar-editor .ar-tabs{
+    left:50%;
+    right:auto;
+    top:auto;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    width:min(calc(100vw - 24px), 430px);
+    display:flex;
+    flex-direction:row;
+    justify-content:space-evenly;
+    align-items:center;
+    gap:5px;
+    padding:6px;
+    border-radius:40px;
+  }
+  .ar-editor .ar-tabs button{
+    width:clamp(42px, 10vw, 54px);
+    height:clamp(42px, 10vw, 54px);
+    flex:0 0 auto;
+    border-radius:50%;
+  }
+  .ar-editor .cat-icon{font-size:clamp(22px, 4vw, 28px)}
+  .ar-editor .accessory-picker{
+    left:12px;
+    right:12px;
+    bottom:calc(78px + env(safe-area-inset-bottom));
+    border-radius:18px;
+    padding:8px 10px;
+    max-height:min(42dvh, 160px);
+    overflow:auto;
+  }
+  .ar-editor .accessory-row{gap:8px;padding:4px 2px}
+  .ar-editor .accessory-choice{flex:0 0 58px;height:58px;padding:6px}
+  .ar-editor .accessory-choice img{max-height:42px}
+  .ar-editor #message{
+    bottom:calc(132px + env(safe-area-inset-bottom));
+    max-width:72%;
+  }
+}
+
+/* Full-height camera on phones; preserve camera aspect ratio. */
+@media (max-width:800px) and (orientation:portrait){
+.ar-editor .stage{inset:0;transform:none;width:100%;height:100%;border-radius:0;}
+.ar-editor #editViewport{inset:0;width:100%;height:100%;max-height:none;}
+.ar-editor #message{bottom:calc(150px + env(safe-area-inset-bottom));}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px), (orientation:landscape) and (max-width:800px){
+.ar-editor .ar-tabs{position:absolute;top:auto;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:min(55vw,350px);display:flex;flex-direction:row;flex-wrap:nowrap;padding:3px;gap:4px;}
+.ar-editor .ar-tabs button{flex:1 1 0;width:auto;min-width:0;height:40px;max-width:54px;aspect-ratio:auto;border-radius:50%;}
+.ar-editor .cat-icon{font-size:22px;}
+.ar-editor .accessory-picker{bottom:calc(58px + env(safe-area-inset-bottom));left:10%;right:10%;padding:5px;overflow:visible;max-height:none;}
+.ar-editor .accessory-row{display:flex;overflow-x:auto;max-height:none;}
+.ar-editor .accessory-choice{flex:0 0 52px;height:52px;}
+.ar-editor #save{left:auto;right:12px;top:auto;bottom:8px;transform:none;width:56px;height:56px;}
+.ar-editor #record{left:auto;right:78px;top:auto;bottom:12px;width:46px;height:46px;}
+.ar-editor #message{bottom:65px;}
+}
