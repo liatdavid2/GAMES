@@ -158,3 +158,9 @@ body.ar-editor main{position:relative;display:block;width:100%;height:100dvh;min
 @media(min-width:801px){.ar-editor .ar-tabs{max-height:calc(100dvh - 155px);overflow-y:auto;overflow-x:hidden;justify-content:flex-start;}.ar-editor .ar-tabs button{flex:0 0 44px;height:44px;min-height:44px;}.ar-editor .cat-icon{font-size:25px;}}
 @media(max-width:800px), (orientation:landscape) and (pointer:coarse) and (max-height:600px){.ar-editor .ar-tabs{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;max-height:none;direction:rtl;}.ar-editor .ar-tabs button{flex:0 0 46px;min-width:46px;width:46px;height:46px;min-height:46px;max-width:46px;}.ar-editor .cat-icon{font-size:25px;}}
 @media(orientation:landscape) and (pointer:coarse) and (max-height:600px), (orientation:landscape) and (max-width:800px){.ar-editor .ar-tabs{width:min(64vw,540px);max-width:calc(100vw - 155px);}.ar-editor .ar-tabs button{flex-basis:40px;min-width:40px;width:40px;height:40px;min-height:40px;}.ar-editor .cat-icon{font-size:22px;}}
+
+/* Optional collection filters, only inside the open accessory drawer. */
+.ar-editor .style-bar{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:3px 3px 6px;direction:rtl;max-width:100%;}
+.ar-editor .style-bar button{flex:0 0 auto;white-space:nowrap;font-size:12px;line-height:1.2;border-radius:999px;padding:5px 10px;background:#49335e;border:1px solid #b68cce75;color:white;}
+.ar-editor .style-bar button[aria-pressed=true]{background:#8629b6;border-color:#f3d2ff;box-shadow:0 0 5px #e050ff;}
+@media(orientation:landscape) and (max-height:600px){.ar-editor .style-bar{padding:2px 3px 4px;}.ar-editor .style-bar button{font-size:11px;padding:4px 8px;}}

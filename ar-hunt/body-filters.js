@@ -56,6 +56,10 @@ const kindOf=k=>k.split(':')[0];
 const slots=k=>paired.has(k)?[k+':L',k+':R']:[k];
 const bodyItems={"chest":["butterfly:פרפר קשת","heart:לב קריסטל","star:מגן כוכב","rainbow:קשת בעננים","unicorn:חד קרן"],"belt":["heart:לב מכונף","butterfly:פרפר סגול","star:כוכב קשת","flower:פרחים ורודים","ice:קריסטל קרח"],"wrist":["gem:אבן סגולה","rainbow:כוכב קשת","ice:פתית שלג","flower:פרח ורוד","star:כוכב גיבורי על"],"knee":["star:כוכב זהב","heart:לב קריסטל","ice:פתית שלג","rainbow:קשת בעננים","butterfly:פרפר קסום"],"shoulder":["flower:פרחים ורודים","butterfly:פרפר קשת","gold:כנפי זהב","ice:קריסטלים כחולים","rainbow:נוצות קשת"],"shoe":["butterfly:נעל כנפיים","heart:נעל לב ורוד","rainbow:נעל קשת","ice:נעל קרח","star:נעל גיבורי על"]};
 for(const [k,label,width] of [['chest','👕 סמלי חזה',.92],['belt','🎀 חגורות',1.15],['wrist','💎 צמידים',.34],['knee','⭐ ברכיים',.40],['shoulder','🌸 כתפיים',.43],['shoe','👟 נעליים',.64]]) META[k]={label,width,offset:0,vertical:.5,maxSize:250,items:bodyItems[k]};
+const COLLECTIONS={"chest":["rainbow-1:קשת בענן – לב מלכותי","rainbow-2:קשת בענן – כוכב קשת","rainbow-3:קשת בענן – פרפר קשת","kpop-1:K-pop – לב כרום","kpop-2:K-pop – מיקרופון כוכב","kpop-3:K-pop – אוזניות וברק","crystal-1:פיות קריסטל – לב מכונף","crystal-2:פיות קריסטל – פתית שלג","crystal-3:פיות קריסטל – פרח קריסטל","hero-1:גיבורי ניאון – כוכב מכונף","hero-2:גיבורי ניאון – מגן ברק","hero-3:גיבורי ניאון – לב מכונף","soccer-1:כדורגל – כדור אש","soccer-2:כדורגל – גביע אלופים","soccer-3:כדורגל – כדור מכונף","stage-1:כוכבי במה – מיקרופון מכונף","stage-2:כוכבי במה – אוזניות","stage-3:כוכבי במה – לב מוזיקלי","adventure-1:הרפתקאות – מכונית מרוץ","adventure-2:הרפתקאות – טיל חלל","adventure-3:הרפתקאות – רובוט"],"belt":["rainbow-1:קשת בענן – קשת ועננים","rainbow-2:קשת בענן – לב מכונף","rainbow-3:קשת בענן – כוכב קשת","kpop-1:K-pop – כוכב הולוגרפי","kpop-2:K-pop – לב ורוד","kpop-3:K-pop – ברק","crystal-1:פיות קריסטל – פרפר שקוף","crystal-2:פיות קריסטל – אבן חן","crystal-3:פיות קריסטל – פתיתי שלג","hero-1:גיבורי ניאון – אקולייזר","hero-2:גיבורי ניאון – כוכב מכונף","hero-3:גיבורי ניאון – ברק","soccer-1:כדורגל – כדורגל","soccer-2:כדורגל – משרוקית","soccer-3:כדורגל – ברק","stage-1:כוכבי במה – כוכב ושרשרת","stage-2:כוכבי במה – ברק כרום","stage-3:כוכבי במה – לב מוזיקלי","adventure-1:הרפתקאות – מד מהירות","adventure-2:הרפתקאות – מצפן","adventure-3:הרפתקאות – ברק"],"wrist":["rainbow-1:קשת בענן – כוכב צבעוני","rainbow-2:קשת בענן – לב ואבני חן","rainbow-3:קשת בענן – קשת ועננים","kpop-1:K-pop – אקולייזר","kpop-2:K-pop – לב קריסטל","kpop-3:K-pop – מיקרופון","crystal-1:פיות קריסטל – פרפר קריסטל","crystal-2:פיות קריסטל – קרח","crystal-3:פיות קריסטל – פרח ורוד","hero-1:גיבורי ניאון – כוכב","hero-2:גיבורי ניאון – כנפי כוכב","hero-3:גיבורי ניאון – אקולייזר","soccer-1:כדורגל – כדורגל","soccer-2:כדורגל – כוכב אש","soccer-3:כדורגל – חיצים","stage-1:כוכבי במה – אקולייזר","stage-2:כוכבי במה – ברק","stage-3:כוכבי במה – כוכב","adventure-1:הרפתקאות – דינוזאור","adventure-2:הרפתקאות – ברק","adventure-3:הרפתקאות – כוכב"],"knee":["rainbow-1:קשת בענן – כוכב קשת","rainbow-2:קשת בענן – לב צבעוני","rainbow-3:קשת בענן – פרפר קשת","kpop-1:K-pop – כוכב ניאון","kpop-2:K-pop – לב כרום","kpop-3:K-pop – ברק ניאון","crystal-1:פיות קריסטל – פרפר","crystal-2:פיות קריסטל – פתית שלג","crystal-3:פיות קריסטל – פרח ורוד","hero-1:גיבורי ניאון – כוכב כחול","hero-2:גיבורי ניאון – כנפיים","hero-3:גיבורי ניאון – ברק","soccer-1:כדורגל – כדורגל","soccer-2:כדורגל – כוכב","soccer-3:כדורגל – אש","stage-1:כוכבי במה – כוכב","stage-2:כוכבי במה – ברק","stage-3:כוכבי במה – אקולייזר","adventure-1:הרפתקאות – מרוצים","adventure-2:הרפתקאות – חלל","adventure-3:הרפתקאות – רובוט"],"shoulder":["rainbow-1:קשת בענן – נוצות קשת","rainbow-2:קשת בענן – עננים וסרטים","rainbow-3:קשת בענן – קריסטל קשת","kpop-1:K-pop – כוכבי במה","kpop-2:K-pop – נוצות ורודות","kpop-3:K-pop – קריסטל במה","crystal-1:פיות קריסטל – נוצות קריסטל","crystal-2:פיות קריסטל – קרח כחול","crystal-3:פיות קריסטל – פרח ורוד","hero-1:גיבורי ניאון – כוכב","hero-2:גיבורי ניאון – כנפי כוכב","hero-3:גיבורי ניאון – קריסטלים","soccer-1:כדורגל – כדורגל","soccer-2:כדורגל – כנפי כוכב","soccer-3:כדורגל – ברק","stage-1:כוכבי במה – נוצות כרום","stage-2:כוכבי במה – ברק","stage-3:כוכבי במה – תאורת במה","adventure-1:הרפתקאות – דינוזאור","adventure-2:הרפתקאות – כוכב רובוטי","adventure-3:הרפתקאות – טיולים"],"shoe":["rainbow-1:קשת בענן – כוכב מכונף","rainbow-2:קשת בענן – לב מכונף","rainbow-3:קשת בענן – פרפר קשת","kpop-1:K-pop – לב ורוד","kpop-2:K-pop – כוכב שחור","kpop-3:K-pop – ברק כסוף","crystal-1:פיות קריסטל – פרפר סגול","crystal-2:פיות קריסטל – קרח כחול","crystal-3:פיות קריסטל – פרח ורוד","hero-1:גיבורי ניאון – כוכב","hero-2:גיבורי ניאון – כנפיים","hero-3:גיבורי ניאון – ברק","soccer-1:כדורגל – נעלי כדורגל","soccer-2:כדורגל – נעלי כוכב","soccer-3:כדורגל – נעלי אש","stage-1:כוכבי במה – ברק כחול","stage-2:כוכבי במה – לב ורוד","stage-3:כוכבי במה – כוכב סגול","adventure-1:הרפתקאות – מרוצים","adventure-2:הרפתקאות – חלל","adventure-3:הרפתקאות – רובוט"]};
+for(const k of BODY_KINDS) META[k].items.push(...COLLECTIONS[k]);
+const STYLES=[["all","הכל"],["rainbow","🌈 קשת"],["kpop","🎤 K-pop"],["crystal","💎 קריסטל"],["hero","⚡ גיבורי ניאון"],["soccer","⚽ כדורגל"],["stage","🎧 כוכבי במה"],["adventure","🚀 הרפתקאות"],["classic","✨ קלאסי"]];
+let styleFilter="all";
 const picked = Object.fromEntries(Object.keys(META).map(k=>[k,'none']));
 const imgs = {};
 const settings = Object.fromEntries(Object.keys(META).map(k=>[k,{size:1,x:0,y:0}]));
@@ -65,12 +69,13 @@ function preload(){
     for(const entry of meta.items){
       const [id] = entry.split(':');
       const im = new Image();
-      im.src = 'assets/accessories/' + kind + '-' + id + '.png?v=12';
+      im.dataset.src = 'assets/accessories/' + kind + '-' + id + '.png?v=13';
       imgs[kind + '-' + id] = im;
     }
   }
 }
 
+function assetImage(kind,id){const im=imgs[kind+'-'+id];if(im&&!im.getAttribute('src')) im.src=im.dataset.src;return im;}
 let activeKind='crown', activeSlot='crown', editing=false, openKind=null, drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function syncViewportAspect(){
@@ -96,8 +101,10 @@ function createPicker(){
  tabs.scrollLeft=scroll;tabs.scrollTop=scrollY;
  
  if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row'; const title=document.createElement('h2');title.className='gallery-title';title.textContent=META[kind].label;host.append(title);
- for(const entry of ['none:ללא',...META[kind].items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
- if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const im=imgs[kind+'-'+id].cloneNode();im.alt=label;b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
+ let items=META[kind].items;
+ if(BODY_KINDS.includes(kind)){const styleBar=document.createElement('div');styleBar.className='style-bar';styleBar.setAttribute('aria-label','סגנון אביזרים');for(const [key,label] of STYLES){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(styleFilter===key));b.onclick=()=>{styleFilter=key;createPicker();};styleBar.append(b);}host.append(styleBar);requestAnimationFrame(()=>styleBar.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}));if(styleFilter==='classic')items=items.filter(e=>!COLLECTIONS[kind].includes(e));else if(styleFilter!=='all')items=items.filter(e=>e.startsWith(styleFilter+'-'));}
+ for(const entry of ['none:ללא',...items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
+ if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const src=imgs[kind+'-'+id];const im=document.createElement('img');im.src=src.dataset.src;im.alt=label;im.loading='lazy';b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
  b.onclick=()=>{picked[kind]=id;activeKind=kind;activeSlot=slots(kind)[0];settings[kind]={size:1,x:0,y:0};editing=false;openKind=null;last=-1;createPicker();};row.append(b);}
  host.append(row);const close=document.createElement('button');close.className='drawer-close';close.textContent='×';close.setAttribute('aria-label','סגירת אביזרים');close.onclick=()=>{openKind=null;createPicker();};host.append(close);requestAnimationFrame(()=>row.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}));}
  if(!openKind)return;
@@ -163,13 +170,13 @@ function visibleAnchor(slot,ts=performance.now()){return anchors[slot]&&(!BODY_K
 function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
 
 function drawAsset(ctx,kind,anchor,slot=kind){
- const im=imgs[kind+'-'+picked[kind]]; if(!anchor||!im?.complete||!im.naturalWidth)return;
+ const im=assetImage(kind,picked[kind]); if(!anchor||!im?.complete||!im.naturalWidth)return;
  const m=kind==='hat'&&picked.hat==='new-space'?{...META.hat,width:1.75,vertical:.36,offset:.10}:META[kind],cfg=settings[kind],base=Math.max(1,anchor.w);
  const w=base*m.width*cfg.size,h=w*im.naturalHeight/im.naturalWidth,angle=anchor.angle||0;
  const ax=anchor.x+cfg.x*base,ay=anchor.y+cfg.y*base+m.offset*base;
  const dx=0,dy=h*(.5-m.vertical),cx=ax-Math.sin(angle)*dy,cy=ay+Math.cos(angle)*dy;
  boxes[slot]={cx,cy,w,h,angle,base};
- ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);if(anchor.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);if(anchor.flip||(kind==='shoulder'&&COLLECTIONS.shoulder.some(e=>e.startsWith(picked.shoulder+':'))&&anchors['shoulder:L']&&anchors['shoulder:R']&&anchor.x>(anchors['shoulder:L'].x+anchors['shoulder:R'].x)/2))ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
 }
 function local(b,p){const x=p.x-b.cx,y=p.y-b.cy,co=Math.cos(b.angle),si=Math.sin(b.angle);return {x:x*co+y*si,y:-x*si+y*co};}
 function displayScale(){const r=overlay.getBoundingClientRect();return Math.min(r.width/overlay.width,r.height/overlay.height)||1;}
