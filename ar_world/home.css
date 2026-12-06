@@ -208,3 +208,19 @@ footer { text-align: center; margin: 21px 0 0; }
   .world, .world img { transition: none; }
   .world:hover, .world:active, .world:hover img { transform: none; }
 }
+
+/* Two direct, shareable age links; same AR worlds in both levels. */
+.age-links {
+  display:flex; justify-content:center; gap:10px; margin: -7px auto 21px; flex-wrap:wrap;
+}
+.age-link {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:8px 18px; min-width:125px; border-radius:15px; border:1px solid #7765bc;
+  background:#151838; color:#e9e4ff; text-decoration:none; font-size:15px; font-weight:800;
+}
+.age-link small { font-size:11px; font-weight:550; color:#cfc4f7; margin-top:2px; }
+.age-link[aria-current="page"] {border-color:#70dcff; background:#24365e; box-shadow:0 0 12px #57d4ff60;}
+@media(max-width:600px){
+ .age-links{gap:8px;margin:-6px 0 16px}
+ .age-link{flex:1;min-width:0;max-width:175px;padding:7px 6px;font-size:14px}
+}
