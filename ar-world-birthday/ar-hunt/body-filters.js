@@ -89,7 +89,7 @@ function preload(){
 }
 
 function assetImage(kind,id){const im=imgs[kind+'-'+id];if(im&&!im.getAttribute('src')) im.src=im.dataset.src;return im;}
-let fingerSize=1.2,fingerPower='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
+let fingerPower='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
 let activeKind='crown', activeSlot='crown', editing=false, openKind=null, drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function syncViewportAspect(){
@@ -115,7 +115,6 @@ function createPicker(){
  tabs.scrollLeft=scroll;tabs.scrollTop=scrollY;
  
  if(openKind==='fingers'){
-  {const sizes=document.createElement('div');sizes.className='style-bar power-sizes';for(const [label,value] of [['Small',.8],['Medium',1.2],['Large',1.75]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(fingerSize===value));b.onclick=()=>{fingerSize=value;ARPower.setFingerSize(value);createPicker();};sizes.append(b);}host.append(sizes);}
   const row=document.createElement('div');row.className='accessory-row power-row';
   for(const [id,icon,label] of [['none','⊘','Off'],...ARPower.fingers]){
    const b=document.createElement('button');b.className='accessory-choice power-choice';b.setAttribute('aria-pressed',String(fingerPower===id));b.setAttribute('aria-label',label);b.title=label;
@@ -426,7 +425,6 @@ $('record').onclick=async()=>{
 
 updatePhotoButton();
 preload();
-ARPower.setFingerSize(fingerSize);
 createPicker();
 setRecordButton('record');
 
