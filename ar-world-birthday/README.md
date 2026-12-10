@@ -15,7 +15,7 @@ For local testing, run `python -m http.server 8000` in the extracted directory a
 - English interface in all eight worlds, including accessory names, makeup controls, animated characters, camera and recording messages.
 - Responsive Neon Galaxy layout (four columns on desktop, three on tablet, two on mobile).
 - Same original filters, makeup engine, animated characters and tracking assets as the previous edition.
-- Super Powers (⚡ in each world’s accessory studio): fire, ice, lightning, rainbow, galaxy, nature and water. Open a palm to amplify effects; track up to two hands. Effects are included in saved photos and videos.
+- Super Powers (⚡ in each world’s accessory studio): fire, ice, lightning, rainbow, galaxy, nature and water. Open a palm and move to paint permanent magical trails; close your fist to stop painting. Pause or clear the drawing independently of accessories; track up to two hands. Effects are included in saved photos and videos.
 - Photos and videos are saved only to the device; no accounts, social feed or built-in sharing.
 - Videos: high-quality 480p, up to 30 fps, up to five minutes. No application-imposed file-size limit.
 - All processing is client-side. Internet access is required to load the existing tracking models from their CDNs. Camera footage is processed locally.
