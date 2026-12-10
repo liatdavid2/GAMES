@@ -103,16 +103,8 @@ function setRecordButton(mode){
  recordMode=mode; const btn=$('record'); const labels={record:['●','Record Video'],stop:['■','Stop Recording'],processing:['…','Preparing Video'],save:['⬇','Save Video']}; const [symbol,label]=labels[mode];btn.innerHTML=captureIcon(mode)+'<span class="capture-label">'+label+'</span>';btn.setAttribute('aria-label',label);btn.title=mode==='record'?ARVideo.LIMIT_MESSAGE:label;btn.dataset.mode=mode;updateCameraButton();btn.disabled=mode==='processing'||(mode==='record'&&(!stream||!c.captureStream||!window.MediaRecorder));
 }
 
-function syncPaintButtons(){
- const show=power!=='none'||ARPower.painted;
- $('paintControls').hidden=!show;
- $('paintToggle').hidden=power==='none';
- $('paintToggle').textContent=ARPower.paused?'▶ Draw':'Ⅱ Pause';
-}
-$('paintClear').onclick=()=>{ARPower.clear();syncPaintButtons();};
-$('paintToggle').onclick=()=>{if(ARPower.paused)ARPower.resume();else ARPower.pause();handVideo=-1;syncPaintButtons();};
 function createPicker(){
- const host=$('filters'); host.replaceChildren();syncPaintButtons();
+ const host=$('filters'); host.replaceChildren();
  host.parentElement.hidden=!openKind;
  $('editToggle').hidden=!Object.values(picked).some(x=>x!=='none');
  $('editToggle').setAttribute('aria-pressed',String(editing));
@@ -127,7 +119,7 @@ function createPicker(){
   for(const [id,icon,label] of [['none','⊘','Off'],...ARPower.items]){
    const b=document.createElement('button');b.className='accessory-choice power-choice';b.setAttribute('aria-pressed',String(power===id));b.setAttribute('aria-label',label);b.title=label;
    const glyph=document.createElement('span');glyph.className='power-icon';glyph.textContent=icon;const name=document.createElement('span');name.className='power-name';name.textContent=label;b.append(glyph,name);
-   b.onclick=()=>{power=id;ARPower.resume();handVideo=-1;openKind=null;createPicker();if(id!=='none'&&stream)loadHandModel();};row.append(b);
+   b.onclick=()=>{power=id;ARPower.reset();handVideo=-1;openKind=null;createPicker();if(id!=='none'&&stream)loadHandModel();};row.append(b);
   }
   host.append(row);const close=document.createElement('button');close.className='drawer-close';close.textContent='×';close.setAttribute('aria-label','Close Powers');close.onclick=()=>{openKind=null;createPicker();};host.append(close);return;
  }
@@ -294,11 +286,11 @@ function renderFrame(ts){
   if(picked.crown !== 'none'&&anchors.crown) drawAsset(g, 'crown', anchors.crown);
   if(picked.mask !== 'none'&&anchors.mask) drawAsset(g, 'mask', anchors.mask);
   for(const k of BODY_KINDS)if(picked[k]!=='none')for(const slot of slots(k)){const a=visibleAnchor(slot,ts);if(a)drawAsset(g,k,a,slot);}
-  if(power!=='none'||ARPower.painted)ARPower.draw(g,power,ts);syncPaintButtons();
+  if(power!=='none')ARPower.draw(g,power,ts);
   const pendingBody=BODY_KINDS.some(k=>picked[k]!=='none'&&!slots(k).some(slot=>visibleAnchor(slot,ts)));
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
   const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
-  if((model||faceModel||power!=='none')&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=power!=='none'?(handError?'Hand tracking unavailable. Select the power again to retry.':!handModel?'Loading super powers…':(ARPower.paused?'Drawing paused · tap Draw to continue.':'Open your palm and move to paint · close your fist to stop.')):pendingWing?'Wings: show your head and shoulders for tracking. Preview only.':pendingBody?'Move back a little so the camera can see the selected body parts.':pendingFace?'Preview only — face the camera.':'Camera is on. Drag an accessory or its corner to resize.';
+  if((model||faceModel||power!=='none')&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=power!=='none'?(handError?'Hand tracking unavailable. Select the power again to retry.':!handModel?'Loading super powers…':'Open your palm to charge your power · close your fist to shrink it.'):pendingWing?'Wings: show your head and shoulders for tracking. Preview only.':pendingBody?'Move back a little so the camera can see the selected body parts.':pendingFace?'Preview only — face the camera.':'Camera is on. Drag an accessory or its corner to resize.';
   drawEditor();
 }
 requestAnimationFrame(renderFrame);
@@ -407,14 +399,14 @@ async function toggleCamera(){
 $('flipCamera').onclick = toggleCamera;
 function stop(){
   if(rec?.state === 'recording') finishRecording();
-  ++audioRequest; micPending=false; ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;handModel?.close();handModel=null;handLoad=null;handError=false;handVideo=-1;handTime=-Infinity;ARPower.clear();ARPower.resume();
+  ++audioRequest; micPending=false; ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;handModel?.close();handModel=null;handLoad=null;handError=false;handVideo=-1;handTime=-Infinity;ARPower.reset();
   anchors = {}; bodyScale=0;bodySeen=0;for(const k of Object.keys(seen))delete seen[k]; maskReady = false; lastFaceSeen=-Infinity; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
   setRecordButton(recordMode==='save'||recordMode==='processing'?recordMode:'record'); updatePhotoButton(); updateCameraButton();
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'Camera is off.';
 }
 $('editToggle').onclick=()=>{if(picked[activeKind]==='none')activeKind=Object.keys(picked).find(k=>picked[k]!=='none')||'crown';activeSlot=slots(activeKind).find(k=>boxes[k])||slots(activeKind)[0];editing=!editing;openKind=null;createPicker();};
-$('clearAll').onclick=()=>{power='none';ARPower.clear();editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
+$('clearAll').onclick=()=>{power='none';ARPower.reset();editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
 function updatePhotoButton(){const b=$('save'),label=stream?'Save Photo':'Start Camera';b.disabled=!stream&&$('start').disabled;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=captureIcon('photo')+'<span class="capture-label">'+label+'</span>';}
 $('save').onclick = () => { if(!stream){toggleCamera();return;} const a = document.createElement('a'); a.download = 'ar-accessory-'+Date.now()+'.png'; a.href = c.toDataURL('image/png'); document.body.append(a);a.click();a.remove();notifyDownload(a.download); };
