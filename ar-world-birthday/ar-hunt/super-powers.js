@@ -9,21 +9,22 @@ window.ARPower=(()=>{
  const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x);
  const art={};
  for(const id of [...items.map(x=>x[0]),'spark']){const im=new Image();im.src='assets/powers/'+id+'.webp';art[id]=im;}
- let hands=[],serial=0,sizeScale=1;
+ let hands=[],serial=0,sizeScale=1,fingerSizeScale=1;
  function reset(){hands=[];}
+ function follow(previous,current,span){if(!Number.isFinite(previous))return current;const d=Math.abs(current-previous);return d>span*.025?current:previous+(current-previous)*.65;}
  function resetCharge(){for(const h of hands)h.charge=0;}
  function update(landmarks,point,now){
   const old=hands.slice(),next=[];
   for(const lm of landmarks||[]){
    if(lm.length<21)continue;
-   const p=[0,5,9,13,17].map(i=>point(lm[i])),x=(p[1].x+p[2].x+p[3].x+p[4].x)*.16+p[0].x*.36,y=(p[1].y+p[2].y+p[3].y+p[4].y)*.16+p[0].y*.36;
+   const p=[0,5,9,13,17].map(i=>point(lm[i])),x=(p[1].x+p[2].x+p[3].x+p[4].x)*.125+p[0].x*.5,y=(p[1].y+p[2].y+p[3].y+p[4].y)*.125+p[0].y*.5;
    const w=Math.max(8,Math.hypot(p[1].x-p[4].x,p[1].y-p[4].y),Math.hypot(p[2].x-p[0].x,p[2].y-p[0].y)*.8);
    if(!Number.isFinite(x+y+w))continue;
    const extended=[[5,6,8],[9,10,12],[13,14,16],[17,18,20]].filter(([b,j,t])=>{const a=point(lm[b]),q=point(lm[j]),z=point(lm[t]);return Math.hypot(z.x-a.x,z.y-a.y)>Math.hypot(q.x-a.x,q.y-a.y)*1.45;}).length;
    const open=extended>=2;
    let best=-1,d=w*3;old.forEach((h,i)=>{const z=Math.hypot(x-h.x,y-h.y);if(z<d){d=z;best=i;}});
-   const prev=best>=0?old.splice(best,1)[0]:null,k=.76;
-   next.push({x:prev?prev.x+(x-prev.x)*k:x,y:prev?prev.y+(y-prev.y)*k:y,w:prev?prev.w+(w-prev.w)*.6:w,open,charge:prev?.charge||0,clock:prev?.clock??now,now,tips:[4,8,12,16,20].map((i,j)=>{const a=point(lm[i]),b=point(lm[i-1]),oldTip=prev?.tips?.[j];return {x:oldTip?oldTip.x+(a.x-oldTip.x)*.8:a.x,y:oldTip?oldTip.y+(a.y-oldTip.y)*.8:a.y,angle:Math.atan2(a.y-b.y,a.x-b.x),valid:lm[i].x>=0&&lm[i].x<=1&&lm[i].y>=0&&lm[i].y<=1};}),seed:prev?.seed??++serial});
+   const prev=best>=0?old.splice(best,1)[0]:null;
+   next.push({x:follow(prev?.x,x,w),y:follow(prev?.y,y,w),w:follow(prev?.w,w,w),open,charge:prev?.charge||0,clock:prev?.clock??now,now,tips:[4,8,12,16,20].map((i,j)=>{const a=point(lm[i]),b=point(lm[i-1]),oldTip=prev?.tips?.[j];return {x:follow(oldTip?.x,a.x,w),y:follow(oldTip?.y,a.y,w),angle:Math.atan2(a.y-b.y,a.x-b.x),valid:lm[i].x>=0&&lm[i].x<=1&&lm[i].y>=0&&lm[i].y<=1};}),seed:prev?.seed??++serial});
   }
   hands=next;
  }
@@ -34,7 +35,7 @@ window.ARPower=(()=>{
  function warped(g,im,w,h,t,amp,speed){const n=26,sw=im.naturalWidth,sh=im.naturalHeight;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,u=1-(a+b)*.5,dx=Math.sin(t*speed-u*7)*amp*u*u+Math.sin(t*speed*.53-u*13)*amp*.35*u;g.drawImage(im,0,sh*a,sw,sh*(b-a),-w/2+dx,-h+h*a,w,h*(b-a)+.7);}}
  function particle(g,x,y,r,col,alpha,star){if(star&&ready(art.spark)){g.globalAlpha=alpha;g.drawImage(art.spark,x-r,y-r,r*2,r*2);}else glow(g,x,y,r,col,alpha);}
  function draw(g,id,now){const family=families[id]||id;if(!colors[family])return;const p=colors[family],im=art[id],soft=!!families[id];
-  for(const hand of hands){if(now-hand.now>220)continue;
+  for(const hand of hands){if(now-hand.now>120)continue;
    const dt=clamp(now-hand.clock,0,85);hand.clock=now;hand.charge=clamp(hand.charge+dt*(hand.open?1/2100:-1/420),0,1);const q=ease(hand.charge);
    if(hand.charge<=.002)continue;
    const s=now/1000+hand.seed*.71,base=clamp(hand.w,14,Math.min(g.canvas.width,g.canvas.height)*.23);
@@ -72,16 +73,16 @@ window.ARPower=(()=>{
  function drawFingers(g,id,now){
   if(!fingers.some(a=>a[0]===id))return;
   const palette=['#ff80be','#ffd46f','#8df4ba','#75d9ff','#ba9aff'];
-  for(const h of hands){if(now-h.now>180)continue;for(let i=0;i<h.tips.length;i++){
+  for(const h of hands){if(now-h.now>120)continue;for(let i=0;i<h.tips.length;i++){
    const tip=h.tips[i];if(!tip.valid||!Number.isFinite(tip.x+tip.y))continue;
-   const r=clamp(h.w*.095,2.5,Math.min(g.canvas.width,g.canvas.height)*.017),t=now*.001+i*.7+h.seed*.3;
+   const r=clamp(h.w*.095*fingerSizeScale,2.5,Math.min(g.canvas.width,g.canvas.height)*.017*fingerSizeScale),t=now*.001+i*.7+h.seed*.3;
    g.save();g.translate(tip.x,tip.y);g.rotate(tip.angle+Math.PI/2);
    const im=art[id],pulse=.88+.12*Math.sin(t*3);
    if(id==='lights'){g.globalCompositeOperation='lighter';glow(g,0,0,r*1.4,palette[i],.78);}
-   else if(ready(im)){g.globalAlpha=.88;const size=r*2.5*pulse;g.drawImage(im,-size/2,-size*.92,size,size);}
+   else if(ready(im)){g.globalAlpha=.88;const height=r*2.5*pulse,width=height*im.naturalWidth/im.naturalHeight;g.drawImage(im,-width/2,-height*.98,width,height);}
    else glow(g,0,-r*.5,r*1.3,'#fff2b1',.7);
    g.globalCompositeOperation='lighter';glow(g,Math.sin(t*2)*r*.75,-r*.9,r*.38,'#ffffff',.5);g.restore();
   }}
  }
- return {items,fingers,drawFingers,update,draw,reset,resetCharge,setSize(v){sizeScale=clamp(v,.7,1.25);},get visible(){return hands.length>0;}};
+ return {items,fingers,drawFingers,update,draw,reset,resetCharge,setSize(v){sizeScale=clamp(v,.7,1.25);},setFingerSize(v){fingerSizeScale=clamp(v,.65,1.6);},get visible(){return hands.length>0;}};
 })();

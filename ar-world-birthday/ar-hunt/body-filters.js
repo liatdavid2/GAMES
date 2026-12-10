@@ -89,7 +89,7 @@ function preload(){
 }
 
 function assetImage(kind,id){const im=imgs[kind+'-'+id];if(im&&!im.getAttribute('src')) im.src=im.dataset.src;return im;}
-let powerSize=.8,fingerPower='none',power='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
+let fingerSize=.8,powerSize=.8,fingerPower='none',power='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
 let activeKind='crown', activeSlot='crown', editing=false, openKind=null, drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function syncViewportAspect(){
@@ -116,7 +116,7 @@ function createPicker(){
  
  if(openKind==='power'||openKind==='fingers'){
   const isFinger=openKind==='fingers';
-  if(!isFinger){const sizes=document.createElement('div');sizes.className='style-bar power-sizes';for(const [label,value] of [['Small',.8],['Medium',1],['Large',1.25]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(powerSize===value));b.onclick=()=>{powerSize=value;ARPower.setSize(value);createPicker();};sizes.append(b);}host.append(sizes);}
+  {const sizes=document.createElement('div');sizes.className='style-bar power-sizes';for(const [label,value] of (isFinger?[['Small',.8],['Medium',1.15],['Large',1.6]]:[['Small',.8],['Medium',1],['Large',1.25]])){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String((isFinger?fingerSize:powerSize)===value));b.onclick=()=>{if(isFinger){fingerSize=value;ARPower.setFingerSize(value);}else{powerSize=value;ARPower.setSize(value);}createPicker();};sizes.append(b);}host.append(sizes);}
   const row=document.createElement('div');row.className='accessory-row power-row';
   for(const [id,icon,label] of [['none','⊘','Off'],...(isFinger?ARPower.fingers:ARPower.items)]){
    const b=document.createElement('button');b.className='accessory-choice power-choice';b.setAttribute('aria-pressed',String((isFinger?fingerPower:power)===id));b.setAttribute('aria-label',label);b.title=label;
@@ -241,7 +241,7 @@ function renderFrame(ts){
   g.fillStyle='#21182f';g.fillRect(0,0,c.width,c.height);
   g.save(); if(facing==='user'){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,frame.x,frame.y,frame.w,frame.h);g.restore();
 
-  if((power!=='none'||fingerPower!=='none')&&handModel&&v.currentTime!==handVideo&&ts-handTime>=45){
+  if((power!=='none'||fingerPower!=='none')&&handModel&&v.currentTime!==handVideo&&ts-handTime>=0){
     handVideo=v.currentTime;handTime=ts;
     try{ARPower.update(handModel.detectForVideo(v,ts).landmarks,point,ts);}catch(err){ARPower.reset();console.warn(err);}
   }
@@ -427,7 +427,7 @@ $('record').onclick=async()=>{
 
 updatePhotoButton();
 preload();
-ARPower.setSize(powerSize);
+ARPower.setSize(powerSize);ARPower.setFingerSize(fingerSize);
 createPicker();
 setRecordButton('record');
 
