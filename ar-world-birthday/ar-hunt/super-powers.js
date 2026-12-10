@@ -1,88 +1,67 @@
-/* Hand-anchored cinematic effects. Transparent art, animated deformation and particles.
-   No accumulated drawing: each frame is composited straight into the camera canvas. */
+/* Local-only fingertip VFX. Each effect originates at the current distal landmark. */
 window.ARPower=(()=>{
- const items=[['fire','🔥','Fire'],['ice','❄️','Ice'],['lightning','⚡','Lightning'],['rainbow','🌈','Rainbow'],['galaxy','🌌','Galaxy'],['nature','🌿','Nature'],['water','💧','Water']];
- items.push(['phoenix','🔥','Fire Phoenix'],['ice-rose','❄️','Ice Rose'],['butterflies','🦋','Butterfly Magic'],['bubbles','🫧','Magic Bubbles'],['moon','🌙','Moon Magic'],['petals','🌸','Flower Storm'],['fireworks','🎆','Magic Fireworks'],['aurora','🌌','Aurora'],['heart','💗','Crystal Heart'],['dragon','🐉','Magic Dragon'],['soft-fire','🔥','Soft Fire'],['snow','❄️','Snow Magic'],['crystal-bloom','💎','Crystal Bloom'],['water-pearls','💧','Water Pearls'],['water-ribbon','🌊','Water Ribbon'],['soft-lightning','⚡','Soft Lightning'],['pastel-rainbow','🌈','Pastel Rainbow'],['stardust','✨','Stardust Galaxy'],['spring','🌸','Spring Magic'],['crystal-butterfly','🦋','Crystal Butterfly']);
- const fingers=[['spark','✨','Stardust'],['snow','❄️','Ice Tips'],['crystal-butterfly','🦋','Butterfly Tips'],['lights','🌈','Color Lights'],['crystal-bloom','🌸','Flower Tips'],['soft-fire','🔥','Tiny Flames']];
- const families={phoenix:'fire','ice-rose':'ice',butterflies:'rainbow',bubbles:'water',moon:'galaxy',petals:'nature',fireworks:'fire',aurora:'rainbow',heart:'rainbow',dragon:'fire','soft-fire':'fire',snow:'ice','crystal-bloom':'ice','water-pearls':'water','water-ribbon':'water','soft-lightning':'lightning','pastel-rainbow':'rainbow',stardust:'galaxy',spring:'nature','crystal-butterfly':'rainbow'};
- const colors={fire:['#ffb242','#ff6418','#fff2b1'],ice:['#9bdfff','#4ca9ff','#f2ffff'],lightning:['#a9bdff','#735dff','#ffffff'],rainbow:['#ff68bd','#ffb94f','#75efab','#67d4ff','#ba8bff'],galaxy:['#a280ff','#ed69ff','#77cfff'],nature:['#a9ef74','#48d67a','#fff5ca'],water:['#62deff','#279aff','#e8ffff']};
- const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x);
- const art={};
- for(const id of [...items.map(x=>x[0]),'spark']){const im=new Image();im.src='assets/powers/'+id+'.webp';art[id]=im;}
- let hands=[],serial=0,sizeScale=1,fingerSizeScale=1;
+ const fingers=[['lightning','⚡','Lightning'],['ice','❄️','Ice Spikes'],['fire','🔥','Fire'],['water','💧','Water Jets'],['rainbow','🌈','Rainbow'],['nature','🌿','Magic Vines'],['galaxy','🌌','Galaxy'],['energy','✨','Energy Beams'],['crystal-butterfly','🦋','Butterflies'],['spring','🌸','Flowers'],['gems','💎','Crystal Gems'],['stars','⭐','Rainbow Stars'],['water-pearls','🫧','Water Pearls'],['snow','❄️','Snowflakes'],['spark','✨','Stardust'],['lights','🌈','Color Lights']];
+ const jets=new Set(fingers.slice(0,8).map(x=>x[0])),art={},palette=['#ff79b8','#ffc655','#83ec91','#56d9ff','#b28aff'];
+ const colors={lightning:'#b28aff',ice:'#9ceaff',fire:'#ff9a22',water:'#54deff',rainbow:'#ff8acb',nature:'#a6ec65',galaxy:'#b18aff',energy:'#ffd68a'};
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),tau=Math.PI*2;
+ for(const [id] of fingers)if(!['energy','gems','stars','lights'].includes(id)){const im=new Image();im.src='assets/powers/'+id+'.webp';art[id]=im;}
+ let hands=[],size=1.2,serial=0;
  function reset(){hands=[];}
- function follow(previous,current,span){if(!Number.isFinite(previous))return current;const d=Math.abs(current-previous);return d>span*.025?current:previous+(current-previous)*.65;}
- function resetCharge(){for(const h of hands)h.charge=0;}
+ function resetCharge(){for(const h of hands)for(const t of h.tips)t.start=h.now;}
  function update(landmarks,point,now){
   const old=hands.slice(),next=[];
   for(const lm of landmarks||[]){
-   if(lm.length<21)continue;
-   const p=[0,5,9,13,17].map(i=>point(lm[i])),x=(p[1].x+p[2].x+p[3].x+p[4].x)*.125+p[0].x*.5,y=(p[1].y+p[2].y+p[3].y+p[4].y)*.125+p[0].y*.5;
-   const w=Math.max(8,Math.hypot(p[1].x-p[4].x,p[1].y-p[4].y),Math.hypot(p[2].x-p[0].x,p[2].y-p[0].y)*.8);
-   if(!Number.isFinite(x+y+w))continue;
-   const extended=[[5,6,8],[9,10,12],[13,14,16],[17,18,20]].filter(([b,j,t])=>{const a=point(lm[b]),q=point(lm[j]),z=point(lm[t]);return Math.hypot(z.x-a.x,z.y-a.y)>Math.hypot(q.x-a.x,q.y-a.y)*1.45;}).length;
-   const open=extended>=2;
-   let best=-1,d=w*3;old.forEach((h,i)=>{const z=Math.hypot(x-h.x,y-h.y);if(z<d){d=z;best=i;}});
+   if(lm.length<21)continue;const q=lm.map(point),p=q[9],w=Math.max(8,Math.hypot(q[5].x-q[17].x,q[5].y-q[17].y),Math.hypot(q[0].x-p.x,q[0].y-p.y)*.8);
+   if(!Number.isFinite(p.x+p.y+w))continue;
+   let best=-1,d=w*3;old.forEach((h,i)=>{const z=Math.hypot(p.x-h.x,p.y-h.y);if(z<d){d=z;best=i;}});
    const prev=best>=0?old.splice(best,1)[0]:null;
-   next.push({x:follow(prev?.x,x,w),y:follow(prev?.y,y,w),w:follow(prev?.w,w,w),open,charge:prev?.charge||0,clock:prev?.clock??now,now,tips:[4,8,12,16,20].map((i,j)=>{const a=point(lm[i]),b=point(lm[i-1]),oldTip=prev?.tips?.[j];return {x:follow(oldTip?.x,a.x,w),y:follow(oldTip?.y,a.y,w),angle:Math.atan2(a.y-b.y,a.x-b.x),valid:lm[i].x>=0&&lm[i].x<=1&&lm[i].y>=0&&lm[i].y<=1};}),seed:prev?.seed??++serial});
-  }
-  hands=next;
+   const tips=[4,8,12,16,20].map((i,j)=>{
+    const a=q[i],b=q[i-1],c=q[i-2],len=Math.hypot(a.x-b.x,a.y-b.y),prior=prev?.tips[j];
+    const valid=Number.isFinite(a.x+a.y+b.x+b.y)&&lm[i].x>=0&&lm[i].x<=1&&lm[i].y>=0&&lm[i].y<=1&&len>1;
+    const dot=((a.x-b.x)*(b.x-c.x)+(a.y-b.y)*(b.y-c.y))/Math.max(1,len*Math.hypot(b.x-c.x,b.y-c.y));
+    const extended=dot>-.15;
+    return {x:a.x,y:a.y,angle:Math.atan2(a.y-b.y,a.x-b.x),valid,extended,start:valid&&extended&&prior?.valid&&prior.extended?prior.start:now,len};
+   });
+   next.push({x:p.x,y:p.y,w,now,tips,seed:prev?.seed??++serial});
+  }hands=next;
  }
- function glow(g,x,y,r,color,alpha){if(r<.5)return;const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'#fff');grad.addColorStop(.14,color);grad.addColorStop(.45,color+'66');grad.addColorStop(1,color+'00');g.globalAlpha=alpha;g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);}
+ function glow(g,x,y,r,c,a){if(r<.5)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.18,c);gr.addColorStop(.48,c+'66');gr.addColorStop(1,c+'00');g.globalAlpha=a;g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+ function line(g,points,c,w,a){g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}
  function ready(im){return im?.complete&&im.naturalWidth>0;}
- // Horizontal strips share the same base, but travel in a wave toward the tip.
- // This produces flowing flames, ribbons and water rather than a rigid scaling animation.
- function warped(g,im,w,h,t,amp,speed){const n=26,sw=im.naturalWidth,sh=im.naturalHeight;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,u=1-(a+b)*.5,dx=Math.sin(t*speed-u*7)*amp*u*u+Math.sin(t*speed*.53-u*13)*amp*.35*u;g.drawImage(im,0,sh*a,sw,sh*(b-a),-w/2+dx,-h+h*a,w,h*(b-a)+.7);}}
- function particle(g,x,y,r,col,alpha,star){if(star&&ready(art.spark)){g.globalAlpha=alpha;g.drawImage(art.spark,x-r,y-r,r*2,r*2);}else glow(g,x,y,r,col,alpha);}
- function draw(g,id,now){const family=families[id]||id;if(!colors[family])return;const p=colors[family],im=art[id],soft=!!families[id];
-  for(const hand of hands){if(now-hand.now>120)continue;
-   const dt=clamp(now-hand.clock,0,85);hand.clock=now;hand.charge=clamp(hand.charge+dt*(hand.open?1/2100:-1/420),0,1);const q=ease(hand.charge);
-   if(hand.charge<=.002)continue;
-   const s=now/1000+hand.seed*.71,base=clamp(hand.w,14,Math.min(g.canvas.width,g.canvas.height)*.23);
-   const height=Math.min(Math.min(g.canvas.width,g.canvas.height)*(soft?.23:.30)*sizeScale,base*(.15+q*(soft?1.65:2.1))*sizeScale),fade=clamp(hand.charge*7,0,1);
-   const width=ready(im)?height*im.naturalWidth/im.naturalHeight:height*.65;
-   g.save();g.translate(hand.x,hand.y);g.lineCap='round';g.lineJoin='round';
-   g.globalCompositeOperation='lighter';glow(g,0,0,Math.max(3,base*(.08+q*.32)),p[0],fade*.30);
-   g.globalCompositeOperation='source-over';g.globalAlpha=fade*.88;
-   if(ready(im)){
-    if(['fire','water','rainbow','nature'].includes(family)&&!['heart','butterflies','crystal-butterfly','spring','petals','dragon'].includes(id)){
-     const amp=width*(id==='fire'?.12:id==='water'?.08:.045);warped(g,im,width,height,s,amp,id==='fire'?5.6:2.8);
-    }else if(family==='ice'){
-     // A cluster grows upward from the palm; its crystal facets remain crisp.
-     g.drawImage(im,-width/2,-height,width,height);
-     g.save();g.globalCompositeOperation='screen';const shimmer=(Math.sin(s*2.4)+1)/2;glow(g,width*.12,-height*.64,height*.10,'#b7edff',shimmer*.44*fade);g.restore();
-    }else if(family==='galaxy'){
-     g.save();g.translate(0,-height*.48);g.rotate(Math.sin(s*.55)*.16);g.drawImage(im,-width/2,-height*.52,width,height);g.restore();
-    }else{
-     warped(g,im,width,height,s,width*.025,7);
-    }
-   }else{g.globalCompositeOperation='lighter';glow(g,0,-height*.4,height*.42,p[0],fade*.8);}
-   g.globalCompositeOperation='lighter';
-   const count=4+Math.floor(q*7);
-   for(let i=0;i<count;i++){
-    const u=(s*(.45+(i%4)*.13)+i*.6180339)%1,a=i*2.399+s*(id==='galaxy'?1.9:1.1),env=Math.sin(Math.PI*u);
-    const x=Math.sin(a+u*3)*width*(.20+u*.44),y=-height*(.08+u*.96);
-    const r=Math.max(1.2,base*(.026+(i%3)*.015))*(.55+q);
-    particle(g,x,y,r,p[i%p.length],fade*env*.6,id==='rainbow'||id==='galaxy'||id==='nature');
-   }
-   // Animated, thin branching arcs travel upward over the detailed lightning sprite.
-   if(id==='lightning'&&q>.12){for(let j=0;j<3;j++){g.globalAlpha=fade*.68;g.strokeStyle=p[j];g.lineWidth=Math.max(.7,base*.018);g.beginPath();g.moveTo(0,0);for(let i=1;i<=7;i++)g.lineTo(Math.sin(i*2.8+j+s*7)*width*.28*i/7,-height*i/7);g.stroke();}}
-   g.restore();
-  }
- }
+ function stream(g,im,w,h,t,amp){const n=12;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,u=1-(a+b)/2,dx=Math.sin(t-u*7)*amp*u*u;g.drawImage(im,0,im.naturalHeight*a,im.naturalWidth,im.naturalHeight*(b-a),-w/2+dx,-h+h*a,w,h*(b-a)+.5);}}
+ function bolt(g,h,w,t){for(let k=0;k<3;k++){const pts=[[0,0]];for(let j=1;j<=7;j++)pts.push([Math.sin(j*2.8+k*2+t*5)*w*j/7,-h*j/7]);line(g,pts,'#8855ff',Math.max(2,w*.22),.35);line(g,pts,'#e4baff',Math.max(1,w*.07),.9);line(g,pts,'#fff',Math.max(.6,w*.025),.95);}}
+ function star(g,r,col,t){g.save();g.rotate(t*.35);g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.43:r;const x=Math.cos(a)*d,y=Math.sin(a)*d;i?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();g.globalAlpha=.95;g.fillStyle=col;g.fill();g.strokeStyle='#ffffff';g.lineWidth=Math.max(.8,r*.08);g.stroke();g.restore();}
+ function gem(g,r,col){g.globalAlpha=.95;g.fillStyle=col;g.beginPath();g.moveTo(0,-r);g.lineTo(r*.9,-r*.3);g.lineTo(r*.55,r*.45);g.lineTo(0,r);g.lineTo(-r*.55,r*.45);g.lineTo(-r*.9,-r*.3);g.closePath();g.fill();line(g,[[0,-r],[r*.35,-r*.3],[0,r],[-r*.35,-r*.3],[0,-r]],'#fff',Math.max(.7,r*.06),.85);line(g,[[-r*.9,-r*.3],[r*.9,-r*.3]],'#fff',Math.max(.7,r*.05),.8);}
  function drawFingers(g,id,now){
   if(!fingers.some(a=>a[0]===id))return;
-  const palette=['#ff80be','#ffd46f','#8df4ba','#75d9ff','#ba9aff'];
-  for(const h of hands){if(now-h.now>120)continue;for(let i=0;i<h.tips.length;i++){
-   const tip=h.tips[i];if(!tip.valid||!Number.isFinite(tip.x+tip.y))continue;
-   const r=clamp(h.w*.095*fingerSizeScale,2.5,Math.min(g.canvas.width,g.canvas.height)*.017*fingerSizeScale),t=now*.001+i*.7+h.seed*.3;
-   g.save();g.translate(tip.x,tip.y);g.rotate(tip.angle+Math.PI/2);
-   const im=art[id],pulse=.88+.12*Math.sin(t*3);
-   if(id==='lights'){g.globalCompositeOperation='lighter';glow(g,0,0,r*1.4,palette[i],.78);}
-   else if(ready(im)){g.globalAlpha=.88;const height=r*2.5*pulse,width=height*im.naturalWidth/im.naturalHeight;g.drawImage(im,-width/2,-height*.98,width,height);}
-   else glow(g,0,-r*.5,r*1.3,'#fff2b1',.7);
-   g.globalCompositeOperation='lighter';glow(g,Math.sin(t*2)*r*.75,-r*.9,r*.38,'#ffffff',.5);g.restore();
-  }}
+  for(const h of hands){if(now-h.now>120)continue;
+   for(let i=0;i<h.tips.length;i++){
+    const tip=h.tips[i];if(!tip.valid)continue;const jet=jets.has(id);if(jet&&!tip.extended)continue;
+    const t=now*.001+i*.73+h.seed*.37,q=clamp((now-tip.start)/1400,0,1),growth=.12+.88*q*q*(3-2*q);
+    const base=clamp(h.w*.36*size,7,Math.min(g.canvas.width,g.canvas.height)*.085*size),height=jet?base*2.1*growth:base*.95,im=art[id],col=colors[id]||palette[i];
+    g.save();g.translate(tip.x,tip.y);g.rotate(tip.angle+Math.PI/2);g.lineCap='round';g.lineJoin='round';
+    g.globalCompositeOperation='lighter';glow(g,0,0,Math.max(2,base*.25),col,.65);
+    if(jet){
+     g.globalAlpha=.95;g.globalCompositeOperation='source-over';
+     if(id==='lightning'){if(ready(im))stream(g,im,base*.95*growth,height,t*3,base*.07);g.globalCompositeOperation='lighter';bolt(g,height,base*.48*growth,t);}
+     else if(id==='energy'){g.globalCompositeOperation='lighter';line(g,[[0,0],[0,-height]],'#b28aff',base*.17,.35);line(g,[[0,0],[0,-height]],'#ffe6a2',base*.07,.95);for(let k=1;k<=3;k++){g.globalAlpha=.75;g.strokeStyle='#ffd68a';g.lineWidth=Math.max(.8,base*.028);g.beginPath();g.ellipse(0,-height*k/4,base*.24,base*.09,Math.sin(t+k)*.4,0,tau);g.stroke();}}
+     else if(ready(im)){
+      const width=Math.min(base*1.05*growth,height*im.naturalWidth/im.naturalHeight);
+      if(id==='ice')g.drawImage(im,-width/2,-height,width,height);
+      else if(id==='galaxy'){g.translate(0,-height*.57);g.rotate(t*.45);g.drawImage(im,-width/2,-height*.43,width,height*.86);g.rotate(-t*.45);g.translate(0,height*.57);}
+      else stream(g,im,width,height,t*(id==='fire'?5:3),width*.11);
+     }
+     g.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const u=(t*.8+k/3)%1;glow(g,Math.sin(t*2+k)*base*.23*u,-height*u,Math.max(1,base*.045),col,Math.sin(Math.PI*u)*.85);}
+    }else{
+     g.translate(0,-height*.47);
+     if(id==='lights')glow(g,0,0,height*.55,palette[i],.85);
+     else if(id==='stars')star(g,height*.49,palette[i],t);
+     else if(id==='gems')gem(g,height*.48,palette[i]);
+     else if(ready(im)){g.globalCompositeOperation='source-over';g.globalAlpha=.94;const w=height*im.naturalWidth/im.naturalHeight*(id==='crystal-butterfly'?.72+.28*Math.cos(t*5)**2:1);g.drawImage(im,-w/2,-height/2,w,height);}
+     g.globalCompositeOperation='lighter';glow(g,Math.sin(t*2)*height*.4,-height*.3,height*.09,'#ffffff',.7);
+    }g.restore();
+   }
+  }
  }
- return {items,fingers,drawFingers,update,draw,reset,resetCharge,setSize(v){sizeScale=clamp(v,.7,1.25);},setFingerSize(v){fingerSizeScale=clamp(v,.65,1.6);},get visible(){return hands.length>0;}};
+ return {fingers,update,drawFingers,reset,resetCharge,setFingerSize(v){size=clamp(v,.75,1.75);},get visible(){return hands.length>0;}};
 })();

@@ -89,7 +89,7 @@ function preload(){
 }
 
 function assetImage(kind,id){const im=imgs[kind+'-'+id];if(im&&!im.getAttribute('src')) im.src=im.dataset.src;return im;}
-let fingerSize=.8,powerSize=.8,fingerPower='none',power='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
+let fingerSize=1.2,fingerPower='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
 let activeKind='crown', activeSlot='crown', editing=false, openKind=null, drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function syncViewportAspect(){
@@ -109,19 +109,18 @@ function createPicker(){
  $('editToggle').hidden=!Object.values(picked).some(x=>x!=='none');
  $('editToggle').setAttribute('aria-pressed',String(editing));
  const tabs=$('categoryTabs'), scroll=tabs.scrollLeft, scrollY=tabs.scrollTop; tabs.replaceChildren();
- for(const kind of ['power','fingers','crown','mask','hat','wing','ear',...BODY_KINDS]){const meta=kind==='power'?{label:'⚡ Super Powers',items:ARPower.items}:kind==='fingers'?{label:'✨ Magic Fingers',items:ARPower.fingers}:META[kind];if(!meta.items.length)continue;
-  const b=document.createElement('button'); b.innerHTML='<span class="cat-icon">'+meta.label.split(' ')[0]+'</span><span class="cat-name">'+({power:'Powers',fingers:'Fingers',crown:window.ARWorld?.id==='sports'?'Headbands':'Crowns',mask:'Masks',hat:'Hats',wing:'Wings',ear:'Ears',chest:'Chest',belt:'Belts',wrist:'Bracelets',knee:'Knee Pads',shoulder:'Shoulders',shoe:'Shoes'}[kind])+'</span>'; b.title=meta.label; if((kind==='power'&&power!=='none')||(kind==='fingers'&&fingerPower!=='none'))b.classList.add('power-active'); b.setAttribute('aria-label',meta.label); b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{if(kind!=='power'&&kind!=='fingers'){activeKind=kind;activeSlot=slots(kind)[0];}editing=false;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
+ for(const kind of ['fingers','crown','mask','hat','wing','ear',...BODY_KINDS]){const meta=kind==='fingers'?{label:'✨ Magic Fingers',items:ARPower.fingers}:META[kind];if(!meta.items.length)continue;
+  const b=document.createElement('button'); b.innerHTML='<span class="cat-icon">'+meta.label.split(' ')[0]+'</span><span class="cat-name">'+({fingers:'Fingers',crown:window.ARWorld?.id==='sports'?'Headbands':'Crowns',mask:'Masks',hat:'Hats',wing:'Wings',ear:'Ears',chest:'Chest',belt:'Belts',wrist:'Bracelets',knee:'Knee Pads',shoulder:'Shoulders',shoe:'Shoes'}[kind])+'</span>'; b.title=meta.label; if(kind==='fingers'&&fingerPower!=='none')b.classList.add('power-active'); b.setAttribute('aria-label',meta.label); b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{if(kind!=='fingers'){activeKind=kind;activeSlot=slots(kind)[0];}editing=false;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
  }
  tabs.scrollLeft=scroll;tabs.scrollTop=scrollY;
  
- if(openKind==='power'||openKind==='fingers'){
-  const isFinger=openKind==='fingers';
-  {const sizes=document.createElement('div');sizes.className='style-bar power-sizes';for(const [label,value] of (isFinger?[['Small',.8],['Medium',1.15],['Large',1.6]]:[['Small',.8],['Medium',1],['Large',1.25]])){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String((isFinger?fingerSize:powerSize)===value));b.onclick=()=>{if(isFinger){fingerSize=value;ARPower.setFingerSize(value);}else{powerSize=value;ARPower.setSize(value);}createPicker();};sizes.append(b);}host.append(sizes);}
+ if(openKind==='fingers'){
+  {const sizes=document.createElement('div');sizes.className='style-bar power-sizes';for(const [label,value] of [['Small',.8],['Medium',1.2],['Large',1.75]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(fingerSize===value));b.onclick=()=>{fingerSize=value;ARPower.setFingerSize(value);createPicker();};sizes.append(b);}host.append(sizes);}
   const row=document.createElement('div');row.className='accessory-row power-row';
-  for(const [id,icon,label] of [['none','⊘','Off'],...(isFinger?ARPower.fingers:ARPower.items)]){
-   const b=document.createElement('button');b.className='accessory-choice power-choice';b.setAttribute('aria-pressed',String((isFinger?fingerPower:power)===id));b.setAttribute('aria-label',label);b.title=label;
-   const glyph=document.createElement('span');glyph.className='power-icon';glyph.textContent=icon;const name=document.createElement('span');name.className='power-name';name.textContent=label;if(id!=='none'&&id!=='lights'){const im=document.createElement('img');im.src='assets/powers/'+id+'.webp';im.alt='';b.append(im,name);}else b.append(glyph,name);
-   b.onclick=()=>{if(isFinger)fingerPower=id;else{power=id;ARPower.resetCharge();}handVideo=-1;openKind=null;createPicker();if(id!=='none'&&stream)loadHandModel();};row.append(b);
+  for(const [id,icon,label] of [['none','⊘','Off'],...ARPower.fingers]){
+   const b=document.createElement('button');b.className='accessory-choice power-choice';b.setAttribute('aria-pressed',String(fingerPower===id));b.setAttribute('aria-label',label);b.title=label;
+   const glyph=document.createElement('span');glyph.className='power-icon';glyph.textContent=icon;const name=document.createElement('span');name.className='power-name';name.textContent=label;if(!['none','lights','energy','gems','stars'].includes(id)){const im=document.createElement('img');im.src='assets/powers/'+id+'.webp';im.alt='';b.append(im,name);}else b.append(glyph,name);
+   b.onclick=()=>{fingerPower=id;ARPower.resetCharge();handVideo=-1;openKind=null;createPicker();if(id!=='none'&&stream)loadHandModel();};row.append(b);
   }
   host.append(row);const close=document.createElement('button');close.className='drawer-close';close.textContent='×';close.setAttribute('aria-label','Close Powers');close.onclick=()=>{openKind=null;createPicker();};host.append(close);return;
  }
@@ -241,7 +240,7 @@ function renderFrame(ts){
   g.fillStyle='#21182f';g.fillRect(0,0,c.width,c.height);
   g.save(); if(facing==='user'){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,frame.x,frame.y,frame.w,frame.h);g.restore();
 
-  if((power!=='none'||fingerPower!=='none')&&handModel&&v.currentTime!==handVideo&&ts-handTime>=0){
+  if((fingerPower!=='none')&&handModel&&v.currentTime!==handVideo&&ts-handTime>=0){
     handVideo=v.currentTime;handTime=ts;
     try{ARPower.update(handModel.detectForVideo(v,ts).landmarks,point,ts);}catch(err){ARPower.reset();console.warn(err);}
   }
@@ -288,11 +287,11 @@ function renderFrame(ts){
   if(picked.crown !== 'none'&&anchors.crown) drawAsset(g, 'crown', anchors.crown);
   if(picked.mask !== 'none'&&anchors.mask) drawAsset(g, 'mask', anchors.mask);
   for(const k of BODY_KINDS)if(picked[k]!=='none')for(const slot of slots(k)){const a=visibleAnchor(slot,ts);if(a)drawAsset(g,k,a,slot);}
-  if(power!=='none')ARPower.draw(g,power,ts);if(fingerPower!=='none')ARPower.drawFingers(g,fingerPower,ts);
+  if(fingerPower!=='none')ARPower.drawFingers(g,fingerPower,ts);
   const pendingBody=BODY_KINDS.some(k=>picked[k]!=='none'&&!slots(k).some(slot=>visibleAnchor(slot,ts)));
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
   const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
-  if((model||faceModel||power!=='none'||fingerPower!=='none')&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=(power!=='none'||fingerPower!=='none')?(handError?'Hand tracking unavailable. Select the power again to retry.':!handModel?'Loading super powers…':(power!=='none'?'Open your palm to charge your power · close your fist to shrink it.':'Show your fingers to activate their magic.')):pendingWing?'Wings: show your head and shoulders for tracking. Preview only.':pendingBody?'Move back a little so the camera can see the selected body parts.':pendingFace?'Preview only — face the camera.':'Camera is on. Drag an accessory or its corner to resize.';
+  if((model||faceModel||fingerPower!=='none')&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=(fingerPower!=='none')?(handError?'Hand tracking unavailable. Select the power again to retry.':!handModel?'Loading Magic Fingers…':'Extend your fingers to grow the magic.'):pendingWing?'Wings: show your head and shoulders for tracking. Preview only.':pendingBody?'Move back a little so the camera can see the selected body parts.':pendingFace?'Preview only — face the camera.':'Camera is on. Drag an accessory or its corner to resize.';
   drawEditor();
 }
 requestAnimationFrame(renderFrame);
@@ -315,7 +314,7 @@ async function openCamera(){
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:facing==='user'?{ideal:'user'}:{exact:'environment'}, width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},...(matchMedia('(max-width:800px) and (orientation:portrait)').matches?{resizeMode:{ideal:'none'}}:{}) }, audio:false });
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
-    stream = st; v.srcObject = st; await v.play();if(power!=='none'||fingerPower!=='none')loadHandModel();
+    stream = st; v.srcObject = st; await v.play();if(fingerPower!=='none')loadHandModel();
     if(matchMedia('(max-width:800px)').matches){
       const track=st.getVideoTracks()[0], zoom=track?.getCapabilities?.().zoom;
       if(zoom && Number.isFinite(zoom.min)){try{await track.applyConstraints({advanced:[{zoom:zoom.min}]});}catch(err){console.debug('Minimum camera zoom unavailable',err);}}
@@ -408,7 +407,7 @@ function stop(){
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'Camera is off.';
 }
 $('editToggle').onclick=()=>{if(picked[activeKind]==='none')activeKind=Object.keys(picked).find(k=>picked[k]!=='none')||'crown';activeSlot=slots(activeKind).find(k=>boxes[k])||slots(activeKind)[0];editing=!editing;openKind=null;createPicker();};
-$('clearAll').onclick=()=>{power='none';fingerPower='none';ARPower.reset();editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
+$('clearAll').onclick=()=>{fingerPower='none';ARPower.reset();editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
 function updatePhotoButton(){const b=$('save'),label=stream?'Save Photo':'Start Camera';b.disabled=!stream&&$('start').disabled;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=captureIcon('photo')+'<span class="capture-label">'+label+'</span>';}
 $('save').onclick = () => { if(!stream){toggleCamera();return;} const a = document.createElement('a'); a.download = 'ar-accessory-'+Date.now()+'.png'; a.href = c.toDataURL('image/png'); document.body.append(a);a.click();a.remove();notifyDownload(a.download); };
@@ -427,7 +426,7 @@ $('record').onclick=async()=>{
 
 updatePhotoButton();
 preload();
-ARPower.setSize(powerSize);ARPower.setFingerSize(fingerSize);
+ARPower.setFingerSize(fingerSize);
 createPicker();
 setRecordButton('record');
 
