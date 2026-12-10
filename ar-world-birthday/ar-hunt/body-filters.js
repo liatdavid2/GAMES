@@ -89,6 +89,7 @@ function preload(){
 }
 
 function assetImage(kind,id){const im=imgs[kind+'-'+id];if(im&&!im.getAttribute('src')) im.src=im.dataset.src;return im;}
+let power='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
 let activeKind='crown', activeSlot='crown', editing=false, openKind=null, drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function syncViewportAspect(){
@@ -108,11 +109,20 @@ function createPicker(){
  $('editToggle').hidden=!Object.values(picked).some(x=>x!=='none');
  $('editToggle').setAttribute('aria-pressed',String(editing));
  const tabs=$('categoryTabs'), scroll=tabs.scrollLeft, scrollY=tabs.scrollTop; tabs.replaceChildren();
- for(const kind of ['crown','mask','hat','wing','ear',...BODY_KINDS]){const meta=META[kind];if(!meta.items.length)continue;
-  const b=document.createElement('button'); b.innerHTML='<span class="cat-icon">'+meta.label.split(' ')[0]+'</span><span class="cat-name">'+({crown:window.ARWorld?.id==='sports'?'Headbands':'Crowns',mask:'Masks',hat:'Hats',wing:'Wings',ear:'Ears',chest:'Chest',belt:'Belts',wrist:'Bracelets',knee:'Knee Pads',shoulder:'Shoulders',shoe:'Shoes'}[kind])+'</span>'; b.title=meta.label; b.setAttribute('aria-label',meta.label); b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{activeKind=kind;activeSlot=slots(kind)[0];editing=false;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
+ for(const kind of ['power','crown','mask','hat','wing','ear',...BODY_KINDS]){const meta=kind==='power'?{label:'⚡ Super Powers',items:ARPower.items}:META[kind];if(!meta.items.length)continue;
+  const b=document.createElement('button'); b.innerHTML='<span class="cat-icon">'+meta.label.split(' ')[0]+'</span><span class="cat-name">'+({power:'Powers',crown:window.ARWorld?.id==='sports'?'Headbands':'Crowns',mask:'Masks',hat:'Hats',wing:'Wings',ear:'Ears',chest:'Chest',belt:'Belts',wrist:'Bracelets',knee:'Knee Pads',shoulder:'Shoulders',shoe:'Shoes'}[kind])+'</span>'; b.title=meta.label; if(kind==='power'&&power!=='none')b.classList.add('power-active'); b.setAttribute('aria-label',meta.label); b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{if(kind!=='power'){activeKind=kind;activeSlot=slots(kind)[0];}editing=false;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
  }
  tabs.scrollLeft=scroll;tabs.scrollTop=scrollY;
  
+ if(openKind==='power'){
+  const row=document.createElement('div');row.className='accessory-row power-row';
+  for(const [id,icon,label] of [['none','⊘','Off'],...ARPower.items]){
+   const b=document.createElement('button');b.className='accessory-choice power-choice';b.setAttribute('aria-pressed',String(power===id));b.setAttribute('aria-label',label);b.title=label;
+   const glyph=document.createElement('span');glyph.className='power-icon';glyph.textContent=icon;const name=document.createElement('span');name.className='power-name';name.textContent=label;b.append(glyph,name);
+   b.onclick=()=>{power=id;ARPower.reset();handVideo=-1;openKind=null;createPicker();if(id!=='none'&&stream)loadHandModel();};row.append(b);
+  }
+  host.append(row);const close=document.createElement('button');close.className='drawer-close';close.textContent='×';close.setAttribute('aria-label','Close Powers');close.onclick=()=>{openKind=null;createPicker();};host.append(close);return;
+ }
  if(openKind){const kind=openKind, row=document.createElement('div'); row.className='accessory-row'; const title=document.createElement('h2');title.className='gallery-title';title.textContent=META[kind].label;host.append(title);const fx=document.createElement('button');fx.className='magic-toggle';fx.textContent=window.ARMagic?.enabled?'✨ Effects On':'✨ Effects Off';fx.setAttribute('aria-pressed',String(window.ARMagic?.enabled));fx.onclick=()=>{window.ARMagic?.setEnabled(!window.ARMagic.enabled);fx.textContent=window.ARMagic.enabled?'✨ Effects On':'✨ Effects Off';fx.setAttribute('aria-pressed',String(window.ARMagic.enabled));};host.append(fx);
  let items=META[kind].items;
  if(!window.ARWorld&&BODY_KINDS.includes(kind)){const styleBar=document.createElement('div');styleBar.className='style-bar';styleBar.setAttribute('aria-label','Accessory Style');for(const [key,label] of STYLES){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(styleFilter===key));b.onclick=()=>{styleFilter=key;createPicker();};styleBar.append(b);}host.append(styleBar);requestAnimationFrame(()=>styleBar.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}));if(styleFilter==='classic')items=items.filter(e=>!COLLECTIONS[kind].includes(e));else if(styleFilter!=='all')items=items.filter(e=>e.startsWith(styleFilter+'-'));}
@@ -229,6 +239,10 @@ function renderFrame(ts){
   g.fillStyle='#21182f';g.fillRect(0,0,c.width,c.height);
   g.save(); if(facing==='user'){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,frame.x,frame.y,frame.w,frame.h);g.restore();
 
+  if(power!=='none'&&handModel&&v.currentTime!==handVideo&&ts-handTime>=45){
+    handVideo=v.currentTime;handTime=ts;
+    try{ARPower.update(handModel.detectForVideo(v,ts).landmarks,point,ts);}catch(err){ARPower.reset();console.warn(err);}
+  }
   if(v.currentTime !== last){
     last = v.currentTime;
     try {
@@ -272,21 +286,34 @@ function renderFrame(ts){
   if(picked.crown !== 'none'&&anchors.crown) drawAsset(g, 'crown', anchors.crown);
   if(picked.mask !== 'none'&&anchors.mask) drawAsset(g, 'mask', anchors.mask);
   for(const k of BODY_KINDS)if(picked[k]!=='none')for(const slot of slots(k)){const a=visibleAnchor(slot,ts);if(a)drawAsset(g,k,a,slot);}
+  if(power!=='none')ARPower.draw(g,power,ts);
   const pendingBody=BODY_KINDS.some(k=>picked[k]!=='none'&&!slots(k).some(slot=>visibleAnchor(slot,ts)));
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
   const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
-  if((model||faceModel)&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=pendingWing?'Wings: show your head and shoulders for tracking. Preview only.':pendingBody?'Move back a little so the camera can see the selected body parts.':pendingFace?'Preview only — face the camera.':'Camera is on. Drag an accessory or its corner to resize.';
+  if((model||faceModel||power!=='none')&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=power!=='none'?(handError?'Hand tracking unavailable. Select the power again to retry.':!handModel?'Loading super powers…':'Show your hands · open your palm to release your power.'):pendingWing?'Wings: show your head and shoulders for tracking. Preview only.':pendingBody?'Move back a little so the camera can see the selected body parts.':pendingFace?'Preview only — face the camera.':'Camera is on. Drag an accessory or its corner to resize.';
   drawEditor();
 }
 requestAnimationFrame(renderFrame);
 
+async function loadHandModel(){
+ if(!stream||handModel||handLoad)return;const e=epoch;handError=false;
+ const task=(async()=>{try{
+  const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+  const {HandLandmarker,FilesetResolver}=await import(cdn+'/vision_bundle.mjs');
+  const files=await FilesetResolver.forVisionTasks(cdn+'/wasm');
+  if(e!==epoch||!stream)return;
+  const tracker=await HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+  if(e!==epoch||!stream){tracker.close();return;}handModel=tracker;handVideo=-1;handTime=-Infinity;
+ }catch(err){if(e===epoch)handError=true;console.warn(err);}})();
+ handLoad=task;await task;if(handLoad===task)handLoad=null;
+}
 async function openCamera(){
   if(stream)return;
   const e = ++epoch; $('start').disabled = true; $('save').disabled=true; updateCameraButton();
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:facing==='user'?{ideal:'user'}:{exact:'environment'}, width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},...(matchMedia('(max-width:800px) and (orientation:portrait)').matches?{resizeMode:{ideal:'none'}}:{}) }, audio:false });
     if(e !== epoch){ st.getTracks().forEach(t=>t.stop()); return; }
-    stream = st; v.srcObject = st; await v.play();
+    stream = st; v.srcObject = st; await v.play();if(power!=='none')loadHandModel();
     if(matchMedia('(max-width:800px)').matches){
       const track=st.getVideoTracks()[0], zoom=track?.getCapabilities?.().zoom;
       if(zoom && Number.isFinite(zoom.min)){try{await track.applyConstraints({advanced:[{zoom:zoom.min}]});}catch(err){console.debug('Minimum camera zoom unavailable',err);}}
@@ -372,14 +399,14 @@ async function toggleCamera(){
 $('flipCamera').onclick = toggleCamera;
 function stop(){
   if(rec?.state === 'recording') finishRecording();
-  ++audioRequest; micPending=false; ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;
+  ++audioRequest; micPending=false; ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;handModel?.close();handModel=null;handLoad=null;handError=false;handVideo=-1;handTime=-Infinity;ARPower.reset();
   anchors = {}; bodyScale=0;bodySeen=0;for(const k of Object.keys(seen))delete seen[k]; maskReady = false; lastFaceSeen=-Infinity; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
   setRecordButton(recordMode==='save'||recordMode==='processing'?recordMode:'record'); updatePhotoButton(); updateCameraButton();
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'Camera is off.';
 }
 $('editToggle').onclick=()=>{if(picked[activeKind]==='none')activeKind=Object.keys(picked).find(k=>picked[k]!=='none')||'crown';activeSlot=slots(activeKind).find(k=>boxes[k])||slots(activeKind)[0];editing=!editing;openKind=null;createPicker();};
-$('clearAll').onclick=()=>{editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
+$('clearAll').onclick=()=>{power='none';ARPower.reset();editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
 function updatePhotoButton(){const b=$('save'),label=stream?'Save Photo':'Start Camera';b.disabled=!stream&&$('start').disabled;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=captureIcon('photo')+'<span class="capture-label">'+label+'</span>';}
 $('save').onclick = () => { if(!stream){toggleCamera();return;} const a = document.createElement('a'); a.download = 'ar-accessory-'+Date.now()+'.png'; a.href = c.toDataURL('image/png'); document.body.append(a);a.click();a.remove();notifyDownload(a.download); };
@@ -392,7 +419,7 @@ $('record').onclick=async()=>{
  try{mic=await navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},autoGainControl:{ideal:false}}});
  if(request!==audioRequest||!stream){mic.getTracks().forEach(t=>t.stop());return;}
  if(!mic.getAudioTracks().length)throw Error('No audio track');
- capture=ARVideo.capture(c);cs=capture.stream;for(const t of mic.getAudioTracks())cs.addTrack(t);const chunks=[],budget=ARVideo.budget();const r=ARVideo.createRecorder(cs);rec=r;let failed=false;r.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);budget.add(e.data,finishRecording);}};r.onerror=()=>{failed=true;if(r.state!=='inactive')finishRecording();};r.onstop=()=>{clearInterval(timer);capture?.stop();cs.getTracks().forEach(t=>t.stop());rec=null;const type=r.mimeType||chunks[0]?.type||'video/webm';const blob=new Blob(chunks,{type});if(failed||!ARVideo.valid(blob)){setRecordButton('record');$('message').textContent=blob.size>ARVideo.MAX_BYTES?ARVideo.SIZE_ERROR:'No valid video was recorded.';statusUntil=performance.now()+10000;return;}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('download').href=url;$('download').download='ar-accessory-'+Date.now()+'.'+(type.includes('mp4')?'mp4':'webm');setRecordButton('save');$('message').textContent='Video ready to save (480p, up to 5 MB).';};r.start(ARVideo.TIMESLICE);micPending=false;setRecordButton('stop');$('message').textContent='Recording in 480p · up to 5 MB or 5 minutes';const recordStarted=performance.now();timer=setInterval(()=>budget.tick(performance.now()-recordStarted,finishRecording),250);
+ capture=ARVideo.capture(c);cs=capture.stream;for(const t of mic.getAudioTracks())cs.addTrack(t);const chunks=[],budget=ARVideo.budget();const r=ARVideo.createRecorder(cs);rec=r;let failed=false;r.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);budget.add(e.data,finishRecording);}};r.onerror=()=>{failed=true;if(r.state!=='inactive')finishRecording();};r.onstop=()=>{clearInterval(timer);capture?.stop();cs.getTracks().forEach(t=>t.stop());rec=null;const type=r.mimeType||chunks[0]?.type||'video/webm';const blob=new Blob(chunks,{type});if(failed||!ARVideo.valid(blob)){setRecordButton('record');$('message').textContent='No valid video was recorded.';statusUntil=performance.now()+10000;return;}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('download').href=url;$('download').download='ar-accessory-'+Date.now()+'.'+(type.includes('mp4')?'mp4':'webm');setRecordButton('save');$('message').textContent='Video ready to save (high-quality 480p).';};r.start(ARVideo.TIMESLICE);micPending=false;setRecordButton('stop');$('message').textContent='Recording in high-quality 480p · up to 5 minutes';const recordStarted=performance.now();timer=setInterval(()=>budget.tick(performance.now()-recordStarted,finishRecording),250);
  }catch(e){capture?.stop();cs?.getTracks().forEach(t=>t.stop());mic?.getTracks().forEach(t=>t.stop());if(request!==audioRequest)return;rec=null;micPending=false;setRecordButton('record');statusUntil=performance.now()+9000;$('message').textContent= e.name==='NotAllowedError'?'Allow microphone access in site permissions to record with music.':'Cannot start recording with audio. Check microphone and browser.';} finally{if(request===audioRequest){micPending=false;updateCameraButton();}}
 };
 

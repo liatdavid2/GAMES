@@ -167,3 +167,10 @@ body.ar-editor main{position:relative;display:block;width:100%;height:100dvh;min
 
 /* Optional animation control, inside the picker only. */
 .ar-editor .magic-toggle{display:block;position:relative;margin:0 auto 3px;font-size:11px;line-height:1.2;padding:4px 10px;border-radius:999px;background:#48315f;border:1px solid #b78de8;color:#fff}.ar-editor .magic-toggle[aria-pressed=true]{background:#702599;border-color:#f7c9ff}
+
+/* Compact, labelled super-power choices fit the same mobile drawer. */
+.ar-editor .power-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 0 68px;height:66px;border-radius:16px;padding:3px;}
+.ar-editor .power-icon{font-size:29px;line-height:1.1;}
+.ar-editor .power-name{font-size:10px;color:white;white-space:nowrap;font-weight:700;}
+
+.ar-editor .ar-tabs button.power-active{border-color:#e6bcff;box-shadow:inset 0 0 9px #9b50ff88;}
