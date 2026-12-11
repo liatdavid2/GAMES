@@ -6,7 +6,7 @@ let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,las
 const partIds={hands:[15,16],shoulders:[11,12],head:[0],aura:[23,24],ankles:[27,28]};
 const allIds=Object.values(partIds).flat();
 const partById=Object.fromEntries(Object.entries(partIds).flatMap(([key,ids])=>ids.map(i=>[i,key])));
-const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:key!=='head',scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.34:key==='head'?-.55:0}]));
+const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.34:key==='head'?-.55:0}]));
 const sizeScale={small:.45,medium:.72,large:1};
 function sizeFor(i){const s=partSettings[partById[i]];return s.on?s.scale:0;}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -121,13 +121,15 @@ function ornaments(a,r,t,ids,alpha,head=false){
  for(let k=0;k<n;k++){const theta=head?Math.PI+(k+.5)*Math.PI/n:k*2.399;const spread=r*(head?.78:.40);const x=a.x+Math.cos(theta)*spread,y=a.y+Math.sin(theta)*spread+Math.sin(t*.004+k)*r*.055;const kind=ids[k%ids.length],size=r*(.17+.045*(k%3));ornament(auraImages[kind],x,y,size,alpha,Math.sin(t*.003+k)*.35,kind==='butterfly'?.65+.35*Math.abs(Math.sin(t*.014+k)):1);}
 }
 function effects(p,t){
- if(t-p.seen>170||t-(p.lastMotion??-Infinity)>1150||fx==='none')return;
+ if(t-p.seen>Math.max(650,trackCost*4)||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
  for(const [i,j] of [[15,13],[16,14]]){
-  const a=shifted(pts[i],i,w),b=shifted(pts[j],i,w),age=t-(p['moving'+i]??-Infinity);
-  const scale=sizeFor(i);if(!scale||!a.ok||!b.ok||age>290||handTouchesKnee(pts,i,w))continue;
-  const d=dist(a,b);if(d<2)continue;
-  const strength=clamp(1-age/290,0,1),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength)*scale;
+  const a=shifted(pts[i],i,w);
+  const scale=sizeFor(i);if(!scale||!a.ok)continue;
+  const elbow=pts[j],shoulder=pts[i-4],base=elbow?.ok?elbow:shoulder?.ok?shoulder:p.center;
+  let b=shifted(base,i,w),d=dist(a,b);
+  if(d<2){b={x:a.x+(i===15?1:-1),y:a.y};d=1;}
+  const strength=.88+.12*Math.sin(t*.006+i),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength)*scale;
   const end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};
   if(fx==='powers'){if(i===15)bolt(a,end,w*scale,'#54baff',t);else flame(a,end,w*scale,t);}
   else {const palette=fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;handJet(a,end,w*scale,t,palette,fx,strength);}
@@ -135,9 +137,9 @@ function effects(p,t){
  // Anatomical effects: each joint has its own silhouette and animation.
  const palette=fx==='powers'?['#54baff','#ff9a39','#d17bff']:fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;
  for(const i of allIds.filter(i=>partById[i]!=='hands'&&partById[i]!=='aura')){
-  const scale=sizeFor(i),a=shifted(pts[i],i,w),dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
-  if(!scale||!a?.ok||!dir||age>=360)continue;
-  const strength=clamp(1-age/360,0,1)*.84,r=w*scale;
+  const scale=sizeFor(i),a=shifted(pts[i],i,w);
+  if(!scale||!a?.ok)continue;
+  const strength=.78+.16*Math.sin(t*.005+i),r=w*scale;
   const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
   if(i===11||i===12){
    ornaments(a,r,t,ornamentThemes[$('shoulder-theme').value],strength);
@@ -157,9 +159,9 @@ function effects(p,t){
   }
  }
  // Whole-body aura: motion from any visible tracked point, not a hip effect.
- const q=partSettings.aura,age=t-(p.lastMotion??-Infinity);
- if(q.on&&age<550){
-  const theme=$('aura-theme').value,style=auraThemes[theme],fade=clamp(1-age/550,0,1);
+ const q=partSettings.aura;
+ if(q.on){
+  const theme=$('aura-theme').value,style=auraThemes[theme],fade=.85+.15*Math.sin(t*.004);
   const r=w*q.scale,center=shifted(mid(p.center,p.hip),23,w),rx=r*2.2,ry=r*2.05,phase=t*.0015+p.id;
   for(let k=0;k<3;k++){const points=[],start=phase+k*2.1;for(let j=0;j<=34;j++){const a=start+j/34*1.55;points.push({x:center.x+rx*Math.cos(a),y:center.y+ry*Math.sin(a)});}glowPath(points,style.colors[k%style.colors.length],r*.036,fade*.65);}
   for(let k=0;k<12;k++){
@@ -187,7 +189,7 @@ function frame(t){
  const interval=recording?Math.max(100,trackCost*2.5):Math.max(66,trackCost*1.5);
  if(model&&v.currentTime!==lastVideo&&t-lastTrack>=interval){
   lastVideo=v.currentTime;lastTrack=t;const begin=performance.now();
-  try{update(model.detectForVideo(v,t).landmarks,t);}catch(err){console.warn(err);people=[];}
+  try{const result=model.detectForVideo(v,t);update(result.landmarks,performance.now());}catch(err){console.warn(err);people=[];}
   trackCost=trackCost*.7+(performance.now()-begin)*.3;
  }
  const now=performance.now();g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
