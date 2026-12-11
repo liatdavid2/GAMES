@@ -1,5 +1,6 @@
 'use strict';
-const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),v=$('source'),stage=$('stage');
+const $=id=>document.getElementById(id),c=$('view'),display=c.getContext('2d'),v=$('source'),stage=$('stage');
+const fxLayer=document.createElement('canvas');let g=display;const fxContext=fxLayer.getContext('2d');
 const colors=['#56e9ff','#ff82ce','#a4ff6a','#c6a5ff','#ffce65','#ff8b73'];
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,lastTrack=-Infinity,rec=null,cap=null,timer=0,audio=null,busy=false,recordUrl='';
@@ -41,14 +42,28 @@ function flame(a,b,w,t){const d=Math.max(1,dist(a,b)),ux=(b.x-a.x)/d,uy=(b.y-a.y
 }
 function heart(x,y,r,col,alpha){g.save();g.translate(x,y);g.beginPath();g.moveTo(0,r*.7);g.bezierCurveTo(-r*1.6,-r*.45,-r*.55,-r,0,-r*.35);g.bezierCurveTo(r*.55,-r,r*1.6,-r*.45,0,r*.7);g.closePath();for(const [k,a] of [[.22,.12],[.10,.5],[.035,.95]]){g.globalAlpha=alpha*a;g.strokeStyle=k===.035?'#fff':col;g.lineWidth=Math.max(.7,r*k);g.stroke();}g.restore();}
 function floorRing(x,y,r,col,alpha){if(r<1||alpha<=0)return;for(const [k,a] of [[.14,.12],[.055,.6],[.018,.9]]){g.globalAlpha=clamp(alpha*a,0,1);g.strokeStyle=k===.018?'#fff':col;g.lineWidth=Math.max(.5,r*k);g.beginPath();g.ellipse(x,y,r,r*.32,0,0,Math.PI*2);g.stroke();}}
+function halo(p,t,palette,kind){
+ const w=p.w,center=mid(p.center,p.hip),seed=p.id*2.31,cloud=kind==='galaxy',gold=kind==='gold';
+ for(let k=0;k<3;k++){const pts=[];for(let j=0;j<=64;j++){const u=j/64,a=t*.0025+seed+k*.46+u*Math.PI*2.15,r=w*(1.10+.19*Math.sin(u*7+k));pts.push({x:center.x+Math.cos(a)*r,y:center.y+(u-.5)*w*1.75+Math.sin(a)*w*.28});}glowPath(pts,palette[k%palette.length],w*(.057-k*.012),.70-k*.12);
+ for(let j=1;j<pts.length;j+=2){const q=pts[j],a=j*2.399+seed+k*3,r=w*(.08+.13*Math.sin(j*3.7+t*.001));spark(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r,w*(.012+.018*Math.abs(Math.sin(j*7))),palette[(j+k)%palette.length],.58);if(j%9===0)orb(q.x,q.y,w*.15,palette[k%palette.length],.24);}
+ }
+ for(let j=0;j<(cloud?48:26);j++){const a=j*2.399+seed+t*.0006,r=w*(.85+.52*Math.abs(Math.sin(j*7.3))),x=center.x+Math.cos(a)*r,y=center.y+Math.sin(a)*w*1.15;const alpha=.25+.45*(.5+.5*Math.sin(t*.002+j));spark(x,y,w*(.012+.021*Math.abs(Math.sin(j*4))),gold?'#fff3b0':palette[j%palette.length],alpha);}
+}
+function aurora(p,t){
+ for(const i of [15,16]){const tr=(p.trails[i]||[]).filter(q=>t-q.t<850);if(tr.length<2)continue;const w=p.w, rainbow=['#7df7ff','#9d8cff','#ff89e5','#7affb8'];
+ for(let k=0;k<4;k++){const pts=tr.map((q,j)=>{const u=j/(tr.length-1),a=Math.sin(j*.4+t*.003+k*.8)*(1-u)*w*.22;return{x:q.x+a,y:q.y+Math.cos(j*.35+t*.002+k)*(1-u)*w*.12};});glowPath(pts,rainbow[k],w*(.07-k*.012),.65);}
+ }
+}
 function effects(p,t){const age=t-p.seen;if(age>250)return;const {pts,w,center}=p,col=colors[p.id%colors.length],fresh=age<170;g.save();g.globalCompositeOperation='lighter';
- if(fx==='neon'){trails(p,t,'#46dfff',[15]);trails(p,t,'#ff65d6',[16]);}
+ if(fx==='gold'||fx==='galaxy'){halo(p,t,fx==='gold'?['#ffbe45','#fff0a3','#ff8c35']:['#a78aff','#6bbfff','#e18bff'],fx);trails(p,t,fx==='gold'?'#ffca65':'#b58aff',[15,16]);}
+ if(fx==='rainbow'){aurora(p,t);trails(p,t,'#88faff',[15]);trails(p,t,'#ff87dd',[16]);}
+ if(fx==='neon'){aurora(p,t);trails(p,t,'#46dfff',[15]);trails(p,t,'#ff65d6',[16]);}
  if(fx==='powers'&&fresh){for(const [i,j] of [[15,13],[16,14]])if(pts[i].ok&&pts[j].ok){const a=pts[i],b=pts[j],d=Math.max(1,dist(a,b)),end={x:a.x+(a.x-b.x)/d*Math.max(w*3.5,Math.min(c.width,c.height)*.42),y:a.y+(a.y-b.y)/d*Math.max(w*3.5,Math.min(c.width,c.height)*.42)};if(i===15)bolt(a,end,w,'#54baff',t);else flame(a,end,w,t);}trails(p,t,'#ff9b49',[16]);}
  if(fx==='kpop'){for(let i=0;i<9;i++){const a=t*.001+i*Math.PI*2/9,r=w*(1.05+Math.sin(t*.002+i)*.22),x=center.x+Math.cos(a)*r,y=center.y-w*.38+Math.sin(a)*r*.65;if(i%3===0)heart(x,y,w*.19,'#ff72d5',.8);else spark(x,y,w*.065,colors[i%6],.75);}trails(p,t,'#ff8bdb',[15,16]);}
  if(fx==='together'){trails(p,t,col,[15,16]);if(fresh)swirl(p,t,col,p.id*.9);}
  for(const b of p.bursts){const u=clamp((t-b.t)/850,0,1);for(let i=0;i<9;i++){const a=i*Math.PI*2/9;spark(b.x+Math.cos(a)*w*u,b.y+Math.sin(a)*w*u,w*.075*(1-u),col,(1-u)*.85);}}
  g.restore();}
-function frame(t){requestAnimationFrame(frame);if(!stream||v.readyState<2)return;g.save();g.globalAlpha=1;if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,0,0,c.width,c.height);g.restore();if(model&&v.currentTime!==lastVideo&&t-lastTrack>=66){lastVideo=v.currentTime;lastTrack=t;try{update(model.detectForVideo(v,t).landmarks,t);}catch(err){console.warn(err);people=[];}}if(fx!=='none')for(const p of people)effects(p,t);}
+function frame(t){requestAnimationFrame(frame);if(!stream||v.readyState<2)return;g.save();g.globalAlpha=1;if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,0,0,c.width,c.height);g.restore();if(model&&v.currentTime!==lastVideo&&t-lastTrack>=66){lastVideo=v.currentTime;lastTrack=t;try{update(model.detectForVideo(v,t).landmarks,t);}catch(err){console.warn(err);people=[];}}if(fx!=='none'&&people.length){if(fxLayer.width!==c.width||fxLayer.height!==c.height){fxLayer.width=c.width;fxLayer.height=c.height;}g=fxContext;g.clearRect(0,0,c.width,c.height);try{for(const p of people)effects(p,t);}finally{g=display;}DanceBloom.draw(fxLayer,display);}}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
 $('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];};
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});

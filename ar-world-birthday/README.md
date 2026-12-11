@@ -25,4 +25,4 @@ For local testing, run `python -m http.server 8000` in the extracted directory a
 Camera, microphone, and real-device layout should be checked on the party phones/tablets before the event. The archive does not deploy anything automatically.
 
 ## Dance Studio
-Open Dance Studio from home. Connect a projector, start camera, select 1–6 dancers (default 4), then Full Screen. Four cinematic live movement effects (no wings or shoe effects), local photo and video capture. Real-world multi-person tracking performance depends on the device and camera view.
+Open Dance Studio from home. Connect a projector, start camera, select 1–6 dancers (default 4), then Full Screen. Seven cinematic live movement effects with GPU bloom (Canvas fallback), no wings or shoe effects, local photo and video capture. Real-world multi-person tracking performance depends on the device and camera view.
