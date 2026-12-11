@@ -113,11 +113,15 @@ function effects(p,t){
   const strength=clamp(1-age/360,0,1),r=w*scale;
   const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
   if(i===11||i===12){
-   const angle=Math.atan2(a.y-p.center.y-r*.17,a.x-p.center.x);
-   // Expanding crescents sit on the shoulder cap, never forming wings.
+   // Shoulder caps: short nested arcs above the actual joint, never directional jets.
+   const other=pts[i===11?12:11];
+   const tilt=other?.ok?Math.atan2(a.y-other.y,a.x-other.x):0;
+   const rotation=Math.atan2(Math.sin(tilt)*Math.sign(Math.cos(tilt)),Math.abs(Math.cos(tilt)));
+   const cap={x:a.x,y:a.y};
+   const pulse=1+.10*(1-strength);
    for(let k=0;k<3;k++){
-    const rad=r*(.31+.15*k+.16*(1-strength));
-    arcGlow(a,rad,rad,angle-1.12,angle+1.12,0,pal[k],r*.047,strength*(.95-k*.18));
+    const rad=r*(.23+.085*k)*pulse;
+    arcGlow(cap,rad,rad*.90,-Math.PI*.96,-Math.PI*.04,rotation,pal[k],r*.024,strength*(.96-k*.17));
    }
   }else if(i===13||i===14){
    // Angular elbow trails follow the bend and direction of travel.
