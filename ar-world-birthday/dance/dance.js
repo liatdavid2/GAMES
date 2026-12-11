@@ -6,9 +6,9 @@ let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,las
 const partIds={hands:[15,16],shoulders:[11,12],elbows:[13,14],hips:[23,24],knees:[25,26],ankles:[27,28]};
 const allIds=Object.values(partIds).flat();
 const partById=Object.fromEntries(Object.entries(partIds).flatMap(([key,ids])=>ids.map(i=>[i,key])));
-const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,size:key==='hands'?'large':'medium'}]));
+const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.22:0}]));
 const sizeScale={small:.45,medium:.72,large:1};
-function sizeFor(i){const s=partSettings[partById[i]];return s.on?sizeScale[s.size]:0;}
+function sizeFor(i){const s=partSettings[partById[i]];return s.on?s.scale:0;}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const status=s=>$('status').textContent=s;
 function buttons(){const on=!!stream;$('start').disabled=busy;$('stop').disabled=!on||busy||!!rec;$('photo').disabled=!on;$('record').disabled=!on||busy||!window.MediaRecorder||!c.captureStream;$('camera').disabled=busy||!!rec;$('count').disabled=busy||!!rec;$('mic').disabled=!!rec;}
@@ -88,7 +88,8 @@ function handJet(a,b,w,t,palette,mode,strength){
  }
  orb(a.x,a.y,w*.20,palette[0],strength*.75);spark(a.x,a.y,w*.08,palette[0],strength*.85);
 }
-const footAdjust={x:0,y:.22,scale:1};
+function offsetFor(i,w){const a=partSettings[partById[i]];return {x:a.x*w,y:a.y*w};}
+function shifted(a,i,w){const q=offsetFor(i,w);return {...a,x:a.x+q.x,y:a.y+q.y};}
 function arcGlow(center,rx,ry,start,end,rotation,col,width,alpha){
  const points=[],cos=Math.cos(rotation),sin=Math.sin(rotation);
  for(let j=0;j<=24;j++){const a=start+(end-start)*j/24,x=rx*Math.cos(a),y=ry*Math.sin(a);points.push({x:center.x+x*cos-y*sin,y:center.y+x*sin+y*cos});}
@@ -98,7 +99,7 @@ function effects(p,t){
  if(t-p.seen>170||t-(p.lastMotion??-Infinity)>1150||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
  for(const [i,j] of [[15,13],[16,14]]){
-  const a=pts[i],b=pts[j],age=t-(p['moving'+i]??-Infinity);
+  const a=shifted(pts[i],i,w),b=shifted(pts[j],i,w),age=t-(p['moving'+i]??-Infinity);
   const scale=sizeFor(i);if(!scale||!a.ok||!b.ok||age>290)continue;
   const d=dist(a,b);if(d<2)continue;
   const strength=clamp(1-age/290,0,1),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength)*scale;
@@ -109,7 +110,7 @@ function effects(p,t){
  // Anatomical effects: each joint has its own silhouette and animation.
  const palette=fx==='powers'?['#54baff','#ff9a39','#d17bff']:fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;
  for(const i of allIds.filter(i=>partById[i]!=='hands')){
-  const scale=sizeFor(i),a=pts[i],dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
+  const scale=sizeFor(i),a=shifted(pts[i],i,w),dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
   if(!scale||!a?.ok||!dir||age>=360)continue;
   const strength=clamp(1-age/360,0,1)*.84,r=w*scale;
   const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
@@ -135,7 +136,7 @@ function effects(p,t){
    const angle=Math.atan2(a.y-p.hip.y,a.x-p.hip.x);
    for(let k=0;k<3;k++){
     const side=Math.cos(angle)>=0?0:Math.PI;
-    arcGlow(p.hip,r*(.63+.12*k),r*(.16+.04*k),side-.48,side+.48,0,pal[k],r*.021,strength*(.95-k*.18));
+    arcGlow(shifted(p.hip,i,w),r*(.63+.12*k),r*(.16+.04*k),side-.48,side+.48,0,pal[k],r*.021,strength*(.95-k*.18));
    }
   }else if(i===25||i===26){
    const angle=Math.atan2(dir.y,dir.x);
@@ -143,9 +144,9 @@ function effects(p,t){
   }else if(i===27||i===28){
    // Ground-level expanding ripples, not shoe overlays.
    const foot=pts[i===27?31:32],heel=pts[i===27?29:30],base=foot?.ok&&heel?.ok?{x:(foot.x+heel.x)/2,y:Math.max(foot.y,heel.y)}:foot?.ok?foot:heel?.ok?heel:a;
-   const center={x:base.x+w*footAdjust.x,y:base.y+w*footAdjust.y};
+   const center=shifted(base,i,w);
    for(let k=0;k<3;k++){
-    const rad=r*footAdjust.scale*(.36+k*.20+.32*(1-strength));
+    const rad=r*(.36+k*.20+.32*(1-strength));
     arcGlow(center,rad,rad*.20,.05,Math.PI*2-.05,0,pal[k],r*.026,strength*(.92-k*.18));
    }
   }
@@ -156,21 +157,36 @@ function frame(t){requestAnimationFrame(frame);if(!stream||v.readyState<2)return
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
 $('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];};
 document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;for(const i of allIds)p['moving'+i]=-Infinity;p.directions={};}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
-document.querySelectorAll('[data-part]').forEach(el=>{const key=el.dataset.part,select=document.querySelector('[data-size="'+key+'"]');el.onchange=()=>{partSettings[key].on=el.checked;select.disabled=!el.checked;for(const p of people)for(const i of partIds[key]){delete p.motionSamples[i];p['moving'+i]=-Infinity;delete p.trails[i];if(p.directions)delete p.directions[i];}};select.onchange=()=>{partSettings[key].size=select.value;};});
+document.querySelectorAll('[data-part]').forEach(el=>{const key=el.dataset.part;el.onchange=()=>{partSettings[key].on=el.checked;for(const p of people)for(const i of partIds[key]){delete p.motionSamples[i];p['moving'+i]=-Infinity;delete p.trails[i];if(p.directions)delete p.directions[i];}if(!el.checked&&selectedPart===key)closeAdjust();};});
 $('full').onclick=async()=>{try{if(stage.requestFullscreen){await stage.requestFullscreen();return;}}catch{}stage.classList.add('projecting');};$('exitFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('projecting');};
 $('photo').onclick=()=>c.toBlob(b=>{if(b)download(b,'dance-'+Date.now()+'.png');},'image/png');
 $('record').onclick=async()=>{if(rec){if(rec.state==='recording')rec.stop();else if(recordUrl){const a=document.createElement('a');a.href=recordUrl;a.download='dance-'+Date.now()+($('record').dataset.ext||'.webm');a.click();URL.revokeObjectURL(recordUrl);recordUrl='';rec=null;$('record').textContent='● Record Video';buttons();status('Video saved to your device downloads.');}return;}busy=true;buttons();try{if($('mic').checked)audio=await navigator.mediaDevices.getUserMedia({audio:true});cap=ARVideo.capture(c);for(const t of audio?.getAudioTracks()||[])cap.stream.addTrack(t);const chunks=[];rec=ARVideo.createRecorder(cap.stream);const r=rec;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onstop=()=>{clearTimeout(timer);cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;$('live').hidden=true;const type=r.mimeType||chunks[0]?.type||'video/webm',blob=new Blob(chunks,{type});if(!ARVideo.valid(blob)){rec=null;$('record').textContent='● Record Video';status('No valid recording.');}else{recordUrl=URL.createObjectURL(blob);$('record').dataset.ext=type.includes('mp4')?'.mp4':'.webm';$('record').textContent='↓ Save Video';status('Video ready. Select Save Video.');}buttons();};r.start(ARVideo.TIMESLICE);timer=setTimeout(()=>{if(r.state==='recording')r.stop();},ARVideo.MAX_MS);$('live').hidden=false;$('record').textContent='■ Stop Recording';status('Recording — up to 5 minutes.');}catch(err){cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;rec=null;status('Recording could not start. Check permissions.');}finally{busy=false;buttons();}};
 window.addEventListener('pagehide',()=>{if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());audio?.getTracks().forEach(t=>t.stop());});buttons();cameras();requestAnimationFrame(frame);
 
-// Foot calibration: a draggable and resizable square, normalized to dancer size.
-const editor=$('foot-editor'),square=$('foot-square'),handle=$('foot-resize');
-function syncFoot(){square.style.left=(50+footAdjust.x*45)+'%';square.style.top=(40+footAdjust.y*45)+'%';square.style.width=(28*footAdjust.scale)+'%';square.style.aspectRatio='1';$('foot-value').textContent=Math.round(footAdjust.scale*100)+'%';}
-let drag=null;
-square.addEventListener('pointerdown',e=>{e.preventDefault();square.setPointerCapture(e.pointerId);drag={id:e.pointerId,resize:e.target===handle,x:e.clientX,y:e.clientY,ox:footAdjust.x,oy:footAdjust.y,s:footAdjust.scale};});
-square.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const rect=editor.getBoundingClientRect();if(drag.resize){footAdjust.scale=clamp(drag.s+(e.clientX-drag.x)/(rect.width*.14),.4,2.2);}else{footAdjust.x=clamp(drag.ox+(e.clientX-drag.x)/(rect.width*.45),-.8,.8);footAdjust.y=clamp(drag.oy+(e.clientY-drag.y)/(rect.height*.45),-.5,1.1);}syncFoot();});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])square.addEventListener(event,()=>{drag=null;});
-$('foot-reset').onclick=()=>{Object.assign(footAdjust,{x:0,y:.22,scale:1});syncFoot();};
-$('foot-up').onclick=()=>{footAdjust.y=clamp(footAdjust.y-.06,-.5,1.1);syncFoot();};
-$('foot-down').onclick=()=>{footAdjust.y=clamp(footAdjust.y+.06,-.5,1.1);syncFoot();};
-$('foot-smaller').onclick=()=>{footAdjust.scale=clamp(footAdjust.scale-.1,.4,2.2);syncFoot();};
-$('foot-larger').onclick=()=>{footAdjust.scale=clamp(footAdjust.scale+.1,.4,2.2);syncFoot();};syncFoot();
+
+// Camera overlay editor, excluded from recorded canvas.
+let selectedPart=null,drag=null;
+const square=$('adjust-square'),handle=$('adjust-resize');
+function closeAdjust(){selectedPart=null;square.hidden=true;$('adjust-controls').hidden=true;document.querySelectorAll('[data-edit]').forEach(b=>b.setAttribute('aria-pressed','false'));}
+function syncAdjust(){
+ if(!selectedPart)return;
+ const q=partSettings[selectedPart],p=people.find(p=>performance.now()-p.seen<250),i=p&&partIds[selectedPart].find(i=>p.pts[i]?.ok);
+ const cr=c.getBoundingClientRect(),sr=stage.getBoundingClientRect(),ratio=Math.min(cr.width/c.width,cr.height/c.height);
+ const w=p&&i!==undefined?p.w:Math.min(c.width,c.height)*.18;
+ let base=p&&i!==undefined?p.pts[i]:{x:c.width*.5,y:c.height*.5};
+ if(p&&i!==undefined&&selectedPart==='ankles'){const foot=p.pts[i===27?31:32],heel=p.pts[i===27?29:30];base=foot?.ok&&heel?.ok?{x:(foot.x+heel.x)/2,y:Math.max(foot.y,heel.y)}:foot?.ok?foot:heel?.ok?heel:base;}
+ if(p&&i!==undefined&&selectedPart==='hips')base=p.hip;
+ const pos={x:cr.left-sr.left+(cr.width-c.width*ratio)/2+(base.x+q.x*w)*ratio,y:cr.top-sr.top+(cr.height-c.height*ratio)/2+(base.y+q.y*w)*ratio};
+ const width=Math.max(32,w*ratio*q.scale);
+ square.style.left=pos.x+'px';square.style.top=pos.y+'px';square.style.width=width+'px';square.style.height=width+'px';
+ $('adjust-value').textContent=Math.round(q.scale*100)+'%';square.hidden=false;
+ return {unit:w*ratio,width};
+}
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{selectedPart=b.dataset.edit;partSettings[selectedPart].on=true;document.querySelector('[data-part="'+selectedPart+'"]').checked=true;document.querySelectorAll('[data-edit]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('adjust-controls').hidden=false;syncAdjust();stage.scrollIntoView({block:'nearest'});});
+square.addEventListener('pointerdown',e=>{if(!selectedPart)return;e.preventDefault();const q=partSettings[selectedPart],m=syncAdjust();square.setPointerCapture(e.pointerId);drag={id:e.pointerId,resize:e.target===handle,x:e.clientX,y:e.clientY,ox:q.x,oy:q.y,s:q.scale,unit:Math.max(1,m.unit)};});
+square.addEventListener('pointermove',e=>{if(!drag||!selectedPart||drag.id!==e.pointerId)return;const q=partSettings[selectedPart];if(drag.resize)q.scale=clamp(drag.s+2*(e.clientX-drag.x)/drag.unit,.2,2.5);else{q.x=clamp(drag.ox+(e.clientX-drag.x)/drag.unit,-2,2);q.y=clamp(drag.oy+(e.clientY-drag.y)/drag.unit,-2,2);}syncAdjust();});
+for(const e of ['pointerup','pointercancel','lostpointercapture'])square.addEventListener(e,()=>drag=null);
+$('adjust-done').onclick=closeAdjust;
+$('adjust-reset').onclick=()=>{if(selectedPart)Object.assign(partSettings[selectedPart],{x:0,y:selectedPart==='ankles'?.22:0,scale:selectedPart==='hands'?1:.72});syncAdjust();};
+for(const [id,delta] of [['adjust-minus',-.1],['adjust-plus',.1]])$(id).onclick=()=>{if(selectedPart){const q=partSettings[selectedPart];q.scale=clamp(q.scale+delta,.2,2.5);syncAdjust();}};
+function editorLoop(){if(selectedPart&&!drag)syncAdjust();requestAnimationFrame(editorLoop);}requestAnimationFrame(editorLoop);
