@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AR WORLD · Dance Studio</title><link rel="stylesheet" href="dance.css"><script src="../video-policy.js"></script><script defer src="dance.js"></script></head><body><main>
+<header><a href="../index.html" aria-label="Home" class="home">⌂ Home</a><div><h1>Dance Studio</h1><p>Move. Shine. Dance together.</p></div><button id="full">⛶ Full Screen</button></header>
+<section id="stage"><canvas id="view" width="1280" height="720" aria-label="Live dance camera with effects"></canvas><video id="source" autoplay playsinline muted hidden></video><div id="welcome"><strong>Ready to dance?</strong><p>Place the camera so everyone is visible from head to toe.</p><button id="start">▶ Start Camera</button></div><button id="exitFull" aria-label="Exit full screen">✕</button><span id="live" hidden>● REC</span></section>
+<div class="effects" aria-label="Dance effects">
+<button data-fx="neon" aria-pressed="true"><b>✦</b>Neon Dance</button>
+<button data-fx="wings" aria-pressed="false"><b>🦋</b>Magic Wings</button>
+<button data-fx="powers" aria-pressed="false"><b>⚡</b>Super Power Dance</button>
+<button data-fx="kpop" aria-pressed="false"><b>★</b>K-POP Show</button>
+<button data-fx="steps" aria-pressed="false"><b>👟</b>Magic Steps</button>
+<button data-fx="together" aria-pressed="false"><b>🌈</b>Dance Together</button>
+<button data-fx="none" aria-pressed="false"><b>⊘</b>Off</button>
+</div>
+<div class="controls"><button id="stop" disabled>■ Stop Camera</button><label> Dancers <select id="count"><option>1</option><option>2</option><option selected>4</option><option>6</option></select></label><label>Camera <select id="camera"><option value="">Default</option></select></label><label><input id="mirror" type="checkbox" checked> Mirror</label><label><input id="mic" type="checkbox"> Record sound</label><button id="photo" disabled>📷 Save Photo</button><button id="record" disabled>● Record Video</button></div>
+<p id="status" role="status">Camera is off. Connect your projector or large display and select Full Screen.</p><p class="small">Video and photos stay on this device. 480p video · up to 5 minutes. Tracking works best in good light, with space between dancers.</p></main></body></html>
