@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),v=$('so
 const colors=['#56e9ff','#ff82ce','#a4ff6a','#c6a5ff','#ffce65','#ff8b73'];
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,lastTrack=-Infinity,rec=null,cap=null,timer=0,audio=null,busy=false,recordUrl='';
-const partIds={hands:[15,16],shoulders:[11,12],hips:[23,24],knees:[25,26],ankles:[27,28]};
+const partIds={hands:[15,16],shoulders:[11,12],aura:[23,24],ankles:[27,28]};
 const allIds=Object.values(partIds).flat();
 const partById=Object.fromEntries(Object.entries(partIds).flatMap(([key,ids])=>ids.map(i=>[i,key])));
 const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.34:0}]));
@@ -103,6 +103,8 @@ function butterfly(x,y,r,col,alpha,flap){
  for(const side of [-1,1]){g.beginPath();g.moveTo(0,0);g.bezierCurveTo(side*r*flap,-r*1.3,side*r*flap*1.5,-r*.55,side*r*flap*.55,0);g.bezierCurveTo(side*r*flap*1.3,r*.65,side*r*flap*.5,r*.85,0,0);g.fill();g.stroke();}
  g.restore();
 }
+const auraImages=Object.fromEntries(['butterfly','heart','ice','fire','star','flower','gem'].map(k=>{const im=new Image();im.src='aura-art/'+k+'.svg';return [k,im];}));
+const auraThemes={butterflies:{icons:['butterfly','flower','star'],colors:['#c68bff','#72e5ff','#f9b5ff']},fire:{icons:['fire','star'],colors:['#ff7a19','#ffce50','#ff4628']},ice:{icons:['ice','gem'],colors:['#79eaff','#caffff','#4d9bff']},galaxy:{icons:['star','gem'],colors:['#956aff','#6bdcff','#e2a6ff']},flowers:{icons:['flower','butterfly'],colors:['#ff9bc9','#ffda9b','#d799ff']},rainbow:{icons:['heart','gem','star'],colors:['#ff93ed','#71e7ff','#ffdb64']}};
 function effects(p,t){
  if(t-p.seen>170||t-(p.lastMotion??-Infinity)>1150||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
@@ -117,7 +119,7 @@ function effects(p,t){
  }
  // Anatomical effects: each joint has its own silhouette and animation.
  const palette=fx==='powers'?['#54baff','#ff9a39','#d17bff']:fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;
- for(const i of allIds.filter(i=>partById[i]!=='hands'&&partById[i]!=='hips')){
+ for(const i of allIds.filter(i=>partById[i]!=='hands'&&partById[i]!=='aura')){
   const scale=sizeFor(i),a=shifted(pts[i],i,w),dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
   if(!scale||!a?.ok||!dir||age>=360)continue;
   const strength=clamp(1-age/360,0,1)*.84,r=w*scale;
@@ -135,9 +137,6 @@ function effects(p,t){
     }else if(fx==='gold'||fx==='galaxy'||fx==='neon')starShape(x,y,size,color,strength);
     else spark(x,y,size,color,strength);
    }
-  }else if(i===25||i===26){
-   const angle=Math.atan2(dir.y,dir.x);
-   for(let k=0;k<3;k++)arcGlow(a,r*(.19+k*.065),r*(.24+k*.075),angle-.90,angle+.90,0,pal[k],r*.022,strength*(.96-k*.18));
   }else if(i===27||i===28){
    // Ground-level expanding ripples, not shoe overlays.
    const foot=pts[i===27?31:32],heel=pts[i===27?29:30],base=foot?.ok&&heel?.ok?{x:(foot.x+heel.x)/2,y:Math.max(foot.y,heel.y)}:foot?.ok?foot:heel?.ok?heel:a;
@@ -148,21 +147,16 @@ function effects(p,t){
    }
   }
  }
- // Single spacious aura per dancer (not two overlapping waist rings).
- const hipScale=partSettings.hips.on?partSettings.hips.scale:0;
- const hipAge=Math.min(...[23,24].filter(i=>pts[i]?.ok).map(i=>t-(p['moving'+i]??-Infinity)));
- if(hipScale&&hipAge<420){
-  const fade=clamp(1-hipAge/420,0,1),r=w*hipScale,center=shifted(p.hip,23,w);
-  const rx=r*1.85,ry=r*.82,phase=t*.0025+p.id;
-  for(let k=0;k<3;k++){
-   const points=[],start=phase+k*2.1;
-   for(let j=0;j<=32;j++){const a=start+j/32*1.65;points.push({x:center.x+rx*Math.cos(a),y:center.y+ry*Math.sin(a)+r*.12*Math.sin(a*2)});}
-   glowPath(points,palette[k%palette.length],r*.032,fade*.72);
-  }
+ // Whole-body aura: motion from any visible tracked point, not a hip effect.
+ const q=partSettings.aura,age=t-(p.lastMotion??-Infinity);
+ if(q.on&&age<550){
+  const theme=$('aura-theme').value,style=auraThemes[theme],fade=clamp(1-age/550,0,1);
+  const r=w*q.scale,center=shifted(mid(p.center,p.hip),23,w),rx=r*2.2,ry=r*2.05,phase=t*.0015+p.id;
+  for(let k=0;k<3;k++){const points=[],start=phase+k*2.1;for(let j=0;j<=34;j++){const a=start+j/34*1.55;points.push({x:center.x+rx*Math.cos(a),y:center.y+ry*Math.sin(a)});}glowPath(points,style.colors[k%style.colors.length],r*.036,fade*.65);}
   for(let k=0;k<12;k++){
-   const a=phase+k*Math.PI/6,rad=1+.07*Math.sin(k*4+t*.003),x=center.x+rx*rad*Math.cos(a),y=center.y+ry*rad*Math.sin(a);
-   if(k%3===0||fx==='kpop')heart(x,y,r*.09,palette[k%palette.length],fade*.9);
-   else starShape(x,y,r*.05,palette[k%palette.length],fade*.83);
+   const a=phase+k*Math.PI/6,rad=1+.08*Math.sin(k*4+t*.003),x=center.x+rx*rad*Math.cos(a),y=center.y+ry*rad*Math.sin(a);
+   const size=r*(.17+.07*(k%4)),im=auraImages[style.icons[k%style.icons.length]];
+   if(im.complete&&im.naturalWidth){g.save();g.globalAlpha=fade*.9;g.translate(x,y);g.rotate(Math.sin(t*.003+k)*.25);g.shadowColor=style.colors[k%style.colors.length];g.shadowBlur=size*.20;g.drawImage(im,-size/2,-size/2,size,size);g.restore();}
   }
  }
  g.restore();
@@ -189,7 +183,7 @@ function syncAdjust(){
  const w=p&&i!==undefined?p.w:Math.min(c.width,c.height)*.18;
  let base=p&&i!==undefined?p.pts[i]:{x:c.width*.5,y:c.height*.5};
  if(p&&i!==undefined&&selectedPart==='ankles'){const foot=p.pts[i===27?31:32],heel=p.pts[i===27?29:30];base=foot?.ok&&heel?.ok?{x:(foot.x+heel.x)/2,y:Math.max(foot.y,heel.y)}:foot?.ok?foot:heel?.ok?heel:base;}
- if(p&&i!==undefined&&selectedPart==='hips')base=p.hip;
+ if(p&&i!==undefined&&selectedPart==='aura')base=p.hip;
  const pos={x:cr.left-sr.left+(cr.width-c.width*ratio)/2+(base.x+q.x*w)*ratio,y:cr.top-sr.top+(cr.height-c.height*ratio)/2+(base.y+q.y*w)*ratio};
  const width=Math.max(32,w*ratio*q.scale);
  square.style.left=pos.x+'px';square.style.top=pos.y+'px';square.style.width=width+'px';square.style.height=width+'px';
