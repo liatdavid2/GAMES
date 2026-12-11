@@ -36,8 +36,9 @@ $('camera').onclick=()=>stream?stopCamera():startCamera();
 const panels=['story','scan','closed','mission','hint','finish'];
 function show(id){panels.forEach(x=>$(x).hidden=x!==id);$('magic').hidden=id==='scan';mode=id;notice('voiceNotice','');}
 function progress(){ $('progress').textContent=`✨ ${state.done} מתוך 10 משימות`; }
-const asset=(kind,prop=false)=>'assets/tales/'+(prop?'prop-':'')+kind+(prop?'.svg':'.webp');
-function draw(kind,name){$('drawing').src=asset(kind);$('drawing').alt=name;$('avatar').hidden=false;}
+const asset=(kind,prop=false)=>'assets/tales/cinematic/'+(prop?'prop-':'')+kind+'.webp';
+function draw(kind,name){const a=$('avatar');if($('drawing').getAttribute('src')!==asset(kind)){$('drawing').src=asset(kind);} $('drawing').alt=name;a.hidden=false;}
+const preloadArt=()=>{for(const m of MISSIONS){for(const prop of [true,false]){const im=new Image();im.src=asset(m.kind,prop)}}const im=new Image();im.src=asset('treasure');}; window.addEventListener('load',preloadArt,{once:true});
 function accent(m){document.documentElement.style.setProperty('--accent',m.color);}
 function burst(){const e=$('sparkles');e.replaceChildren();for(let i=0;i<28;i++){const p=document.createElement('i'),a=i/28*Math.PI*2,r=60+Math.random()*145;p.textContent=i%3===0?'✧':'✦';p.style.setProperty('--x',Math.cos(a)*r+'px');p.style.setProperty('--y',Math.sin(a)*r+'px');p.style.setProperty('--d',Math.random()*.2+'s');p.style.setProperty('--s',12+Math.random()*20+'px');e.append(p);}}
 function showIntro(){current=0;show('story');accent(INTRO);$('magic').classList.add('open');$('prop').hidden=true;draw('star',INTRO.character);$('storyText').textContent=introNarration();prepare(0,'intro');progress();burst();playVoice(0,'intro');}
