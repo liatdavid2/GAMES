@@ -88,6 +88,7 @@ function handJet(a,b,w,t,palette,mode,strength){
  }
  orb(a.x,a.y,w*.20,palette[0],strength*.75);spark(a.x,a.y,w*.08,palette[0],strength*.85);
 }
+const footAdjust={x:0,y:.22,scale:1};
 function arcGlow(center,rx,ry,start,end,rotation,col,width,alpha){
  const points=[],cos=Math.cos(rotation),sin=Math.sin(rotation);
  for(let j=0;j<=24;j++){const a=start+(end-start)*j/24,x=rx*Math.cos(a),y=ry*Math.sin(a);points.push({x:center.x+x*cos-y*sin,y:center.y+x*sin+y*cos});}
@@ -110,7 +111,7 @@ function effects(p,t){
  for(const i of allIds.filter(i=>partById[i]!=='hands')){
   const scale=sizeFor(i),a=pts[i],dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
   if(!scale||!a?.ok||!dir||age>=360)continue;
-  const strength=clamp(1-age/360,0,1),r=w*scale;
+  const strength=clamp(1-age/360,0,1)*.84,r=w*scale;
   const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
   if(i===11||i===12){
    // Shoulder caps: short nested arcs above the actual joint, never directional jets.
@@ -120,36 +121,32 @@ function effects(p,t){
    const cap={x:a.x,y:a.y};
    const pulse=1+.10*(1-strength);
    for(let k=0;k<3;k++){
-    const rad=r*(.23+.085*k)*pulse;
-    arcGlow(cap,rad,rad*.90,-Math.PI*.96,-Math.PI*.04,rotation,pal[k],r*.024,strength*(.96-k*.17));
+    const rad=r*(.18+.065*k)*pulse;
+    arcGlow(cap,rad,rad*.90,-Math.PI*.96,-Math.PI*.04,rotation,pal[k],r*.019,strength*(.96-k*.17));
    }
   }else if(i===13||i===14){
-   // Angular elbow trails follow the bend and direction of travel.
-   const tr=(p.trails[i]||[]).filter(q=>t-q.t<360);
-   const nx=-dir.y,ny=dir.x;
-   for(let k=0;k<3;k++){
-    const off=r*(.07+k*.10),len=r*(.38+k*.13);
-    const q={x:a.x-dir.x*off,y:a.y-dir.y*off};
-    electricPath([{x:q.x-dir.x*len+nx*len*.65,y:q.y-dir.y*len+ny*len*.65},q,{x:q.x-dir.x*len-nx*len*.65,y:q.y-dir.y*len-ny*len*.65}],pal[k],r*.036,strength*(.9-k*.18));
-   }
-   if(tr.length>1)glowPath(tr,pal[0],r*.035,strength*.7);
+   // Delicate crescents wrap the outer elbow, aligned with the actual bend.
+   const upper=pts[i-2],lower=pts[i+2];
+   const center=upper?.ok&&lower?.ok?mid(upper,lower):{x:a.x-dir.x,y:a.y-dir.y};
+   const angle=Math.atan2(a.y-center.y,a.x-center.x);
+   for(let k=0;k<2;k++)arcGlow(a,r*(.20+.09*k),r*(.15+.07*k),angle-.95,angle+.95,0,pal[k],r*.019,strength*(.95-k*.25));
   }else if(i===23||i===24){
    // Separate open sweeps around the pelvis; no continuous belt.
    const angle=Math.atan2(a.y-p.hip.y,a.x-p.hip.x);
    for(let k=0;k<3;k++){
     const side=Math.cos(angle)>=0?0:Math.PI;
-    arcGlow(p.hip,r*(.96+.20*k),r*(.24+.06*k),side-.72,side+.72,0,pal[k],r*.045,strength*(.95-k*.18));
+    arcGlow(p.hip,r*(.63+.12*k),r*(.16+.04*k),side-.48,side+.48,0,pal[k],r*.021,strength*(.95-k*.18));
    }
   }else if(i===25||i===26){
    const angle=Math.atan2(dir.y,dir.x);
-   for(let k=0;k<3;k++)arcGlow(a,r*(.28+k*.10),r*(.35+k*.12),angle-1.05,angle+1.05,0,pal[k],r*.044,strength*(.96-k*.18));
+   for(let k=0;k<3;k++)arcGlow(a,r*(.19+k*.065),r*(.24+k*.075),angle-.90,angle+.90,0,pal[k],r*.022,strength*(.96-k*.18));
   }else if(i===27||i===28){
    // Ground-level expanding ripples, not shoe overlays.
-   const foot=pts[i===27?31:32],base=foot?.ok?foot:a;
-   const center={x:base.x,y:base.y+r*.08};
+   const foot=pts[i===27?31:32],heel=pts[i===27?29:30],base=foot?.ok&&heel?.ok?{x:(foot.x+heel.x)/2,y:Math.max(foot.y,heel.y)}:foot?.ok?foot:heel?.ok?heel:a;
+   const center={x:base.x+w*footAdjust.x,y:base.y+w*footAdjust.y};
    for(let k=0;k<3;k++){
-    const rad=r*(.42+k*.25+.45*(1-strength));
-    arcGlow(center,rad,rad*.30,.05,Math.PI*2-.05,0,pal[k],r*.041,strength*(.92-k*.18));
+    const rad=r*footAdjust.scale*(.36+k*.20+.32*(1-strength));
+    arcGlow(center,rad,rad*.20,.05,Math.PI*2-.05,0,pal[k],r*.026,strength*(.92-k*.18));
    }
   }
  }
@@ -164,3 +161,16 @@ $('full').onclick=async()=>{try{if(stage.requestFullscreen){await stage.requestF
 $('photo').onclick=()=>c.toBlob(b=>{if(b)download(b,'dance-'+Date.now()+'.png');},'image/png');
 $('record').onclick=async()=>{if(rec){if(rec.state==='recording')rec.stop();else if(recordUrl){const a=document.createElement('a');a.href=recordUrl;a.download='dance-'+Date.now()+($('record').dataset.ext||'.webm');a.click();URL.revokeObjectURL(recordUrl);recordUrl='';rec=null;$('record').textContent='● Record Video';buttons();status('Video saved to your device downloads.');}return;}busy=true;buttons();try{if($('mic').checked)audio=await navigator.mediaDevices.getUserMedia({audio:true});cap=ARVideo.capture(c);for(const t of audio?.getAudioTracks()||[])cap.stream.addTrack(t);const chunks=[];rec=ARVideo.createRecorder(cap.stream);const r=rec;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onstop=()=>{clearTimeout(timer);cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;$('live').hidden=true;const type=r.mimeType||chunks[0]?.type||'video/webm',blob=new Blob(chunks,{type});if(!ARVideo.valid(blob)){rec=null;$('record').textContent='● Record Video';status('No valid recording.');}else{recordUrl=URL.createObjectURL(blob);$('record').dataset.ext=type.includes('mp4')?'.mp4':'.webm';$('record').textContent='↓ Save Video';status('Video ready. Select Save Video.');}buttons();};r.start(ARVideo.TIMESLICE);timer=setTimeout(()=>{if(r.state==='recording')r.stop();},ARVideo.MAX_MS);$('live').hidden=false;$('record').textContent='■ Stop Recording';status('Recording — up to 5 minutes.');}catch(err){cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;rec=null;status('Recording could not start. Check permissions.');}finally{busy=false;buttons();}};
 window.addEventListener('pagehide',()=>{if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());audio?.getTracks().forEach(t=>t.stop());});buttons();cameras();requestAnimationFrame(frame);
+
+// Foot calibration: a draggable and resizable square, normalized to dancer size.
+const editor=$('foot-editor'),square=$('foot-square'),handle=$('foot-resize');
+function syncFoot(){square.style.left=(50+footAdjust.x*45)+'%';square.style.top=(40+footAdjust.y*45)+'%';square.style.width=(28*footAdjust.scale)+'%';square.style.aspectRatio='1';$('foot-value').textContent=Math.round(footAdjust.scale*100)+'%';}
+let drag=null;
+square.addEventListener('pointerdown',e=>{e.preventDefault();square.setPointerCapture(e.pointerId);drag={id:e.pointerId,resize:e.target===handle,x:e.clientX,y:e.clientY,ox:footAdjust.x,oy:footAdjust.y,s:footAdjust.scale};});
+square.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const rect=editor.getBoundingClientRect();if(drag.resize){footAdjust.scale=clamp(drag.s+(e.clientX-drag.x)/(rect.width*.14),.4,2.2);}else{footAdjust.x=clamp(drag.ox+(e.clientX-drag.x)/(rect.width*.45),-.8,.8);footAdjust.y=clamp(drag.oy+(e.clientY-drag.y)/(rect.height*.45),-.5,1.1);}syncFoot();});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])square.addEventListener(event,()=>{drag=null;});
+$('foot-reset').onclick=()=>{Object.assign(footAdjust,{x:0,y:.22,scale:1});syncFoot();};
+$('foot-up').onclick=()=>{footAdjust.y=clamp(footAdjust.y-.06,-.5,1.1);syncFoot();};
+$('foot-down').onclick=()=>{footAdjust.y=clamp(footAdjust.y+.06,-.5,1.1);syncFoot();};
+$('foot-smaller').onclick=()=>{footAdjust.scale=clamp(footAdjust.scale-.1,.4,2.2);syncFoot();};
+$('foot-larger').onclick=()=>{footAdjust.scale=clamp(footAdjust.scale+.1,.4,2.2);syncFoot();};syncFoot();
