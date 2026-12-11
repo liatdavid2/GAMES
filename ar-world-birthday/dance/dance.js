@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),v=$('so
 const colors=['#56e9ff','#ff82ce','#a4ff6a','#c6a5ff','#ffce65','#ff8b73'];
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,lastTrack=-Infinity,trackCost=0,rec=null,cap=null,timer=0,audio=null,busy=false,recordUrl='';
-const partIds={hands:[15,16],shoulders:[11,12],head:[0],aura:[23,24],ankles:[27,28]};
+const partIds={hands:[15,16],head:[0],aura:[23,24],ankles:[27,28]};
 const allIds=Object.values(partIds).flat();
 const partById=Object.fromEntries(Object.entries(partIds).flatMap(([key,ids])=>ids.map(i=>[i,key])));
 const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.34:key==='head'?-.55:0}]));
@@ -13,8 +13,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.
 const status=s=>$('status').textContent=s;
 function buttons(){const on=!!stream;$('start').disabled=busy;$('stop').disabled=!on||busy||!!rec;$('photo').disabled=!on;$('record').disabled=!on||busy||!window.MediaRecorder||!c.captureStream;$('camera').disabled=busy||!!rec;$('count').disabled=busy||!!rec;$('mic').disabled=!!rec;}
 async function cameras(){try{const selected=$('camera').value,dev=await navigator.mediaDevices.enumerateDevices();$('camera').replaceChildren(new Option('Default',''));for(const d of dev.filter(a=>a.kind==='videoinput'))$('camera').append(new Option(d.label||'Camera '+$('camera').length,d.deviceId));if([...$('camera').options].some(o=>o.value===selected))$('camera').value=selected;}catch{}}
-async function load(e){status('Loading dancer tracking…');const {PoseLandmarker,FilesetResolver}=await import(cdn+'/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks(cdn+'/wasm');const m=await PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:Number($('count').value),minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.45});if(e!==epoch){m.close();return;}model=m;status('Ready — dance into the camera view.');}
-function stop(){motionTracks.clear();++epoch;model?.close();model=null;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;people=[];lastVideo=-1;lastTrack=-Infinity;$('welcome').hidden=false;busy=false;buttons();status('Camera is off.');}
+async function load(e){status('Loading dancer tracking…');const {PoseLandmarker,FilesetResolver}=await import(cdn+'/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks(cdn+'/wasm');const m=await PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:Number($('count').value),minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.45,outputSegmentationMasks:$('glow-outline').checked});if(e!==epoch){m.close();return;}model=m;status('Ready — dance into the camera view.');}
+function stop(){clearOutline();motionTracks.clear();++epoch;model?.close();model=null;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;people=[];lastVideo=-1;lastTrack=-Infinity;$('welcome').hidden=false;busy=false;buttons();status('Camera is off.');}
 async function start(){if(busy||stream)return;busy=true;buttons();let e=++epoch;try{const id=$('camera').value;const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'user'}})},audio:false});if(e!==epoch){s.getTracks().forEach(t=>t.stop());return;}stream=s;v.srcObject=s;await v.play();if(e!==epoch)return;const dims=ARVideo.dimensions(v.videoWidth||1280,v.videoHeight||720);c.width=dims.width;c.height=dims.height;$('welcome').hidden=true;await cameras();try{await load(e);}catch(err){console.warn(err);status('Tracking could not load. Check internet and restart camera.');}}catch(err){if(e===epoch){stop();status('Cannot start camera. Check permission and use HTTPS.');}}finally{if(e===epoch){busy=false;buttons();}}}
 function pnt(p){return{x:($('mirror').checked?1-p.x:p.x)*c.width,y:p.y*c.height,ok:(p.visibility??1)>.45&&(p.presence??1)>.45&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1};}
 function update(lms,t){const old=people.filter(p=>t-p.seen<550),used=new Set(),next=[];
@@ -103,8 +103,8 @@ function butterfly(x,y,r,col,alpha,flap){
  for(const side of [-1,1]){g.beginPath();g.moveTo(0,0);g.bezierCurveTo(side*r*flap,-r*1.3,side*r*flap*1.5,-r*.55,side*r*flap*.55,0);g.bezierCurveTo(side*r*flap*1.3,r*.65,side*r*flap*.5,r*.85,0,0);g.fill();g.stroke();}
  g.restore();
 }
-const auraImages=Object.fromEntries(['butterfly','heart','ice','fire','star','flower','gem','snowflake','petal','diamond','bolt','music','crown'].map(k=>{const im=new Image();im.src='aura-art/'+k+'.svg';return [k,im];}));
-const auraThemes={neon:{icons:['diamond','bolt','gem'],colors:['#51f8ff','#ff5cde','#ab8aff']},together:{icons:['music','heart','flower'],colors:['#ff9fea','#6ef4ff','#ffdf82']},gold:{icons:['star','crown','gem'],colors:['#ffd874','#ffe8b3','#ffb94a']},butterflies:{icons:['butterfly','flower','star'],colors:['#c68bff','#72e5ff','#f9b5ff']},fire:{icons:['fire','star'],colors:['#ff7a19','#ffce50','#ff4628']},ice:{icons:['ice','snowflake','gem'],colors:['#79eaff','#caffff','#4d9bff']},galaxy:{icons:['star','gem'],colors:['#956aff','#6bdcff','#e2a6ff']},flowers:{icons:['flower','petal','butterfly'],colors:['#ff9bc9','#ffda9b','#d799ff']},rainbow:{icons:['heart','gem','star'],colors:['#ff93ed','#71e7ff','#ffdb64']}};
+const auraImages=Object.fromEntries(['butterfly','heart','ice','fire','star','flower','gem','snowflake','petal','diamond','bolt','music','crown','galaxy','water','rainbow-heart'].map(k=>{const im=new Image();im.src='aura-art/ethereal-'+k+'.webp';return [k,im];}));
+const auraThemes={neon:{icons:['diamond','bolt','gem'],colors:['#51f8ff','#ff5cde','#ab8aff']},together:{icons:['music','heart','flower'],colors:['#ff9fea','#6ef4ff','#ffdf82']},gold:{icons:['butterfly','star','crown'],colors:['#ffd874','#ffe8b3','#ffb94a']},butterflies:{icons:['butterfly','butterfly','star'],colors:['#c68bff','#72e5ff','#f9b5ff']},fire:{icons:['fire','star'],colors:['#ff7a19','#ffce50','#ff4628']},ice:{icons:['ice','snowflake','gem'],colors:['#79eaff','#caffff','#4d9bff']},galaxy:{icons:['galaxy','star','gem'],colors:['#956aff','#6bdcff','#e2a6ff']},flowers:{icons:['flower','petal','butterfly'],colors:['#ff9bc9','#ffda9b','#d799ff']},rainbow:{icons:['rainbow-heart','gem','star'],colors:['#ff93ed','#71e7ff','#ffdb64']}};
 // Suppress only clear wrist-to-knee contact; retain the original motion-driven effect.
 function handTouchesKnee(pts,i,w){
  const wrist=pts[i];if(!wrist?.ok)return false;
@@ -124,13 +124,13 @@ const filterArt={
  neon:['stars','crystals','neon','water'],powers:['ice','ice','fire','ice'],kpop:['hearts','butterflies','flowers','flowers'],
  together:['flowers','stars','together','water'],gold:['stars','stars','gold','stars'],galaxy:['crystals','stars','galaxy','ice'],rainbow:['butterflies','hearts','rainbow','flowers']
 };
-function applyFilterArt(mode){const p=filterArt[mode];if(!p)return;for(const [i,id] of ['shoulder-theme','head-theme','aura-theme','feet-theme'].entries())$(id).value=p[i];}
-const motionGroups={0:'head',11:'shoulders',12:'shoulders',13:'aura',14:'aura',15:'hands',16:'hands',23:'aura',24:'aura',25:'aura',26:'aura',27:'ankles',28:'ankles'};
+function applyFilterArt(mode){const p=filterArt[mode];if(!p)return;for(const [i,id] of ['head-theme','aura-theme','feet-theme'].entries())$(id).value=p[i+1];}
+const motionGroups={15:'hands',16:'hands',27:'ankles',28:'ankles',99:'aura'};
 const motionTracks=new Map();
 function drawMotionTrails(p,t){
  const palette=fx==='powers'?['#58bfff','#ff9a39']:fx==='together'?[colors[p.id%colors.length]]:jetPalettes[fx]||jetPalettes.neon;
  for(const [idx,group] of Object.entries(motionGroups)){
-  const i=Number(idx),key=p.id+':'+i,q=p.pts[i],setting=partSettings[group];
+  const i=Number(idx),key=p.id+':'+i,q=i===99?{...mid(p.center,p.hip),ok:!!(p.pts[11]?.ok||p.pts[12]?.ok)}:p.pts[i],setting=partSettings[group];
   let tr=motionTracks.get(key);
   if(!setting.on||!q?.ok){motionTracks.delete(key);continue;}
   if(!tr){tr={points:[],seen:-1};motionTracks.set(key,tr);}
@@ -142,18 +142,37 @@ function drawMotionTrails(p,t){
   }
   tr.points=tr.points.filter(a=>t-a.t<1050).slice(-14);
   if(tr.points.length<2)continue;
-  const col=palette[i%palette.length]||palette[0],width=Math.max(1.5,p.w*setting.scale*(group==='hands'?.055:.027));
+  const col=palette[i%palette.length]||palette[0],width=Math.max(1.5,p.w*setting.scale*(group==='hands'?.072:group==='aura'?.045:.025));
   for(let j=1;j<tr.points.length;j++){
    const a=tr.points[j-1],b=tr.points[j],age=t-b.t;
    const alpha=age<150?1:Math.max(0,1-(age-150)/900);
    if(alpha<=0)continue;
    const prev=tr.points[j-2],next=tr.points[j+1];
    const start=prev?mid(prev,a):a,end=next?mid(b,next):b;
-   glowPath([start,a,b,end],col,width,alpha*.63);
+   glowPath([start,a,b,end],col,width*(.45+.55*alpha),alpha*.78);
   }
  }
 }
 function pruneMotion(t){for(const [key,tr] of motionTracks)if(t-tr.seen>1100)motionTracks.delete(key);}
+// Local body coordinate frame: follows lean, body scale and limb positions.
+function bodyOrnament(p,k,dx,dy,r,t){
+ const center=mid(p.center,p.hip),vx=p.hip.x-p.center.x,vy=p.hip.y-p.center.y,d=Math.max(1,Math.hypot(vx,vy)),ux=vy/d,uy=-vx/d;
+ const side=dx<0?-1:1,pts=p.pts;
+ const candidates=[15,16].map(i=>pts[i]).filter(a=>a?.ok).sort((a,b)=>(a.x-center.x)*side-(b.x-center.x)*side);
+ const hand=candidates.at(-1);
+ const feet=[27,28].map(i=>pts[i]).filter(a=>a?.ok).sort((a,b)=>(a.x-center.x)*side-(b.x-center.x)*side);
+ const foot=feet.at(-1);
+ const anchor=dy<-.5?hand:dy>.8?foot:null;
+ let x=center.x+r*(ux*dx-uy*dy),y=center.y+r*(uy*dx+ux*dy);
+ if(anchor){const amount=dy<-.5?.22:.20;x+=(anchor.x-center.x)*amount;y+=(anchor.y-center.y)*amount;}
+ const setting=partSettings.aura;x+=setting.x*p.w;y+=setting.y*p.w;
+ const phase=t*.002+k*2.399+p.id;
+ x+=r*.12*Math.sin(phase);y+=r*.16*Math.cos(phase*.8);
+ p.artAnchors??={};const prev=p.artAnchors[k],dt=prev?Math.max(0,t-prev.t):0;
+ const mix=prev?1-Math.exp(-dt/65):1;
+ const result={x:prev?prev.x+(x-prev.x)*mix:x,y:prev?prev.y+(y-prev.y)*mix:y,t,tilt:Math.atan2(uy,ux)};
+ p.artAnchors[k]=result;return result;
+}
 function effects(p,t){
  if(t-p.seen>Math.max(650,trackCost*4)||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';drawMotionTrails(p,t);
@@ -177,9 +196,7 @@ function effects(p,t){
   if(!scale||!a?.ok)continue;
   const strength=.78+.16*Math.sin(t*.005+i),r=w*scale;
   const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
-  if(i===11||i===12){
-   ornaments(a,r,t,ornamentThemes[$('shoulder-theme').value],strength);
-  }else if(i===0){
+  if(i===0){
    ornaments(a,r,t,ornamentThemes[$('head-theme').value],strength,true);
   }else if(i===27||i===28){
    // Ground-level expanding ripples, not shoe overlays.
@@ -213,9 +230,9 @@ function effects(p,t){
   };
   for(const [k,[dx,dy,sz]] of layouts[theme].entries()){
    const phase=t*.002+k*2.399+p.id,kind=style.icons[k%style.icons.length];
-   const x=center.x+r*(dx+.13*Math.sin(phase)),y=center.y+r*(dy+.18*Math.cos(phase*.8));
-   const size=r*sz*(1+.1*Math.sin(phase));
-   ornament(auraImages[kind],x,y,size,fade*.92,Math.sin(phase)*.24,kind==='butterfly'?.65+.35*Math.abs(Math.sin(t*.014+k)):1);
+   const anchor=bodyOrnament(p,k,dx,dy,r,t),x=anchor.x,y=anchor.y;
+   const size=r*sz*1.55*(1+.1*Math.sin(phase));
+   ornament(auraImages[kind],x,y,size,fade*.92,anchor.tilt*.45+Math.sin(phase)*.24,kind==='butterfly'?.48+.52*Math.abs(Math.sin(t*.014+k)):1);
   }
  }
  g.restore();
@@ -230,20 +247,82 @@ function createDanceRecorder(output){
  for(const mimeType of types){try{if(MediaRecorder.isTypeSupported(mimeType))return new MediaRecorder(output,{...options,mimeType});}catch{}}
  return new MediaRecorder(output,options);
 }
+// Connect the closest visible hands belonging to different dancers.
+function danceConnections(t){
+ if(!$('connect-dancers').checked||!partSettings.hands.on||fx==='none')return;
+ const active=people.filter(p=>t-p.seen<Math.max(650,trackCost*4));
+ const links=[];
+ for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+  const a=active[i],b=active[j],w=(a.w+b.w)/2;let best=null;
+  for(const ai of [15,16])for(const bi of [15,16]){
+   const x=a.pts[ai],y=b.pts[bi];if(!x?.ok||!y?.ok)continue;
+   const d=dist(x,y);if(!best||d<best.d)best={a:shifted(x,ai,a.w),b:shifted(y,bi,b.w),d,w,ai:a.id+':'+ai,bi:b.id+':'+bi};
+  }
+  if(best&&best.d>Math.max(3,w*.08)&&best.d<w*1.65)links.push(best);
+ }
+ links.sort((a,b)=>a.d-b.d);const used=new Set();
+ const pal=fx==='powers'?['#55c9ff','#ffab52']:fx==='together'?['#ff80cd','#71e8ff']:jetPalettes[fx]||jetPalettes.neon;
+ g.save();g.globalCompositeOperation='lighter';
+ for(const l of links){
+  if(used.has(l.ai)||used.has(l.bi))continue;used.add(l.ai);used.add(l.bi);
+  const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.max(1,Math.hypot(dx,dy)),points=[];
+  for(let k=0;k<=24;k++){const u=k/24,curve=Math.sin(Math.PI*u)*Math.sin(t*.005+u*5)*l.w*.16;points.push({x:l.a.x+dx*u-dy/d*curve,y:l.a.y+dy*u+dx/d*curve});}
+  const alpha=Math.max(.18,Math.min(1,1-l.d/(l.w*1.9)));
+  glowPath(points,pal[0],l.w*.055,alpha);glowPath(points,pal[1]||pal[0],l.w*.018,alpha*.9);
+  for(let k=4;k<24;k+=5){const q=points[k];spark(q.x,q.y,l.w*.045,pal[1]||pal[0],alpha);}
+ }
+ g.restore();
+}
+// Real silhouette, using the optional pose segmentation mask (not joint geometry).
+const outlineMask=document.createElement('canvas'),outlineLayer=document.createElement('canvas');
+const om=outlineMask.getContext('2d'),ol=outlineLayer.getContext('2d');
+let outlineSeen=-Infinity,outlineReady=false,outlineChanging=false;
+function clearOutline(){outlineReady=false;outlineSeen=-Infinity;}
+function updateOutline(masks,t){
+ if(!$('glow-outline').checked||!masks?.length){clearOutline();return;}
+ const W=192,H=Math.max(48,Math.round(W*c.height/c.width));
+ if(outlineMask.width!==W||outlineMask.height!==H){outlineMask.width=W;outlineMask.height=H;}
+ const pixels=om.createImageData(W,H),data=pixels.data;
+ for(const mask of masks){
+  const values=mask.getAsFloat32Array(),mw=mask.width,mh=mask.height;
+  if(!mw||!mh||values.length<mw*mh)continue;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const sx=Math.min(mw-1,Math.floor(x*mw/W)),sy=Math.min(mh-1,Math.floor(y*mh/H));
+   const v=values[sy*mw+sx],a=Math.round(255*clamp((v-.35)/.30,0,1)),j=(y*W+x)*4;
+   data[j]=data[j+1]=data[j+2]=255;data[j+3]=Math.max(data[j+3],a);
+  }
+ }
+ om.putImageData(pixels,0,0);outlineSeen=t;outlineReady=true;
+}
+function drawOutline(t){
+ if(!$('glow-outline').checked||!outlineReady||t-outlineSeen>750||fx==='none')return;
+ const W=Math.max(2,Math.round(c.width*.5)),H=Math.max(2,Math.round(c.height*.5));
+ if(outlineLayer.width!==W||outlineLayer.height!==H){outlineLayer.width=W;outlineLayer.height=H;}
+ ol.clearRect(0,0,W,H);ol.save();ol.globalCompositeOperation='source-over';
+ if($('mirror').checked){ol.translate(W,0);ol.scale(-1,1);}
+ ol.drawImage(outlineMask,0,0,W,H);ol.restore();
+ ol.globalCompositeOperation='source-in';ol.fillStyle=fx==='gold'?'#ffcf65':fx==='powers'?'#55caff':(jetPalettes[fx]||jetPalettes.neon)[0];ol.fillRect(0,0,W,H);
+ // Composite blurred colored silhouette outside the original mask only.
+ const color=ol.fillStyle;
+ ol.globalCompositeOperation='source-over';ol.shadowColor=color;ol.shadowBlur=Math.max(5,W*.022);ol.drawImage(outlineLayer,0,0);ol.shadowBlur=0;
+ ol.globalCompositeOperation='destination-out';ol.save();if($('mirror').checked){ol.translate(W,0);ol.scale(-1,1);}ol.drawImage(outlineMask,0,0,W,H);ol.restore();ol.globalCompositeOperation='source-over';
+ g.save();g.globalAlpha=.92;g.globalCompositeOperation='lighter';g.drawImage(outlineLayer,0,0,c.width,c.height);g.restore();
+}
+$('glow-outline').onchange=async()=>{clearOutline();if(!model)return;outlineChanging=true;const current=model;try{await current.setOptions({outputSegmentationMasks:$('glow-outline').checked});}catch(err){console.warn(err);$('glow-outline').checked=false;status('Glow Outline unavailable on this device.');}finally{outlineChanging=false;}};
 function frame(t){
  requestAnimationFrame(frame);if(!stream||v.readyState<2)return;
  const recording=rec?.state==='recording';
  // Throttle inference according to actual cost, reserving time for rendering/encoding.
  const interval=recording?Math.max(100,trackCost*2.5):Math.max(66,trackCost*1.5);
- if(model&&v.currentTime!==lastVideo&&t-lastTrack>=interval){
+ if(model&&!outlineChanging&&v.currentTime!==lastVideo&&t-lastTrack>=interval){
   lastVideo=v.currentTime;lastTrack=t;const begin=performance.now();
-  try{const result=model.detectForVideo(v,t);update(result.landmarks,performance.now());}catch(err){console.warn(err);people=[];}
+  try{model.detectForVideo(v,t,result=>{const now=performance.now();update(result.landmarks,now);if($('glow-outline').checked)try{updateOutline(result.segmentationMasks,now);}catch(err){clearOutline();console.warn(err);}});}catch(err){console.warn(err);people=[];clearOutline();}
   trackCost=trackCost*.7+(performance.now()-begin)*.3;
  }
  const now=performance.now();g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
  if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);}
  g.drawImage(v,0,0,c.width,c.height);g.restore();
- pruneMotion(now);if(fx!=='none')for(const p of people)effects(p,now);
+ drawOutline(now);pruneMotion(now);if(fx!=='none'){for(const p of people)effects(p,now);danceConnections(now);}
 }
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
 $('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];motionTracks.clear();};
