@@ -48,15 +48,15 @@ META.crown.items.push(...["new-rescue:Rescue", "new-heart:Heart", "new-frost:Ice
 META.mask.items.push(...["new-dot:Ladybug", "new-darkbat:Bat", "new-web:Spider", "new-frost:Ice", "new-fairy:Fairy", "new-horn:Unicorn", "new-fox:Fox", "new-panda:Panda", "new-rescue:Rescue", "new-sea:Ocean", "new-rainbow:Rainbow", "new-goldstar:Star"]);
 META.wing.items.push(...["new-rose:Pink Fairy", "new-frost:Crystal", "new-white:White Angel", "new-rainbow:Rainbow", "new-tropical:Peacock", "new-fire:Fire Dragon", "new-rescue:Rescue", "new-sea:Ocean", "new-garden:Flowers", "new-sunset:Sunset", "new-moon:Moon", "new-royal:Gold"]);
 META.hat={label:'🎩 Hats',width:1.35,offset:.10,vertical:.95,maxSize:220,items:['fire:Firefighter','pilot:Pilot','wizard:Wizard','party:Party','space:Space','cat:Cat','rabbit:Rabbit','chef:Chef','winter:Winter','pirate:Pirate','safari:Safari','stars:Stars'].map(x=>'new-'+x)};
-META.ear={label:'🐾 Animal Ears',width:1.45,offset:.13,vertical:.78,maxSize:220,items:['dog:Dog','cat:Cat','rabbit:Rabbit','fox:Fox','panda:Panda','deer:Deer']};
+META.ear={label:'🐾 Animated Animals',width:1.45,offset:.13,vertical:.78,maxSize:220,items:['dog:Dog','cat:Cat','rabbit:Rabbit','fox:Fox','panda:Panda','deer:Deer']};
 
-const BODY_KINDS=['chest','belt','wrist','knee','shoulder','shoe'];
+const BODY_KINDS=['chest','wrist','knee','shoulder','shoe'];
 const paired=new Set(['wrist','knee','shoulder','shoe']);
 const kindOf=k=>k.split(':')[0];
 const slots=k=>paired.has(k)?[k+':L',k+':R']:[k];
-const bodyItems={"chest":["butterfly:Rainbow Butterfly","heart:Crystal Heart","star:Star Shield","rainbow:Rainbow in Clouds","unicorn:Unicorn"],"belt":["heart:Winged Heart","butterfly:Purple Butterfly","star:Rainbow Star","flower:Pink Flowers","ice:Ice Crystal"],"wrist":["gem:Purple Gem","rainbow:Rainbow Star","ice:Snowflake","flower:Pink Flower","star:Superhero Star"],"knee":["star:Gold Star","heart:Crystal Heart","ice:Snowflake","rainbow:Rainbow in Clouds","butterfly:Magic Butterfly"],"shoulder":["flower:Pink Flowers","butterfly:Rainbow Butterfly","gold:Golden Wings","ice:Blue Crystals","rainbow:Rainbow Feathers"],"shoe":["butterfly:Winged Shoe","heart:Pink Heart Shoe","rainbow:Rainbow Shoe","ice:Ice Shoe","star:Superhero Shoe"]};
-for(const [k,label,width] of [['chest','👕 Chest Badges',.92],['belt','🎀 Belts',1.15],['wrist','💎 Bracelets',.34],['knee','⭐ Knee Pads',.40],['shoulder','🌸 Shoulders',.43],['shoe','👟 Shoes',.64]]) META[k]={label,width,offset:0,vertical:.5,maxSize:250,items:bodyItems[k]};
-const COLLECTIONS={"chest":["rainbow-1:Rainbow – Royal Heart","rainbow-2:Rainbow – Rainbow Star","rainbow-3:Rainbow – Rainbow Butterfly","kpop-1:K-pop – Chrome Heart","kpop-2:K-pop – Star Microphone","kpop-3:K-pop – Headphones and Lightning","crystal-1:Crystal Fairies – Winged Heart","crystal-2:Crystal Fairies – Snowflake","crystal-3:Crystal Fairies – Crystal Flower","hero-1:Neon Heroes – Winged Star","hero-2:Neon Heroes – Lightning Shield","hero-3:Neon Heroes – Winged Heart","soccer-1:Sports – Soccer Ball and Trophy","soccer-2:Sports – Basketball and Hoop","soccer-3:Sports – Tennis and Rackets","stage-1:Stage Stars – Winged Microphone","stage-2:Stage Stars – Headphones","stage-3:Stage Stars – Music Heart","adventure-1:Adventures – Race Car","adventure-2:Adventures – Space Rocket","adventure-3:Adventures – Robot"],"belt":["rainbow-1:Rainbow – Rainbow and Clouds","rainbow-2:Rainbow – Winged Heart","rainbow-3:Rainbow – Rainbow Star","kpop-1:K-pop – Holographic Star","kpop-2:K-pop – Pink Heart","kpop-3:K-pop – Lightning","crystal-1:Crystal Fairies – Transparent Butterfly","crystal-2:Crystal Fairies – Gem","crystal-3:Crystal Fairies – Snowflakes","hero-1:Neon Heroes – Equalizer","hero-2:Neon Heroes – Winged Star","hero-3:Neon Heroes – Lightning","soccer-1:Sports – Soccer Belt","soccer-2:Sports – Basketball Belt","soccer-3:Sports – Tennis Belt","stage-1:Stage Stars – Star and Chain","stage-2:Stage Stars – Chrome Lightning","stage-3:Stage Stars – Music Heart","adventure-1:Adventures – Speedometer","adventure-2:Adventures – Compass","adventure-3:Adventures – Lightning"],"wrist":["rainbow-1:Rainbow – Colorful Star","rainbow-2:Rainbow – Heart and Gems","rainbow-3:Rainbow – Rainbow and Clouds","kpop-1:K-pop – Equalizer","kpop-2:K-pop – Crystal Heart","kpop-3:K-pop – Microphone","crystal-1:Crystal Fairies – Crystal Butterfly","crystal-2:Crystal Fairies – Ice","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Star","hero-2:Neon Heroes – Star Wings","hero-3:Neon Heroes – Equalizer","soccer-1:Sports – Soccer Sweatband","soccer-2:Sports – Basketball Sweatband","soccer-3:Sports – Tennis Sweatband","stage-1:Stage Stars – Equalizer","stage-2:Stage Stars – Lightning","stage-3:Stage Stars – Star","adventure-1:Adventures – Dinosaur","adventure-2:Adventures – Lightning","adventure-3:Adventures – Star"],"knee":["rainbow-1:Rainbow – Rainbow Star","rainbow-2:Rainbow – Colorful Heart","rainbow-3:Rainbow – Rainbow Butterfly","kpop-1:K-pop – Neon Star","kpop-2:K-pop – Chrome Heart","kpop-3:K-pop – Neon Lightning","crystal-1:Crystal Fairies – Butterfly","crystal-2:Crystal Fairies – Snowflake","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Blue Star","hero-2:Neon Heroes – Wings","hero-3:Neon Heroes – Lightning","soccer-1:Sports – Blue Knee Pad","soccer-2:Sports – Orange Knee Pad","soccer-3:Sports – Green Knee Pad","stage-1:Stage Stars – Star","stage-2:Stage Stars – Lightning","stage-3:Stage Stars – Equalizer","adventure-1:Adventures – Racing","adventure-2:Adventures – Space","adventure-3:Adventures – Robot"],"shoulder":["rainbow-1:Rainbow – Rainbow Feathers","rainbow-2:Rainbow – Clouds and Ribbons","rainbow-3:Rainbow – Rainbow Crystal","kpop-1:K-pop – Stage Stars","kpop-2:K-pop – Pink Feathers","kpop-3:K-pop – Stage Crystal","crystal-1:Crystal Fairies – Crystal Feathers","crystal-2:Crystal Fairies – Blue Ice","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Star","hero-2:Neon Heroes – Star Wings","hero-3:Neon Heroes – Crystals","soccer-1:Sports – Soccer Badge","soccer-2:Sports – Basketball Badge","soccer-3:Sports – Tennis Badge","stage-1:Stage Stars – Chrome Feathers","stage-2:Stage Stars – Lightning","stage-3:Stage Stars – Stage Lights","adventure-1:Adventures – Dinosaur","adventure-2:Adventures – Robot Star","adventure-3:Adventures – Exploration"],"shoe":["rainbow-1:Rainbow – Winged Star","rainbow-2:Rainbow – Winged Heart","rainbow-3:Rainbow – Rainbow Butterfly","kpop-1:K-pop – Pink Heart","kpop-2:K-pop – Black Star","kpop-3:K-pop – Silver Lightning","crystal-1:Crystal Fairies – Purple Butterfly","crystal-2:Crystal Fairies – Blue Ice","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Star","hero-2:Neon Heroes – Wings","hero-3:Neon Heroes – Lightning","soccer-1:Sports – Soccer Shoe","soccer-2:Sports – Basketball Shoe","soccer-3:Sports – Tennis Shoe","stage-1:Stage Stars – Blue Lightning","stage-2:Stage Stars – Pink Heart","stage-3:Stage Stars – Purple Star","adventure-1:Adventures – Racing","adventure-2:Adventures – Space","adventure-3:Adventures – Robot"]};
+const bodyItems={"chest":["butterfly:Rainbow Butterfly","heart:Crystal Heart","star:Star Shield","rainbow:Rainbow in Clouds","unicorn:Unicorn"],"wrist":["gem:Purple Gem","rainbow:Rainbow Star","ice:Snowflake","flower:Pink Flower","star:Superhero Star"],"knee":["star:Gold Star","heart:Crystal Heart","ice:Snowflake","rainbow:Rainbow in Clouds","butterfly:Magic Butterfly"],"shoulder":["flower:Pink Flowers","butterfly:Rainbow Butterfly","gold:Golden Wings","ice:Blue Crystals","rainbow:Rainbow Feathers"],"shoe":["butterfly:Winged Shoe","heart:Pink Heart Shoe","rainbow:Rainbow Shoe","ice:Ice Shoe","star:Superhero Shoe"]};
+for(const [k,label,width] of [['chest','👕 Chest Badges',.92],['wrist','💎 Bracelets',.34],['knee','⭐ Knee Pads',.40],['shoulder','🌸 Shoulders',.43],['shoe','👟 Shoes',.64]]) META[k]={label,width,offset:0,vertical:.5,maxSize:250,items:bodyItems[k]};
+const COLLECTIONS={"chest":["rainbow-1:Rainbow – Royal Heart","rainbow-2:Rainbow – Rainbow Star","rainbow-3:Rainbow – Rainbow Butterfly","kpop-1:K-pop – Chrome Heart","kpop-2:K-pop – Star Microphone","kpop-3:K-pop – Headphones and Lightning","crystal-1:Crystal Fairies – Winged Heart","crystal-2:Crystal Fairies – Snowflake","crystal-3:Crystal Fairies – Crystal Flower","hero-1:Neon Heroes – Winged Star","hero-2:Neon Heroes – Lightning Shield","hero-3:Neon Heroes – Winged Heart","soccer-1:Sports – Soccer Ball and Trophy","soccer-2:Sports – Basketball and Hoop","soccer-3:Sports – Tennis and Rackets","stage-1:Stage Stars – Winged Microphone","stage-2:Stage Stars – Headphones","stage-3:Stage Stars – Music Heart","adventure-1:Adventures – Race Car","adventure-2:Adventures – Space Rocket","adventure-3:Adventures – Robot"],"wrist":["rainbow-1:Rainbow – Colorful Star","rainbow-2:Rainbow – Heart and Gems","rainbow-3:Rainbow – Rainbow and Clouds","kpop-1:K-pop – Equalizer","kpop-2:K-pop – Crystal Heart","kpop-3:K-pop – Microphone","crystal-1:Crystal Fairies – Crystal Butterfly","crystal-2:Crystal Fairies – Ice","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Star","hero-2:Neon Heroes – Star Wings","hero-3:Neon Heroes – Equalizer","soccer-1:Sports – Soccer Sweatband","soccer-2:Sports – Basketball Sweatband","soccer-3:Sports – Tennis Sweatband","stage-1:Stage Stars – Equalizer","stage-2:Stage Stars – Lightning","stage-3:Stage Stars – Star","adventure-1:Adventures – Dinosaur","adventure-2:Adventures – Lightning","adventure-3:Adventures – Star"],"knee":["rainbow-1:Rainbow – Rainbow Star","rainbow-2:Rainbow – Colorful Heart","rainbow-3:Rainbow – Rainbow Butterfly","kpop-1:K-pop – Neon Star","kpop-2:K-pop – Chrome Heart","kpop-3:K-pop – Neon Lightning","crystal-1:Crystal Fairies – Butterfly","crystal-2:Crystal Fairies – Snowflake","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Blue Star","hero-2:Neon Heroes – Wings","hero-3:Neon Heroes – Lightning","soccer-1:Sports – Blue Knee Pad","soccer-2:Sports – Orange Knee Pad","soccer-3:Sports – Green Knee Pad","stage-1:Stage Stars – Star","stage-2:Stage Stars – Lightning","stage-3:Stage Stars – Equalizer","adventure-1:Adventures – Racing","adventure-2:Adventures – Space","adventure-3:Adventures – Robot"],"shoulder":["rainbow-1:Rainbow – Rainbow Feathers","rainbow-2:Rainbow – Clouds and Ribbons","rainbow-3:Rainbow – Rainbow Crystal","kpop-1:K-pop – Stage Stars","kpop-2:K-pop – Pink Feathers","kpop-3:K-pop – Stage Crystal","crystal-1:Crystal Fairies – Crystal Feathers","crystal-2:Crystal Fairies – Blue Ice","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Star","hero-2:Neon Heroes – Star Wings","hero-3:Neon Heroes – Crystals","soccer-1:Sports – Soccer Badge","soccer-2:Sports – Basketball Badge","soccer-3:Sports – Tennis Badge","stage-1:Stage Stars – Chrome Feathers","stage-2:Stage Stars – Lightning","stage-3:Stage Stars – Stage Lights","adventure-1:Adventures – Dinosaur","adventure-2:Adventures – Robot Star","adventure-3:Adventures – Exploration"],"shoe":["rainbow-1:Rainbow – Winged Star","rainbow-2:Rainbow – Winged Heart","rainbow-3:Rainbow – Rainbow Butterfly","kpop-1:K-pop – Pink Heart","kpop-2:K-pop – Black Star","kpop-3:K-pop – Silver Lightning","crystal-1:Crystal Fairies – Purple Butterfly","crystal-2:Crystal Fairies – Blue Ice","crystal-3:Crystal Fairies – Pink Flower","hero-1:Neon Heroes – Star","hero-2:Neon Heroes – Wings","hero-3:Neon Heroes – Lightning","soccer-1:Sports – Soccer Shoe","soccer-2:Sports – Basketball Shoe","soccer-3:Sports – Tennis Shoe","stage-1:Stage Stars – Blue Lightning","stage-2:Stage Stars – Pink Heart","stage-3:Stage Stars – Purple Star","adventure-1:Adventures – Racing","adventure-2:Adventures – Space","adventure-3:Adventures – Robot"]};
 for(const k of BODY_KINDS) META[k].items.push(...COLLECTIONS[k]);
 // New generated artwork, with fixed silhouettes and live lighting effects.
 META.wing.items.push('magic-rainbow:Glowing Rainbow Wings');
@@ -64,7 +64,6 @@ META.crown.items.push('magic-tiara:Sparkling Diamond Tiara');
 META.mask.items.push('magic-fairy:Glowing Fairy Mask');
 META.chest.items.push('magic-heart:Magic Rainbow Heart','magic-soccer:Classic Soccer Trophy','magic-headphones:Magic K-pop Headphones');
 META.wrist.items.push('magic-cuff:Winged Heart Bracelet');
-META.belt.items.push('magic-buckle:Magic Rainbow Belt');
 META.shoulder.items.push('magic-crystal:Magic Crystal Shoulders');
 const STYLES=[["all","All"],["rainbow","🌈 Rainbow"],["kpop","🎤 K-pop"],["crystal","💎 Crystal"],["hero","⚡ Neon Heroes"],["soccer","⚽ Soccer"],["stage","🎧 Stage Stars"],["adventure","🚀 Adventures"],["classic","✨ Classic"]];
 META.crown.items.push('sports-headband-1:Soccer Headband','sports-headband-2:Basketball Headband','sports-headband-3:Tennis Headband');
@@ -90,7 +89,7 @@ function preload(){
 
 function assetImage(kind,id){const im=imgs[kind+'-'+id];if(im&&!im.getAttribute('src')) im.src=im.dataset.src;return im;}
 let fingerPower='none', handModel=null, handLoad=null, handError=false, handVideo=-1, handTime=-Infinity;
-let activeKind='crown', activeSlot='crown', editing=false, openKind=null, drag=null;
+let activeKind='crown', activeSlot='crown', editing=false, openKind=window.ARWorld?.id==='powers'?'fingers':window.ARWorld?.id==='animals'?'ear':null, drag=null;
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function syncViewportAspect(){
   if(!viewport || !c.width || !c.height) return;
@@ -109,8 +108,8 @@ function createPicker(){
  $('editToggle').hidden=!Object.values(picked).some(x=>x!=='none');
  $('editToggle').setAttribute('aria-pressed',String(editing));
  const tabs=$('categoryTabs'), scroll=tabs.scrollLeft, scrollY=tabs.scrollTop; tabs.replaceChildren();
- for(const kind of ['fingers','crown','mask','hat','wing','ear',...BODY_KINDS]){const meta=kind==='fingers'?{label:'✨ Magic Fingers',items:ARPower.fingers}:META[kind];if(!meta.items.length)continue;
-  const b=document.createElement('button'); b.innerHTML='<span class="cat-icon">'+meta.label.split(' ')[0]+'</span><span class="cat-name">'+({fingers:'Fingers',crown:window.ARWorld?.id==='sports'?'Headbands':'Crowns',mask:'Masks',hat:'Hats',wing:'Wings',ear:'Ears',chest:'Chest',belt:'Belts',wrist:'Bracelets',knee:'Knee Pads',shoulder:'Shoulders',shoe:'Shoes'}[kind])+'</span>'; b.title=meta.label; if(kind==='fingers'&&fingerPower!=='none')b.classList.add('power-active'); b.setAttribute('aria-label',meta.label); b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{if(kind!=='fingers'){activeKind=kind;activeSlot=slots(kind)[0];}editing=false;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
+ for(const kind of (window.ARWorld?.id==='powers'?['fingers']:['crown','mask','hat','wing','ear',...BODY_KINDS])){const meta=kind==='fingers'?{label:'✨ Magic Fingers',items:ARPower.fingers}:META[kind];if(!meta.items.length)continue;
+  const b=document.createElement('button'); b.innerHTML='<span class="cat-icon">'+meta.label.split(' ')[0]+'</span><span class="cat-name">'+({fingers:'Fingers',crown:window.ARWorld?.id==='sports'?'Headbands':'Crowns',mask:'Masks',hat:'Hats',wing:'Wings',ear:'Animals',chest:'Chest',wrist:'Bracelets',knee:'Knee Pads',shoulder:'Shoulders',shoe:'Shoes'}[kind])+'</span>'; b.title=meta.label; if(kind==='fingers'&&fingerPower!=='none')b.classList.add('power-active'); b.setAttribute('aria-label',meta.label); b.setAttribute('aria-pressed',openKind===kind); b.onclick=()=>{if(kind!=='fingers'){activeKind=kind;activeSlot=slots(kind)[0];}editing=false;openKind=openKind===kind?null:kind;createPicker();}; tabs.append(b);
  }
  tabs.scrollLeft=scroll;tabs.scrollTop=scrollY;
  
@@ -127,7 +126,7 @@ function createPicker(){
  let items=META[kind].items;
  if(!window.ARWorld&&BODY_KINDS.includes(kind)){const styleBar=document.createElement('div');styleBar.className='style-bar';styleBar.setAttribute('aria-label','Accessory Style');for(const [key,label] of STYLES){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(styleFilter===key));b.onclick=()=>{styleFilter=key;createPicker();};styleBar.append(b);}host.append(styleBar);requestAnimationFrame(()=>styleBar.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}));if(styleFilter==='classic')items=items.filter(e=>!COLLECTIONS[kind].includes(e));else if(styleFilter!=='all')items=items.filter(e=>e.startsWith(styleFilter+'-'));}
  for(const entry of ['none:None',...items]){const [id,label]=entry.split(':');const b=document.createElement('button');b.className='accessory-choice';b.setAttribute('aria-pressed',picked[kind]===id);b.title=label;
- if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else{const src=imgs[kind+'-'+id];const im=document.createElement('img');im.src=src.dataset.src;im.alt=label;im.loading='lazy';b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
+ if(id==='none'){const x=document.createElement('span');x.className='none-symbol';x.textContent='⊘';b.append(x);}else if(kind==='ear'){const x=document.createElement('span');x.className='power-icon';x.textContent=({dog:'🐶',cat:'🐱',rabbit:'🐰',fox:'🦊',panda:'🐼',deer:'🦌'})[id];b.append(x);}else{const src=imgs[kind+'-'+id];const im=document.createElement('img');im.src=src.dataset.src;im.alt=label;im.loading='lazy';b.append(im);}const cap=document.createElement('span');cap.className='accessory-label';cap.textContent=label;b.append(cap);
  b.onclick=()=>{picked[kind]=id;activeKind=kind;activeSlot=slots(kind)[0];settings[kind]={size:1,x:0,y:0};editing=false;openKind=null;last=-1;createPicker();};row.append(b);}
  host.append(row);const close=document.createElement('button');close.className='drawer-close';close.textContent='×';close.setAttribute('aria-label','Close Accessories');close.onclick=()=>{openKind=null;createPicker();};host.append(close);requestAnimationFrame(()=>row.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}));}
  if(!openKind)return;
@@ -138,7 +137,7 @@ function createPicker(){
 const layer = document.createElement('canvas'), lg = layer.getContext('2d');
 const matte = document.createElement('canvas'), mg = matte.getContext('2d');
 
-let lastFaceSeen=-Infinity;
+let lastFaceSeen=-Infinity,animalFace=null;
 let frame={x:0,y:0,w:c.width,h:c.height};
 function point(p){ return { x: frame.x+(facing==='user'?1-p.x:p.x)*frame.w, y: frame.y+p.y*frame.h }; }
 function updateFrame(){const vw=v.videoWidth||960,vh=v.videoHeight||720;let w=vw,h=vh;if(recordMode==='stop'||recordMode==='processing'){w=c.width;h=c.height;}if(c.width!==w||c.height!==h){c.width=w;c.height=h;anchors={};bodyScale=0;bodySeen=0;maskReady=false;last=-1;}const scale=Math.min(w/vw,h/vh);frame={x:(w-vw*scale)/2,y:(h-vh*scale)/2,w:vw*scale,h:vh*scale};}
@@ -181,7 +180,6 @@ function trackBody(p,ts){
  if(!bodyScale||ts-bodySeen>650)return;
  const set=(slot,pos,angle=0,w=bodyScale)=>{if(!Number.isFinite(angle)||w<2)return;seen[slot]=ts;smooth(slot,{...pos,w,angle});};
  if(shoulders){const h=hips||{x:shoulders.x,y:shoulders.y+bodyScale*1.25};set('chest',mid(shoulders,h,.38),shoulders.angle);}
- if(hips)set('belt',hips,hips.angle,Math.max(hips.w,bodyScale*.72));
  for(const [side,sh,el,wr,hp,kn,an,heel,toe] of [['L',11,13,15,23,25,27,29,31],['R',12,14,16,24,26,28,30,32]]){
   if(ok(sh))set('shoulder:'+side,q(sh),shoulders?.angle||0);
   if(ok(wr)&&ok(el)){const a=q(el),b=q(wr);let angle=Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2;angle=Math.atan2(Math.sin(angle),Math.cos(angle));if(angle>Math.PI/2)angle-=Math.PI;if(angle< -Math.PI/2)angle+=Math.PI;set('wrist:'+side,mid(b,a,.12),angle);}
@@ -193,6 +191,12 @@ function visibleAnchor(slot,ts=performance.now()){return anchors[slot]&&(!BODY_K
 function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
 
 function drawAsset(ctx,kind,anchor,slot=kind){
+ if(kind==='ear'&&picked.ear!=='none'&&anchor){
+  const cfg=settings.ear,base=anchor.w,w=base*cfg.size;
+  const x=anchor.x+cfg.x*base,y=anchor.y+cfg.y*base;
+  boxes[slot]={cx:x,cy:y-w*.18,w:w*1.6,h:w*.9,angle:anchor.angle||0,base};
+  ARAnimals.ears(ctx,picked.ear,x,y,w,anchor.angle||0,window.ARMagic?.enabled?performance.now():0);return;
+ }
  const im=assetImage(kind,picked[kind]); if(!anchor||!im?.complete||!im.naturalWidth)return;
  const m=kind==='hat'&&picked.hat==='new-space'?{...META.hat,width:1.75,vertical:.36,offset:.10}:META[kind],cfg=settings[kind],base=Math.max(1,anchor.w);
  const w=base*m.width*cfg.size,h=w*im.naturalHeight/im.naturalWidth,angle=anchor.angle||0;
@@ -260,7 +264,7 @@ function renderFrame(ts){
         const res = faceModel.detectForVideo(v, ts);
         const p = res.faceLandmarks?.[0];
         if(p){
-          lastFaceSeen=ts;
+          lastFaceSeen=ts;animalFace={nose:point(p[1]),mouth:point(p[13]),eyes:pair(p[33],p[263]),seen:ts};
           smooth('mask', pair(p[33], p[263]));
           const crownBase = pair(p[234], p[454]);
           const top = point(p[10]);
@@ -282,7 +286,8 @@ function renderFrame(ts){
   if(picked.wing !== 'none' && !maskReady){
     // Preview only on editor overlay; never burn unoccluded wings into saved media.
   }
-  for(const k of ['ear','hat']) if(picked[k]!=='none'&&anchors[k]) drawAsset(g,k,anchors[k]);
+  for(const k of ['ear','hat']) if(picked[k]!=='none'&&anchors[k]&&(k!=='ear'||ts-lastFaceSeen<350)) drawAsset(g,k,anchors[k]);
+  if(picked.ear!=='none'&&animalFace&&ts-animalFace.seen<230)ARAnimals.face(g,picked.ear,animalFace,window.ARMagic?.enabled?ts:0);
   if(picked.crown !== 'none'&&anchors.crown) drawAsset(g, 'crown', anchors.crown);
   if(picked.mask !== 'none'&&anchors.mask) drawAsset(g, 'mask', anchors.mask);
   for(const k of BODY_KINDS)if(picked[k]!=='none')for(const slot of slots(k)){const a=visibleAnchor(slot,ts);if(a)drawAsset(g,k,a,slot);}
@@ -399,7 +404,7 @@ async function toggleCamera(){
 $('flipCamera').onclick = toggleCamera;
 function stop(){
   if(rec?.state === 'recording') finishRecording();
-  ++audioRequest; micPending=false; ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;handModel?.close();handModel=null;handLoad=null;handError=false;handVideo=-1;handTime=-Infinity;ARPower.reset();
+  ++audioRequest; micPending=false; ++epoch; model?.close(); model = null; faceModel?.close(); faceModel = null;handModel?.close();handModel=null;handLoad=null;handError=false;handVideo=-1;handTime=-Infinity;ARPower.reset();animalFace=null;lastFaceSeen=-Infinity;
   anchors = {}; bodyScale=0;bodySeen=0;for(const k of Object.keys(seen))delete seen[k]; maskReady = false; lastFaceSeen=-Infinity; stream?.getTracks().forEach(t=>t.stop()); stream = null; v.srcObject = null; last = -1;
   $('start').disabled = false; $('end').disabled = $('save').disabled = $('record').disabled = true;
   setRecordButton(recordMode==='save'||recordMode==='processing'?recordMode:'record'); updatePhotoButton(); updateCameraButton();

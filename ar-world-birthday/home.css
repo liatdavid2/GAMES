@@ -209,3 +209,5 @@ footer { text-align: center; margin: 21px 0 0; }
   .world:hover, .world:active, .world:hover img { transform: none; }
 }
 
+
+.world[data-world="powers"] { --rim: #8ed4ff; }

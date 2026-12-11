@@ -6,7 +6,7 @@ window.ARMagic=(()=>{
  const hash=s=>{let v=2166136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619);}return v>>>0;};
  const cache=new Map();
  function sprite(color){if(cache.has(color))return cache.get(color);const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,31);r.addColorStop(0,'#fff');r.addColorStop(.12,color);r.addColorStop(.42,color+'77');r.addColorStop(1,color+'00');g.fillStyle=r;g.fillRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();g.moveTo(32,6);g.quadraticCurveTo(35,29,58,32);g.quadraticCurveTo(35,35,32,58);g.quadraticCurveTo(29,35,6,32);g.quadraticCurveTo(29,29,32,6);g.fill();cache.set(color,c);return c;}
- function theme(id){if(/soccer|hero|adventure|rescue|fire|dragon|bat|iron/.test(id))return 'sport';if(/kpop|stage|music|headphone|neon/.test(id))return 'pop';if(/ice|frost|crystal|snow|space/.test(id))return 'ice';if(/rainbow|unicorn|butterfly|magic-heart|magic-buckle|peacock|sunset/.test(id))return 'rainbow';return 'gold';}
+ function theme(id){if(/soccer|hero|adventure|rescue|fire|dragon|bat|iron/.test(id))return 'sport';if(/kpop|stage|music|headphone|neon/.test(id))return 'pop';if(/ice|frost|crystal|snow|space/.test(id))return 'ice';if(/rainbow|unicorn|butterfly|magic-heart|peacock|sunset/.test(id))return 'rainbow';return 'gold';}
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  let enabled=true;
  function trail(ctx,w,h,t,palette,kind,type){
@@ -19,7 +19,7 @@ window.ARMagic=(()=>{
    ctx.beginPath();ctx.ellipse(0,h*.04,Math.max(1,radiusX+offset),Math.max(1,radiusY+offset*.48),-.2,start,start+span);ctx.strokeStyle=palette[i];ctx.globalAlpha=.13;ctx.lineWidth=Math.max(1,w*.027);ctx.stroke();ctx.globalAlpha=.58;ctx.lineWidth=Math.max(.65,w*.007);ctx.stroke();
   }
   // A small rainbow blooms outward and fades, in the same local anchor coordinates.
-  if(type==='rainbow'&&['chest','wing','belt','wrist'].includes(kind)){
+  if(type==='rainbow'&&['chest','wing','wrist'].includes(kind)){
    const u=(t*.32)%1,fade=Math.sin(Math.PI*u)**2;
    for(let i=0;i<palette.length;i++){
     const r=w*(.28+u*.28+i*.013),ry=Math.max(2,Math.min(h*.6,r*.64));
@@ -34,7 +34,7 @@ window.ARMagic=(()=>{
   const type=theme(id),palette=themes[type],seed=hash(kind+'/'+id+'/'+slot),t=now*.001+(seed%1000)*.005;
   const subtle=kind==='mask'||kind==='ear',small=kind==='wrist'||kind==='knee'||kind==='shoe';
   ctx.save();ctx.globalCompositeOperation='lighter';
-  if(!subtle && (['chest','belt','wing','wrist','shoe'].includes(kind)||type==='pop'||type==='sport'))trail(ctx,w,h,t,palette,kind,type);
+  if(!subtle && (['chest','wing','wrist','shoe'].includes(kind)||type==='pop'||type==='sport'))trail(ctx,w,h,t,palette,kind,type);
   const n=subtle?3:small?4:kind==='wing'?8:6;
   for(let i=0;i<n;i++){
    const phase=(t*(.27+(i%3)*.047)+i*.6180339)%1;
