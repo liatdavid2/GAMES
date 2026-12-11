@@ -1,9 +1,9 @@
 /* Shared client-only video quality and recording duration policy. */
 (() => {
  'use strict';
- const MAX_MS=300_000, FPS=30, LONG_EDGE=854, SHORT_EDGE=480,
- VIDEO_BPS=3_000_000, AUDIO_BPS=128_000, TIMESLICE=250;
- const LIMIT_MESSAGE='High-quality 480p video · up to 5 minutes.';
+ const MAX_MS=300_000, FPS=30, LONG_EDGE=1280, SHORT_EDGE=720,
+ VIDEO_BPS=8_000_000, AUDIO_BPS=192_000, TIMESLICE=250;
+ const LIMIT_MESSAGE='High-quality 720p video · up to 5 minutes.';
  const SIZE_ERROR='Cannot save an empty or invalid video.';
  function dimensions(w,h){
    const factor=Math.min(1,LONG_EDGE/Math.max(w,h),SHORT_EDGE/Math.min(w,h));
@@ -11,7 +11,7 @@
  }
  function createRecorder(stream){
    const hasAudio=stream.getAudioTracks().length>0;
-   const types=hasAudio?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/mp4','video/webm']:['video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4','video/webm'];
+   const types=hasAudio?['video/webm;codecs=vp9,opus','video/mp4;codecs=avc1.64001F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm']:['video/webm;codecs=vp9','video/mp4;codecs=avc1.64001F','video/webm;codecs=vp8','video/mp4','video/webm'];
    const opts={videoBitsPerSecond:VIDEO_BPS,...(hasAudio?{audioBitsPerSecond:AUDIO_BPS}:{})};
    for(const mimeType of types){
      try{if(MediaRecorder.isTypeSupported(mimeType))return new MediaRecorder(stream,{...opts,mimeType});}catch{}

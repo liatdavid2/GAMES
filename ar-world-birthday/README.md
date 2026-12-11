@@ -18,11 +18,11 @@ For local testing, run `python -m http.server 8000` in the extracted directory a
 - Dedicated Super Powers world and Animal Kingdom with animated ears, animal noses and whiskers. No belts in any world.
 - Magic Fingers: 16 independent fingertip effects, automatic motion-responsive growth, screen-spanning elemental streams and branching lightning, without palm effects or manual size controls.
 - Photos and videos are saved only to the device; no accounts, social feed or built-in sharing.
-- Videos: high-quality 480p, up to 30 fps, up to five minutes. No application-imposed file-size limit.
+- Videos: high-quality 720p, up to 30 fps, up to five minutes. No application-imposed file-size limit.
 - All processing is client-side. Internet access is required to load the existing tracking models from their CDNs. Camera footage is processed locally.
 - No math/learning timer or age-selection state is loaded.
 
 Camera, microphone, and real-device layout should be checked on the party phones/tablets before the event. The archive does not deploy anything automatically.
 
 ## Dance Studio
-Open Dance Studio from home. Connect a projector, start camera, select 1–6 dancers (default 4), then Full Screen. Five cinematic live movement effects (no wings), local photo and video capture. Real-world multi-person tracking performance depends on the device and camera view.
+Open Dance Studio from home. Connect a projector, start camera, select 1–6 dancers (default 4), then Full Screen. Four cinematic live movement effects (no wings or shoe effects), local photo and video capture. Real-world multi-person tracking performance depends on the device and camera view.
