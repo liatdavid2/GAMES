@@ -21,8 +21,28 @@ function update(lms,t){const old=people.filter(p=>t-p.seen<550),used=new Set(),n
  let w=measured,best=null,d=Math.max(w*2,c.height*.12);for(const o of old)if(!used.has(o)){const n=dist(o.center,center);if(n<d){best=o;d=n;}}
  if(best){used.add(best);w=best.w*.78+measured*.22;}
  const p=best||{id:serial++,trails:{},bursts:[],steps:[],lastJump:-Infinity,lastClap:-Infinity,lastFeet:{},baseY:center.y,seen:t,center};
- const dt=Math.max(16,t-p.seen),dy=center.y-p.center.y;p.baseY+=clamp(center.y-p.baseY,-w*.02,w*.02);if(dy/dt<-.55&&t-p.lastJump>550){p.lastJump=t;p.bursts.push({x:center.x,y:center.y-w*.4,t});}if(pts[15].ok&&pts[16].ok&&dist(pts[15],pts[16])<w*.23&&t-p.lastClap>650){p.lastClap=t;p.bursts.push({...mid(pts[15],pts[16]),t});}
- for(const i of [15,16,27,28]){const q=pts[i];let trail=p.trails[i]||[];if(q.ok){const prev=trail.at(-1);if(prev&& (t-prev.t>180||dist(prev,q)>w*1.5))trail=[];if(!trail.length||dist(trail.at(-1),q)>w*.012)trail.push({...q,t});if(i>=27){const prev=p.lastFeet[i];if(prev&&q.y-prev.y>w*.045&&t-prev.t<200&&(t-(p['step'+i]||0)>220)){p.steps.push({...q,t});p['step'+i]=t;}p.lastFeet[i]={...q,t};}}p.trails[i]=trail.filter(q=>t-q.t<850).slice(-28);}
+ const dt=Math.max(16,t-p.seen),dy=center.y-p.center.y;
+ const hipPoint=hip||{x:center.x,y:center.y+w*1.2};
+ const bodyPoint=mid(center,hipPoint), moving={};
+ const prevGap=p.pts?.[15]?.ok&&p.pts?.[16]?.ok?dist(p.pts[15],p.pts[16]):Infinity;
+ if(best&&dt<220&&dy/dt<-.55&&t-p.lastJump>550){p.lastJump=t;p.bursts.push({x:center.x,y:center.y-w*.4,t});}
+ if(best&&pts[15].ok&&pts[16].ok&&prevGap>w*.36&&dist(pts[15],pts[16])<w*.23&&t-p.lastClap>650){p.lastClap=t;p.bursts.push({...mid(pts[15],pts[16]),t});}
+ p.motionSamples??={};
+ for(const [i,q] of [[15,pts[15]],[16,pts[16]],[33,{...bodyPoint,ok:!!(shoulder&&hip)}]]){
+  let trail=(p.trails[i]||[]).filter(q=>t-q.t<1150),prev=p.motionSamples[i];
+  moving[i]=false;
+  if(q.ok){
+   const delta=prev?dist(prev,q):0,elapsed=prev?t-prev.t:Infinity;
+   const threshold=Math.max(2.5,w*.035);
+   if(prev&&elapsed<=220&&delta>threshold&&delta<w*1.45){
+    moving[i]=true;p.lastMotion=t;p['moving'+i]=t;
+    if(!trail.length||t-trail.at(-1).t>220){trail=[];trail.push({...prev,t:t-Math.min(100,elapsed)});}
+    trail.push({...q,t,speed:Math.min(1,delta/(w*.22))});p.motionSamples[i]={...q,t};
+   }else if(!prev||elapsed>130||delta>=w*1.45){p.motionSamples[i]={...q,t};}
+  }else delete p.motionSamples[i];
+  p.trails[i]=trail.slice(-38);
+ }
+ p.moving=moving;
  p.pts=pts;p.center=center;p.hip=hip||{x:center.x,y:center.y+w*1.2};p.w=w;p.seen=t;p.bursts=p.bursts.filter(b=>t-b.t<850);p.steps=p.steps.filter(b=>t-b.t<800);next.push(p);
  }for(const o of old)if(!used.has(o)&&t-o.seen<220)next.push(o);people=next;
 }
@@ -54,19 +74,39 @@ function aurora(p,t){
  for(let k=0;k<4;k++){const pts=tr.map((q,j)=>{const u=j/(tr.length-1),a=Math.sin(j*.4+t*.003+k*.8)*(1-u)*w*.22;return{x:q.x+a,y:q.y+Math.cos(j*.35+t*.002+k)*(1-u)*w*.12};});glowPath(pts,rainbow[k],w*(.07-k*.012),.65);}
  }
 }
-function effects(p,t){const age=t-p.seen;if(age>250)return;const {pts,w,center}=p,col=colors[p.id%colors.length],fresh=age<170;g.save();g.globalCompositeOperation='lighter';
- if(fx==='gold'||fx==='galaxy'){halo(p,t,fx==='gold'?['#ffbe45','#fff0a3','#ff8c35']:['#a78aff','#6bbfff','#e18bff'],fx);trails(p,t,fx==='gold'?'#ffca65':'#b58aff',[15,16]);}
- if(fx==='rainbow'){aurora(p,t);trails(p,t,'#88faff',[15]);trails(p,t,'#ff87dd',[16]);}
- if(fx==='neon'){aurora(p,t);trails(p,t,'#46dfff',[15]);trails(p,t,'#ff65d6',[16]);}
- if(fx==='powers'&&fresh){for(const [i,j] of [[15,13],[16,14]])if(pts[i].ok&&pts[j].ok){const a=pts[i],b=pts[j],d=Math.max(1,dist(a,b)),end={x:a.x+(a.x-b.x)/d*Math.max(w*3.5,Math.min(c.width,c.height)*.42),y:a.y+(a.y-b.y)/d*Math.max(w*3.5,Math.min(c.width,c.height)*.42)};if(i===15)bolt(a,end,w,'#54baff',t);else flame(a,end,w,t);}trails(p,t,'#ff9b49',[16]);}
- if(fx==='kpop'){for(let i=0;i<9;i++){const a=t*.001+i*Math.PI*2/9,r=w*(1.05+Math.sin(t*.002+i)*.22),x=center.x+Math.cos(a)*r,y=center.y-w*.38+Math.sin(a)*r*.65;if(i%3===0)heart(x,y,w*.19,'#ff72d5',.8);else spark(x,y,w*.065,colors[i%6],.75);}trails(p,t,'#ff8bdb',[15,16]);}
- if(fx==='together'){trails(p,t,col,[15,16]);if(fresh)swirl(p,t,col,p.id*.9);}
+/* A luminous fabric mesh follows actual recorded wrist/torso paths.
+   No autonomous orbit: static poses create no new geometry. */
+function ribbon(p,t,id,palette,wide=1){
+ const raw=(p.trails[id]||[]).filter(q=>t-q.t<1150);if(raw.length<2)return;
+ const w=p.w,pts=[];
+ for(let j=0;j<raw.length-1;j++){const a=raw[Math.max(0,j-1)],b=raw[j],c=raw[j+1],d=raw[Math.min(raw.length-1,j+2)];for(let n=0;n<4;n++){const u=n/4,u2=u*u,u3=u2*u,cat=k=>.5*((2*b[k])+(-a[k]+c[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u2+(-a[k]+3*b[k]-3*c[k]+d[k])*u3);pts.push({x:cat('x'),y:cat('y'),t:b.t+(c.t-b.t)*u,speed:c.speed||.35});}}
+ pts.push(raw.at(-1));
+ const mesh=pts.map((q,j)=>{const a=pts[Math.max(0,j-1)],b=pts[Math.min(pts.length-1,j+1)],d=Math.max(1,dist(a,b)),life=clamp(1-(t-q.t)/1150,0,1),tail=Math.sin(Math.PI*(.08+.84*j/Math.max(1,pts.length-1))),width=w*wide*(.09+.46*(q.speed||.35))*tail*life;return{...q,nx:-(b.y-a.y)/d,ny:(b.x-a.x)/d,width,life};});
+ for(let band=0;band<palette.length;band++){const col=palette[band],lo=band/palette.length*2-1,hi=(band+1)/palette.length*2-1;
+  for(let j=1;j<mesh.length;j++){const a=mesh[j-1],b=mesh[j];g.globalAlpha=.24*Math.min(a.life,b.life);g.fillStyle=col;g.beginPath();g.moveTo(a.x+a.nx*a.width*lo,a.y+a.ny*a.width*lo);g.lineTo(a.x+a.nx*a.width*hi,a.y+a.ny*a.width*hi);g.lineTo(b.x+b.nx*b.width*hi,b.y+b.ny*b.width*hi);g.lineTo(b.x+b.nx*b.width*lo,b.y+b.ny*b.width*lo);g.closePath();g.fill();}
+  const line=mesh.map(q=>({x:q.x+q.nx*q.width*(lo+.12),y:q.y+q.ny*q.width*(lo+.12)}));for(let j=1;j<line.length;j+=3){const a=mesh[j];glowPath(line.slice(Math.max(0,j-1),j+3),col,w*.009,a.life*.68);}
+ }
+ for(let j=3;j<mesh.length;j+=4){const q=mesh[j],r=q.width*.85,angle=j*2.399;const x=q.x+Math.cos(angle)*r,y=q.y+Math.sin(angle)*r; spark(x,y,w*.018*q.life,palette[j%palette.length],q.life*.9);if(j%12===0)orb(x,y,w*.085,palette[j%palette.length],q.life*.45);}
+}
+const motionPalettes={neon:['#27c8ff','#3ccfff','#a18bff','#ff45d0','#ffb5ec'],gold:['#ff8a24','#ffc143','#fff2a0','#ffda70','#ff9d28'],galaxy:['#5b73ff','#9a5cff','#ce81ff','#f19bff','#5bdeff'],rainbow:['#ff6b88','#ffbf41','#dafa62','#49e9b2','#44ceff','#8b7aff','#f184e7'],kpop:['#ff62bd','#ffb3e8','#b08bff','#6ae6ff','#ffd0f4']};
+function effects(p,t){
+ if(t-p.seen>250||t-(p.lastMotion??-Infinity)>1150)return;
+ const {pts,w}=p,col=colors[p.id%colors.length],fresh=t-p.seen<170;g.save();g.globalCompositeOperation='lighter';
+ if(fx==='powers'){
+  if(fresh)for(const [i,j] of [[15,13],[16,14]])if(pts[i].ok&&pts[j].ok&&t-(p['moving'+i]??-Infinity)<160){const a=pts[i],b=pts[j],d=Math.max(1,dist(a,b)),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42),end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};if(i===15)bolt(a,end,w,'#54baff',t);else flame(a,end,w,t);}
+  ribbon(p,t,15,['#478dff','#b3eaff','#ffffff'],.7);ribbon(p,t,16,['#ff651a','#ffb53c','#ffeaba'],.7);
+ }else{
+  const palette=fx==='together'?[col,'#ffffff',col]:motionPalettes[fx]||motionPalettes.neon;
+  for(const i of [15,16])ribbon(p,t,i,palette,1.45);
+  if(['gold','galaxy','together','rainbow'].includes(fx))ribbon(p,t,33,palette,1.6);
+  if(fx==='kpop')for(const i of [15,16]){const tr=p.trails[i]||[];for(let j=2;j<tr.length;j+=4){const q=tr[j],life=clamp(1-(t-q.t)/1150,0,1);if(life>0)heart(q.x,q.y,w*.13*life,'#ff72d5',life*.8);}}
+ }
  for(const b of p.bursts){const u=clamp((t-b.t)/850,0,1);for(let i=0;i<9;i++){const a=i*Math.PI*2/9;spark(b.x+Math.cos(a)*w*u,b.y+Math.sin(a)*w*u,w*.075*(1-u),col,(1-u)*.85);}}
  g.restore();}
 function frame(t){requestAnimationFrame(frame);if(!stream||v.readyState<2)return;g.save();g.globalAlpha=1;if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,0,0,c.width,c.height);g.restore();if(model&&v.currentTime!==lastVideo&&t-lastTrack>=66){lastVideo=v.currentTime;lastTrack=t;try{update(model.detectForVideo(v,t).landmarks,t);}catch(err){console.warn(err);people=[];}}if(fx!=='none'&&people.length){if(fxLayer.width!==c.width||fxLayer.height!==c.height){fxLayer.width=c.width;fxLayer.height=c.height;}g=fxContext;g.clearRect(0,0,c.width,c.height);try{for(const p of people)effects(p,t);}finally{g=display;}DanceBloom.draw(fxLayer,display);}}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
 $('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];};
-document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;p.moving15=p.moving16=-Infinity;}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 $('full').onclick=async()=>{try{if(stage.requestFullscreen){await stage.requestFullscreen();return;}}catch{}stage.classList.add('projecting');};$('exitFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('projecting');};
 $('photo').onclick=()=>c.toBlob(b=>{if(b)download(b,'dance-'+Date.now()+'.png');},'image/png');
 $('record').onclick=async()=>{if(rec){if(rec.state==='recording')rec.stop();else if(recordUrl){const a=document.createElement('a');a.href=recordUrl;a.download='dance-'+Date.now()+($('record').dataset.ext||'.webm');a.click();URL.revokeObjectURL(recordUrl);recordUrl='';rec=null;$('record').textContent='● Record Video';buttons();status('Video saved to your device downloads.');}return;}busy=true;buttons();try{if($('mic').checked)audio=await navigator.mediaDevices.getUserMedia({audio:true});cap=ARVideo.capture(c);for(const t of audio?.getAudioTracks()||[])cap.stream.addTrack(t);const chunks=[];rec=ARVideo.createRecorder(cap.stream);const r=rec;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onstop=()=>{clearTimeout(timer);cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;$('live').hidden=true;const type=r.mimeType||chunks[0]?.type||'video/webm',blob=new Blob(chunks,{type});if(!ARVideo.valid(blob)){rec=null;$('record').textContent='● Record Video';status('No valid recording.');}else{recordUrl=URL.createObjectURL(blob);$('record').dataset.ext=type.includes('mp4')?'.mp4':'.webm';$('record').textContent='↓ Save Video';status('Video ready. Select Save Video.');}buttons();};r.start(ARVideo.TIMESLICE);timer=setTimeout(()=>{if(r.state==='recording')r.stop();},ARVideo.MAX_MS);$('live').hidden=false;$('record').textContent='■ Stop Recording';status('Recording — up to 5 minutes.');}catch(err){cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;rec=null;status('Recording could not start. Check permissions.');}finally{busy=false;buttons();}};
