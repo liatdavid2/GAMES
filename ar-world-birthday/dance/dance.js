@@ -39,9 +39,9 @@ function update(lms,t){const old=people.filter(p=>t-p.seen<550),used=new Set(),n
   if(q.ok){
    const delta=prev?dist(prev,q):0,elapsed=prev?t-prev.t:Infinity;
    const threshold=i===15||i===16?Math.max(2.5,w*.035):Math.max(2.5,w*.028);
-   if(prev&&elapsed<=220&&delta>threshold&&delta<w*1.45){
+   if(prev&&elapsed<=700&&delta>threshold&&delta<w*1.45){
     moving[i]=true;p.lastMotion=t;p['moving'+i]=t;p.directions??={};p.directions[i]={x:(q.x-prev.x)/delta,y:(q.y-prev.y)/delta};
-    if(!trail.length||t-trail.at(-1).t>220){trail=[];trail.push({...prev,t:t-Math.min(100,elapsed)});}
+    if(!trail.length||t-trail.at(-1).t>700){trail=[];trail.push({...prev,t:t-Math.min(100,elapsed)});}
     trail.push({...q,t,speed:Math.min(1,delta/(w*.22))});p.motionSamples[i]={...q,t};
    }else if(!prev||elapsed>130||delta>=w*1.45){p.motionSamples[i]={...q,t};}
   }else {delete p.motionSamples[i];p['moving'+i]=-Infinity;if(p.directions)delete p.directions[i];}
@@ -103,8 +103,8 @@ function butterfly(x,y,r,col,alpha,flap){
  for(const side of [-1,1]){g.beginPath();g.moveTo(0,0);g.bezierCurveTo(side*r*flap,-r*1.3,side*r*flap*1.5,-r*.55,side*r*flap*.55,0);g.bezierCurveTo(side*r*flap*1.3,r*.65,side*r*flap*.5,r*.85,0,0);g.fill();g.stroke();}
  g.restore();
 }
-const auraImages=Object.fromEntries(['butterfly','heart','ice','fire','star','flower','gem','snowflake','petal'].map(k=>{const im=new Image();im.src='aura-art/'+k+'.svg';return [k,im];}));
-const auraThemes={butterflies:{icons:['butterfly','flower','star'],colors:['#c68bff','#72e5ff','#f9b5ff']},fire:{icons:['fire','star'],colors:['#ff7a19','#ffce50','#ff4628']},ice:{icons:['ice','snowflake','gem'],colors:['#79eaff','#caffff','#4d9bff']},galaxy:{icons:['star','gem'],colors:['#956aff','#6bdcff','#e2a6ff']},flowers:{icons:['flower','petal','butterfly'],colors:['#ff9bc9','#ffda9b','#d799ff']},rainbow:{icons:['heart','gem','star'],colors:['#ff93ed','#71e7ff','#ffdb64']}};
+const auraImages=Object.fromEntries(['butterfly','heart','ice','fire','star','flower','gem','snowflake','petal','diamond','bolt','music','crown'].map(k=>{const im=new Image();im.src='aura-art/'+k+'.svg';return [k,im];}));
+const auraThemes={neon:{icons:['diamond','bolt','gem'],colors:['#51f8ff','#ff5cde','#ab8aff']},together:{icons:['music','heart','flower'],colors:['#ff9fea','#6ef4ff','#ffdf82']},gold:{icons:['star','crown','gem'],colors:['#ffd874','#ffe8b3','#ffb94a']},butterflies:{icons:['butterfly','flower','star'],colors:['#c68bff','#72e5ff','#f9b5ff']},fire:{icons:['fire','star'],colors:['#ff7a19','#ffce50','#ff4628']},ice:{icons:['ice','snowflake','gem'],colors:['#79eaff','#caffff','#4d9bff']},galaxy:{icons:['star','gem'],colors:['#956aff','#6bdcff','#e2a6ff']},flowers:{icons:['flower','petal','butterfly'],colors:['#ff9bc9','#ffda9b','#d799ff']},rainbow:{icons:['heart','gem','star'],colors:['#ff93ed','#71e7ff','#ffdb64']}};
 // Suppress only clear wrist-to-knee contact; retain the original motion-driven effect.
 function handTouchesKnee(pts,i,w){
  const wrist=pts[i];if(!wrist?.ok)return false;
@@ -120,6 +120,24 @@ function ornaments(a,r,t,ids,alpha,head=false){
  const n=head?6:5;
  for(let k=0;k<n;k++){const theta=head?Math.PI+(k+.5)*Math.PI/n:k*2.399;const spread=r*(head?.78:.40);const x=a.x+Math.cos(theta)*spread,y=a.y+Math.sin(theta)*spread+Math.sin(t*.004+k)*r*.055;const kind=ids[k%ids.length],size=r*(.17+.045*(k%3));ornament(auraImages[kind],x,y,size,alpha,Math.sin(t*.003+k)*.35,kind==='butterfly'?.65+.35*Math.abs(Math.sin(t*.014+k)):1);}
 }
+const filterArt={
+ neon:['stars','crystals','neon','water'],powers:['ice','ice','fire','ice'],kpop:['hearts','butterflies','flowers','flowers'],
+ together:['flowers','stars','together','water'],gold:['stars','stars','gold','stars'],galaxy:['crystals','stars','galaxy','ice'],rainbow:['butterflies','hearts','rainbow','flowers']
+};
+function applyFilterArt(mode){const p=filterArt[mode];if(!p)return;for(const [i,id] of ['shoulder-theme','head-theme','aura-theme','feet-theme'].entries())$(id).value=p[i];}
+function roundedMotion(p,t,i,col,scale){
+ const points=(p.trails[i]||[]).filter(v=>t-v.t<950).slice(-13).map(a=>shifted(a,i,p.w));
+ if(points.length<2)return;
+ const wrist=p.pts[i];if(!wrist?.ok)return;
+ const end=shifted(wrist,i,p.w);if(dist(points.at(-1),end)>2)points.push(end);
+ const age=t-(p.trails[i].at(-1)?.t??t),fade=Math.max(0,1-age/950);
+ if(fade<=0)return;
+ g.save();g.globalCompositeOperation='lighter';
+ // A smooth open ribbon, with round joins/caps and a tapered translucent secondary stroke.
+ glowPath(points,col,p.w*.062*scale,fade*.74);
+ if(points.length>3)glowPath(points.slice(2),'#ffffff',p.w*.018*scale,fade*.38);
+ g.restore();
+}
 function effects(p,t){
  if(t-p.seen>Math.max(650,trackCost*4)||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
@@ -129,6 +147,8 @@ function effects(p,t){
   const elbow=pts[j],shoulder=pts[i-4],base=elbow?.ok?elbow:shoulder?.ok?shoulder:p.center;
   let b=shifted(base,i,w),d=dist(a,b);
   if(d<2){b={x:a.x+(i===15?1:-1),y:a.y};d=1;}
+  const trailColor=fx==='powers'?(i===15?'#54baff':'#ff9a39'):fx==='gold'?'#ffcb58':fx==='together'?col:(jetPalettes[fx]||jetPalettes.neon)[i===15?0:1]||col;
+  roundedMotion(p,t,i,trailColor,scale);
   const strength=.88+.12*Math.sin(t*.006+i),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength)*scale;
   const end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};
   if(fx==='powers'){if(i===15)bolt(a,end,w*scale,'#54baff',t);else flame(a,end,w*scale,t);}
@@ -162,12 +182,24 @@ function effects(p,t){
  const q=partSettings.aura;
  if(q.on){
   const theme=$('aura-theme').value,style=auraThemes[theme],fade=.85+.15*Math.sin(t*.004);
-  const r=w*q.scale,center=shifted(mid(p.center,p.hip),23,w),rx=r*2.2,ry=r*2.05,phase=t*.0015+p.id;
-  for(let k=0;k<3;k++){const points=[],start=phase+k*2.1;for(let j=0;j<=34;j++){const a=start+j/34*1.55;points.push({x:center.x+rx*Math.cos(a),y:center.y+ry*Math.sin(a)});}glowPath(points,style.colors[k%style.colors.length],r*.036,fade*.65);}
-  for(let k=0;k<12;k++){
-   const a=phase+k*Math.PI/6,rad=1+.08*Math.sin(k*4+t*.003),x=center.x+rx*rad*Math.cos(a),y=center.y+ry*rad*Math.sin(a);
-   const size=r*(.17+.07*(k%4)),im=auraImages[style.icons[k%style.icons.length]];
-   if(im.complete&&im.naturalWidth){g.save();g.globalAlpha=fade*.9;g.translate(x,y);g.rotate(Math.sin(t*.003+k)*.25);g.shadowBlur=0;g.drawImage(im,-size/2,-size/2,size,size);g.restore();}
+  const r=w*q.scale,center=shifted(mid(p.center,p.hip),23,w);
+  // Asymmetric, theme-specific clouds of illustrations, never a circular ribbon.
+  const layouts={
+   neon:[[-1.5,-1.5,.18],[1.5,-.9,.27],[-1.7,.2,.24],[1.8,.7,.16],[-1.3,1.3,.29],[1.3,1.7,.14]],
+   together:[[-1.7,-1,.28],[1.4,-1.5,.22],[-1.3,.5,.18],[1.6,.4,.26],[-1.6,1.6,.23],[1.5,1.7,.15]],
+   gold:[[-1.6,-1.6,.32],[1.3,-1.1,.22],[-1.8,.4,.12],[1.7,.6,.25],[-1.3,1.7,.18],[1.4,1.5,.30]],
+   butterflies:[[-1.6,-1.4,.30],[-1.3,.2,.22],[1.5,-.8,.34],[1.1,1.2,.19],[-1.7,1.4,.16],[1.9,.3,.24]],
+   fire:[[-1.3,1.7,.25],[1.4,1.5,.34],[-1.7,.65,.17],[1.6,.3,.22],[-1.2,-.55,.14],[1.4,-1.3,.12],[-1.8,1.1,.18]],
+   ice:[[-1.6,-.9,.31],[1.3,-1.4,.22],[-1.5,1.1,.24],[1.9,.8,.18],[-1.1,1.8,.15],[1.1,.2,.14],[1.6,1.7,.29]],
+   galaxy:[[-1.7,-1.7,.13],[1.5,-1.2,.28],[-1.3,.6,.19],[1.9,.1,.15],[-1.7,1.8,.25],[1.2,1.5,.16],[1.8,-.6,.11],[-1.2,-.5,.13]],
+   flowers:[[-1.4,-.8,.36],[1.6,-1.1,.24],[-1.8,.6,.19],[1.3,1.4,.32],[-1.2,1.7,.16],[1.8,.2,.20]],
+   rainbow:[[-1.8,-1.1,.28],[1.2,-1.6,.18],[-1.4,.3,.17],[1.8,.7,.32],[-1.6,1.5,.22],[1.4,1.8,.15],[1.6,-.4,.21]]
+  };
+  for(const [k,[dx,dy,sz]] of layouts[theme].entries()){
+   const phase=t*.002+k*2.399+p.id,kind=style.icons[k%style.icons.length];
+   const x=center.x+r*(dx+.13*Math.sin(phase)),y=center.y+r*(dy+.18*Math.cos(phase*.8));
+   const size=r*sz*(1+.1*Math.sin(phase));
+   ornament(auraImages[kind],x,y,size,fade*.92,Math.sin(phase)*.24,kind==='butterfly'?.65+.35*Math.abs(Math.sin(t*.014+k)):1);
   }
  }
  g.restore();
@@ -199,7 +231,7 @@ function frame(t){
 }
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
 $('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];};
-document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;for(const i of allIds)p['moving'+i]=-Infinity;p.directions={};}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;applyFilterArt(fx);for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;for(const i of allIds)p['moving'+i]=-Infinity;p.directions={};}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 document.querySelectorAll('[data-part]').forEach(el=>{const key=el.dataset.part;el.onchange=()=>{partSettings[key].on=el.checked;for(const p of people)for(const i of partIds[key]){delete p.motionSamples[i];p['moving'+i]=-Infinity;delete p.trails[i];if(p.directions)delete p.directions[i];}if(!el.checked&&selectedPart===key)closeAdjust();};});
 $('full').onclick=async()=>{try{if(stage.requestFullscreen){await stage.requestFullscreen();return;}}catch{}stage.classList.add('projecting');};$('exitFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('projecting');};
 $('photo').onclick=()=>c.toBlob(b=>{if(b)download(b,'dance-'+Date.now()+'.png');},'image/png');
@@ -233,3 +265,5 @@ $('adjust-done').onclick=closeAdjust;
 $('adjust-reset').onclick=()=>{if(selectedPart)Object.assign(partSettings[selectedPart],{x:0,y:selectedPart==='ankles'?.34:selectedPart==='head'?-.55:0,scale:selectedPart==='hands'?1:.72});syncAdjust();};
 for(const [id,delta] of [['adjust-minus',-.1],['adjust-plus',.1]])$(id).onclick=()=>{if(selectedPart){const q=partSettings[selectedPart];q.scale=clamp(q.scale+delta,.2,2.5);syncAdjust();}};
 function editorLoop(){if(selectedPart&&!drag)syncAdjust();requestAnimationFrame(editorLoop);}requestAnimationFrame(editorLoop);
+
+applyFilterArt(fx);
