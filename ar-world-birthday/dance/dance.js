@@ -14,7 +14,7 @@ const status=s=>$('status').textContent=s;
 function buttons(){const on=!!stream;$('start').disabled=busy;$('stop').disabled=!on||busy||!!rec;$('photo').disabled=!on;$('record').disabled=!on||busy||!window.MediaRecorder||!c.captureStream;$('camera').disabled=busy||!!rec;$('count').disabled=busy||!!rec;$('mic').disabled=!!rec;}
 async function cameras(){try{const selected=$('camera').value,dev=await navigator.mediaDevices.enumerateDevices();$('camera').replaceChildren(new Option('Default',''));for(const d of dev.filter(a=>a.kind==='videoinput'))$('camera').append(new Option(d.label||'Camera '+$('camera').length,d.deviceId));if([...$('camera').options].some(o=>o.value===selected))$('camera').value=selected;}catch{}}
 async function load(e){status('Loading dancer tracking…');const {PoseLandmarker,FilesetResolver}=await import(cdn+'/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks(cdn+'/wasm');const m=await PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:Number($('count').value),minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.45});if(e!==epoch){m.close();return;}model=m;status('Ready — dance into the camera view.');}
-function stop(){airStrokes.clear();++epoch;model?.close();model=null;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;people=[];lastVideo=-1;lastTrack=-Infinity;$('welcome').hidden=false;busy=false;buttons();status('Camera is off.');}
+function stop(){motionTracks.clear();++epoch;model?.close();model=null;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;people=[];lastVideo=-1;lastTrack=-Infinity;$('welcome').hidden=false;busy=false;buttons();status('Camera is off.');}
 async function start(){if(busy||stream)return;busy=true;buttons();let e=++epoch;try{const id=$('camera').value;const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'user'}})},audio:false});if(e!==epoch){s.getTracks().forEach(t=>t.stop());return;}stream=s;v.srcObject=s;await v.play();if(e!==epoch)return;const dims=ARVideo.dimensions(v.videoWidth||1280,v.videoHeight||720);c.width=dims.width;c.height=dims.height;$('welcome').hidden=true;await cameras();try{await load(e);}catch(err){console.warn(err);status('Tracking could not load. Check internet and restart camera.');}}catch(err){if(e===epoch){stop();status('Cannot start camera. Check permission and use HTTPS.');}}finally{if(e===epoch){busy=false;buttons();}}}
 function pnt(p){return{x:($('mirror').checked?1-p.x:p.x)*c.width,y:p.y*c.height,ok:(p.visibility??1)>.45&&(p.presence??1)>.45&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1};}
 function update(lms,t){const old=people.filter(p=>t-p.seen<550),used=new Set(),next=[];
@@ -125,46 +125,38 @@ const filterArt={
  together:['flowers','stars','together','water'],gold:['stars','stars','gold','stars'],galaxy:['crystals','stars','galaxy','ice'],rainbow:['butterflies','hearts','rainbow','flowers']
 };
 function applyFilterArt(mode){const p=filterArt[mode];if(!p)return;for(const [i,id] of ['shoulder-theme','head-theme','aura-theme','feet-theme'].entries())$(id).value=p[i];}
-function roundedMotion(p,t,i,col,scale){
- const points=(p.trails[i]||[]).filter(v=>t-v.t<950).slice(-13).map(a=>shifted(a,i,p.w));
- if(points.length<2)return;
- const wrist=p.pts[i];if(!wrist?.ok)return;
- const end=shifted(wrist,i,p.w);if(dist(points.at(-1),end)>2)points.push(end);
- const age=t-(p.trails[i].at(-1)?.t??t),fade=Math.max(0,1-age/950);
- if(fade<=0)return;
- g.save();g.globalCompositeOperation='lighter';
- // A smooth open ribbon, with round joins/caps and a tapered translucent secondary stroke.
- glowPath(points,col,p.w*.062*scale,fade*.74);
- if(points.length>3)glowPath(points.slice(2),'#ffffff',p.w*.018*scale,fade*.38);
- g.restore();
-}
-const airStrokes=new Map();
-function airPaint(p,t){
- for(const i of [15,16]){
-  const key=p.id+':'+i,q=p.pts[i];let stroke=airStrokes.get(key);
-  if(!stroke){stroke={segments:[],last:null,seen:0};airStrokes.set(key,stroke);}
-  if(!partSettings.hands.on||!q?.ok||t-p.seen>Math.max(650,trackCost*4)){stroke.last=null;continue;}
-  if(stroke.seen===p.seen)continue;
-  stroke.seen=p.seen;
-  const a=shifted(q,i,p.w);
-  if(stroke.last&&t-stroke.last.t<900&&dist(stroke.last,a)<p.w*2.5){
-   if(dist(stroke.last,a)>Math.max(2,p.w*.025)){stroke.segments.push({a:stroke.last,b:{...a,t},t,w:Math.max(3,p.w*.055*partSettings.hands.scale),col:i===15?'#65eaff':'#ff83db'});stroke.last={...a,t};}
-   else if(t-stroke.last.t>500)stroke.last={...a,t};
-  }else stroke.last={...a,t};
+const motionGroups={0:'head',11:'shoulders',12:'shoulders',13:'aura',14:'aura',15:'hands',16:'hands',23:'aura',24:'aura',25:'aura',26:'aura',27:'ankles',28:'ankles'};
+const motionTracks=new Map();
+function drawMotionTrails(p,t){
+ const palette=fx==='powers'?['#58bfff','#ff9a39']:fx==='together'?[colors[p.id%colors.length]]:jetPalettes[fx]||jetPalettes.neon;
+ for(const [idx,group] of Object.entries(motionGroups)){
+  const i=Number(idx),key=p.id+':'+i,q=p.pts[i],setting=partSettings[group];
+  let tr=motionTracks.get(key);
+  if(!setting.on||!q?.ok){motionTracks.delete(key);continue;}
+  if(!tr){tr={points:[],seen:-1};motionTracks.set(key,tr);}
+  if(tr.seen!==p.seen){
+   tr.seen=p.seen;
+   const a={x:q.x+setting.x*p.w,y:q.y+setting.y*p.w,t:p.seen},last=tr.points.at(-1);
+   if(!last||a.t-last.t>450||dist(a,last)>p.w*2.2)tr.points=[a];
+   else if(dist(a,last)>Math.max(2,p.w*.035))tr.points.push(a);
+  }
+  tr.points=tr.points.filter(a=>t-a.t<1050).slice(-14);
+  if(tr.points.length<2)continue;
+  const col=palette[i%palette.length]||palette[0],width=Math.max(1.5,p.w*setting.scale*(group==='hands'?.055:.027));
+  for(let j=1;j<tr.points.length;j++){
+   const a=tr.points[j-1],b=tr.points[j],age=t-b.t;
+   const alpha=age<150?1:Math.max(0,1-(age-150)/900);
+   if(alpha<=0)continue;
+   const prev=tr.points[j-2],next=tr.points[j+1];
+   const start=prev?mid(prev,a):a,end=next?mid(b,next):b;
+   glowPath([start,a,b,end],col,width,alpha*.63);
+  }
  }
 }
-function renderAirPaint(t){
- g.save();g.globalCompositeOperation='lighter';
- for(const [key,stroke] of airStrokes){
-  stroke.segments=stroke.segments.filter(v=>t-v.t<3800).slice(-160);
-  for(let i=0;i<stroke.segments.length;i++){const v=stroke.segments[i],age=t-v.t,alpha=age<1700?1:Math.max(0,1-(age-1700)/2100);const prev=stroke.segments[i-1],next=stroke.segments[i+1];const points=[prev&&dist(prev.b,v.a)<1?mid(prev.a,v.a):v.a,v.a,v.b,next&&dist(v.b,next.a)<1?mid(v.b,next.b):v.b];glowPath(points,v.col,v.w,alpha*.85);}
-  if(!stroke.segments.length&&t-stroke.seen>4500)airStrokes.delete(key);
- }
- g.restore();
-}
+function pruneMotion(t){for(const [key,tr] of motionTracks)if(t-tr.seen>1100)motionTracks.delete(key);}
 function effects(p,t){
  if(t-p.seen>Math.max(650,trackCost*4)||fx==='none')return;
- const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
+ const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';drawMotionTrails(p,t);
  for(const [i,j] of [[15,13],[16,14]]){
   const a=shifted(pts[i],i,w);
   const scale=sizeFor(i);if(!scale||!a.ok)continue;
@@ -172,7 +164,7 @@ function effects(p,t){
   let b=shifted(base,i,w),d=dist(a,b);
   if(d<2){b={x:a.x+(i===15?1:-1),y:a.y};d=1;}
   const trailColor=fx==='powers'?(i===15?'#54baff':'#ff9a39'):fx==='gold'?'#ffcb58':fx==='together'?col:(jetPalettes[fx]||jetPalettes.neon)[i===15?0:1]||col;
-  roundedMotion(p,t,i,trailColor,scale);
+
   const strength=.88+.12*Math.sin(t*.006+i),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength)*scale;
   const end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};
   if(fx==='powers'){if(i===15)bolt(a,end,w*scale,'#54baff',t);else flame(a,end,w*scale,t);}
@@ -251,11 +243,11 @@ function frame(t){
  const now=performance.now();g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
  if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);}
  g.drawImage(v,0,0,c.width,c.height);g.restore();
- if(fx==='paint'){for(const p of people)airPaint(p,now);renderAirPaint(now);}else if(fx!=='none')for(const p of people)effects(p,now);
+ pruneMotion(now);if(fx!=='none')for(const p of people)effects(p,now);
 }
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
-$('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];airStrokes.clear();};
-document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;airStrokes.clear();applyFilterArt(fx);if(fx==='paint'){partSettings.hands.on=true;document.querySelector('[data-part="hands"]').checked=true;}for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;for(const i of allIds)p['moving'+i]=-Infinity;p.directions={};}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+$('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];motionTracks.clear();};
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;motionTracks.clear();applyFilterArt(fx);for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;for(const i of allIds)p['moving'+i]=-Infinity;p.directions={};}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 document.querySelectorAll('[data-part]').forEach(el=>{const key=el.dataset.part;el.onchange=()=>{partSettings[key].on=el.checked;for(const p of people)for(const i of partIds[key]){delete p.motionSamples[i];p['moving'+i]=-Infinity;delete p.trails[i];if(p.directions)delete p.directions[i];}if(!el.checked&&selectedPart===key)closeAdjust();};});
 $('full').onclick=async()=>{try{if(stage.requestFullscreen){await stage.requestFullscreen();return;}}catch{}stage.classList.add('projecting');};$('exitFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('projecting');};
 $('photo').onclick=()=>c.toBlob(b=>{if(b)download(b,'dance-'+Date.now()+'.png');},'image/png');
