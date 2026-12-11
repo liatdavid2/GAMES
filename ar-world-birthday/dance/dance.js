@@ -3,10 +3,10 @@ const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),v=$('so
 const colors=['#56e9ff','#ff82ce','#a4ff6a','#c6a5ff','#ffce65','#ff8b73'];
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,lastTrack=-Infinity,rec=null,cap=null,timer=0,audio=null,busy=false,recordUrl='';
-const partIds={hands:[15,16],shoulders:[11,12],elbows:[13,14],hips:[23,24],knees:[25,26],ankles:[27,28]};
+const partIds={hands:[15,16],shoulders:[11,12],hips:[23,24],knees:[25,26],ankles:[27,28]};
 const allIds=Object.values(partIds).flat();
 const partById=Object.fromEntries(Object.entries(partIds).flatMap(([key,ids])=>ids.map(i=>[i,key])));
-const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.22:0}]));
+const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.34:0}]));
 const sizeScale={small:.45,medium:.72,large:1};
 function sizeFor(i){const s=partSettings[partById[i]];return s.on?s.scale:0;}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -95,6 +95,14 @@ function arcGlow(center,rx,ry,start,end,rotation,col,width,alpha){
  for(let j=0;j<=24;j++){const a=start+(end-start)*j/24,x=rx*Math.cos(a),y=ry*Math.sin(a);points.push({x:center.x+x*cos-y*sin,y:center.y+x*sin+y*cos});}
  glowPath(points,col,width,alpha);
 }
+function starShape(x,y,r,col,alpha){
+ g.save();g.translate(x,y);g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,d=k%2?r*.43:r;const px=Math.cos(a)*d,py=Math.sin(a)*d;k?g.lineTo(px,py):g.moveTo(px,py);}g.closePath();g.fillStyle=col;g.globalAlpha=alpha*.8;g.fill();g.strokeStyle='#fff';g.lineWidth=Math.max(.5,r*.08);g.stroke();g.restore();
+}
+function butterfly(x,y,r,col,alpha,flap){
+ g.save();g.translate(x,y);g.globalAlpha=alpha*.75;g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=Math.max(.5,r*.07);
+ for(const side of [-1,1]){g.beginPath();g.moveTo(0,0);g.bezierCurveTo(side*r*flap,-r*1.3,side*r*flap*1.5,-r*.55,side*r*flap*.55,0);g.bezierCurveTo(side*r*flap*1.3,r*.65,side*r*flap*.5,r*.85,0,0);g.fill();g.stroke();}
+ g.restore();
+}
 function effects(p,t){
  if(t-p.seen>170||t-(p.lastMotion??-Infinity)>1150||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
@@ -109,34 +117,23 @@ function effects(p,t){
  }
  // Anatomical effects: each joint has its own silhouette and animation.
  const palette=fx==='powers'?['#54baff','#ff9a39','#d17bff']:fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;
- for(const i of allIds.filter(i=>partById[i]!=='hands')){
+ for(const i of allIds.filter(i=>partById[i]!=='hands'&&partById[i]!=='hips')){
   const scale=sizeFor(i),a=shifted(pts[i],i,w),dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
   if(!scale||!a?.ok||!dir||age>=360)continue;
   const strength=clamp(1-age/360,0,1)*.84,r=w*scale;
   const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
   if(i===11||i===12){
-   // Shoulder caps: short nested arcs above the actual joint, never directional jets.
-   const other=pts[i===11?12:11];
-   const tilt=other?.ok?Math.atan2(a.y-other.y,a.x-other.x):0;
-   const rotation=Math.atan2(Math.sin(tilt)*Math.sign(Math.cos(tilt)),Math.abs(Math.cos(tilt)));
-   const cap={x:a.x,y:a.y};
-   const pulse=1+.10*(1-strength);
-   for(let k=0;k<3;k++){
-    const rad=r*(.18+.065*k)*pulse;
-    arcGlow(cap,rad,rad*.90,-Math.PI*.96,-Math.PI*.04,rotation,pal[k],r*.019,strength*(.96-k*.17));
-   }
-  }else if(i===13||i===14){
-   // Delicate crescents wrap the outer elbow, aligned with the actual bend.
-   const upper=pts[i-2],lower=pts[i+2];
-   const center=upper?.ok&&lower?.ok?mid(upper,lower):{x:a.x-dir.x,y:a.y-dir.y};
-   const angle=Math.atan2(a.y-center.y,a.x-center.x);
-   for(let k=0;k<2;k++)arcGlow(a,r*(.20+.09*k),r*(.15+.07*k),angle-.95,angle+.95,0,pal[k],r*.019,strength*(.95-k*.25));
-  }else if(i===23||i===24){
-   // Separate open sweeps around the pelvis; no continuous belt.
-   const angle=Math.atan2(a.y-p.hip.y,a.x-p.hip.x);
-   for(let k=0;k<3;k++){
-    const side=Math.cos(angle)>=0?0:Math.PI;
-    arcGlow(shifted(p.hip,i,w),r*(.63+.12*k),r*(.16+.04*k),side-.48,side+.48,0,pal[k],r*.021,strength*(.95-k*.18));
+   // Small animated ornaments around each shoulder; never a beam.
+   const outward=Math.sign(a.x-p.center.x)||1;
+   for(let k=0;k<5;k++){
+    const phase=k*2.399+i,spread=.22+.35*(1-strength);
+    const x=a.x+outward*r*.16+Math.cos(phase)*r*spread,y=a.y-r*.18+Math.sin(phase)*r*spread;
+    const color=pal[k%3],size=r*(.045+.014*(k%3));
+    if(fx==='kpop'||fx==='rainbow'){
+      const flap=.45+.55*Math.abs(Math.sin(t*.016+k));
+      butterfly(x,y,size*1.8,color,strength,flap);
+    }else if(fx==='gold'||fx==='galaxy'||fx==='neon')starShape(x,y,size,color,strength);
+    else spark(x,y,size,color,strength);
    }
   }else if(i===25||i===26){
    const angle=Math.atan2(dir.y,dir.x);
@@ -149,6 +146,23 @@ function effects(p,t){
     const rad=r*(.36+k*.20+.32*(1-strength));
     arcGlow(center,rad,rad*.20,.05,Math.PI*2-.05,0,pal[k],r*.026,strength*(.92-k*.18));
    }
+  }
+ }
+ // Single spacious aura per dancer (not two overlapping waist rings).
+ const hipScale=partSettings.hips.on?partSettings.hips.scale:0;
+ const hipAge=Math.min(...[23,24].filter(i=>pts[i]?.ok).map(i=>t-(p['moving'+i]??-Infinity)));
+ if(hipScale&&hipAge<420){
+  const fade=clamp(1-hipAge/420,0,1),r=w*hipScale,center=shifted(p.hip,23,w);
+  const rx=r*1.85,ry=r*.82,phase=t*.0025+p.id;
+  for(let k=0;k<3;k++){
+   const points=[],start=phase+k*2.1;
+   for(let j=0;j<=32;j++){const a=start+j/32*1.65;points.push({x:center.x+rx*Math.cos(a),y:center.y+ry*Math.sin(a)+r*.12*Math.sin(a*2)});}
+   glowPath(points,palette[k%palette.length],r*.032,fade*.72);
+  }
+  for(let k=0;k<12;k++){
+   const a=phase+k*Math.PI/6,rad=1+.07*Math.sin(k*4+t*.003),x=center.x+rx*rad*Math.cos(a),y=center.y+ry*rad*Math.sin(a);
+   if(k%3===0||fx==='kpop')heart(x,y,r*.09,palette[k%palette.length],fade*.9);
+   else starShape(x,y,r*.05,palette[k%palette.length],fade*.83);
   }
  }
  g.restore();
@@ -187,6 +201,6 @@ square.addEventListener('pointerdown',e=>{if(!selectedPart)return;e.preventDefau
 square.addEventListener('pointermove',e=>{if(!drag||!selectedPart||drag.id!==e.pointerId)return;const q=partSettings[selectedPart];if(drag.resize)q.scale=clamp(drag.s+2*(e.clientX-drag.x)/drag.unit,.2,2.5);else{q.x=clamp(drag.ox+(e.clientX-drag.x)/drag.unit,-2,2);q.y=clamp(drag.oy+(e.clientY-drag.y)/drag.unit,-2,2);}syncAdjust();});
 for(const e of ['pointerup','pointercancel','lostpointercapture'])square.addEventListener(e,()=>drag=null);
 $('adjust-done').onclick=closeAdjust;
-$('adjust-reset').onclick=()=>{if(selectedPart)Object.assign(partSettings[selectedPart],{x:0,y:selectedPart==='ankles'?.22:0,scale:selectedPart==='hands'?1:.72});syncAdjust();};
+$('adjust-reset').onclick=()=>{if(selectedPart)Object.assign(partSettings[selectedPart],{x:0,y:selectedPart==='ankles'?.34:0,scale:selectedPart==='hands'?1:.72});syncAdjust();};
 for(const [id,delta] of [['adjust-minus',-.1],['adjust-plus',.1]])$(id).onclick=()=>{if(selectedPart){const q=partSettings[selectedPart];q.scale=clamp(q.scale+delta,.2,2.5);syncAdjust();}};
 function editorLoop(){if(selectedPart&&!drag)syncAdjust();requestAnimationFrame(editorLoop);}requestAnimationFrame(editorLoop);
