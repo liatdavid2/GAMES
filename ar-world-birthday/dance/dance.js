@@ -3,6 +3,12 @@ const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),v=$('so
 const colors=['#56e9ff','#ff82ce','#a4ff6a','#c6a5ff','#ffce65','#ff8b73'];
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,lastTrack=-Infinity,rec=null,cap=null,timer=0,audio=null,busy=false,recordUrl='';
+const partIds={hands:[15,16],shoulders:[11,12],elbows:[13,14],hips:[23,24],knees:[25,26],ankles:[27,28]};
+const allIds=Object.values(partIds).flat();
+const partById=Object.fromEntries(Object.entries(partIds).flatMap(([key,ids])=>ids.map(i=>[i,key])));
+const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,size:key==='hands'?'large':'medium'}]));
+const sizeScale={small:.45,medium:.72,large:1};
+function sizeFor(i){const s=partSettings[partById[i]];return s.on?sizeScale[s.size]:0;}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const status=s=>$('status').textContent=s;
 function buttons(){const on=!!stream;$('start').disabled=busy;$('stop').disabled=!on||busy||!!rec;$('photo').disabled=!on;$('record').disabled=!on||busy||!window.MediaRecorder||!c.captureStream;$('camera').disabled=busy||!!rec;$('count').disabled=busy||!!rec;$('mic').disabled=!!rec;}
@@ -27,12 +33,12 @@ function update(lms,t){const old=people.filter(p=>t-p.seen<550),used=new Set(),n
  if(best&&dt<220&&dy/dt<-.55&&t-p.lastJump>550){p.lastJump=t;p.bursts.push({x:center.x,y:center.y-w*.4,t});}
  if(best&&pts[15].ok&&pts[16].ok&&prevGap>w*.36&&dist(pts[15],pts[16])<w*.23&&t-p.lastClap>650){p.lastClap=t;p.bursts.push({...mid(pts[15],pts[16]),t});}
  p.motionSamples??={};
- for(const [i,q] of [[15,pts[15]],[16,pts[16]],[11,pts[11]],[12,pts[12]],[13,pts[13]],[14,pts[14]],[23,pts[23]],[24,pts[24]]]){
+ for(const [i,q] of allIds.map(i=>[i,pts[i]])){
   let trail=(p.trails[i]||[]).filter(q=>t-q.t<1150),prev=p.motionSamples[i];
   moving[i]=false;
   if(q.ok){
    const delta=prev?dist(prev,q):0,elapsed=prev?t-prev.t:Infinity;
-   const threshold=i===15||i===16?Math.max(2.5,w*.035):Math.max(4,w*.065);
+   const threshold=i===15||i===16?Math.max(2.5,w*.035):Math.max(2.5,w*.028);
    if(prev&&elapsed<=220&&delta>threshold&&delta<w*1.45){
     moving[i]=true;p.lastMotion=t;p['moving'+i]=t;p.directions??={};p.directions[i]={x:(q.x-prev.x)/delta,y:(q.y-prev.y)/delta};
     if(!trail.length||t-trail.at(-1).t>220){trail=[];trail.push({...prev,t:t-Math.min(100,elapsed)});}
@@ -87,26 +93,27 @@ function effects(p,t){
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
  for(const [i,j] of [[15,13],[16,14]]){
   const a=pts[i],b=pts[j],age=t-(p['moving'+i]??-Infinity);
-  if(!a.ok||!b.ok||age>290)continue;
+  const scale=sizeFor(i);if(!scale||!a.ok||!b.ok||age>290)continue;
   const d=dist(a,b);if(d<2)continue;
-  const strength=clamp(1-age/290,0,1),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength);
+  const strength=clamp(1-age/290,0,1),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength)*scale;
   const end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};
-  if(fx==='powers'){if(i===15)bolt(a,end,w,'#54baff',t);else flame(a,end,w,t);}
-  else {const palette=fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;handJet(a,end,w,t,palette,fx,strength);}
+  if(fx==='powers'){if(i===15)bolt(a,end,w*scale,'#54baff',t);else flame(a,end,w*scale,t);}
+  else {const palette=fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;handJet(a,end,w*scale,t,palette,fx,strength);}
  }
  // Secondary body emitters are smaller than the hand powers. Each requires its
  // own visible landmark and measured movement; no synthetic point or floor effect.
  const palette=fx==='powers'?['#60bdff','#bfe9ff']:fx==='together'?[col,'#ffffff']:jetPalettes[fx]||jetPalettes.neon;
- const secondary=[[13,.72],[14,.72],[11,.55],[12,.55],[23,.48],[24,.48]];
- for(const [i,scale] of secondary){
+ const secondary=allIds.filter(i=>partById[i]!=='hands');
+ for(const i of secondary){
+  const scale=sizeFor(i);if(!scale)continue;
   const a=pts[i],dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
-  if(!a?.ok||!dir||age>=220)continue;
-  const strength=clamp(1-age/220,0,1)*.62;
+  if(!a?.ok||!dir||age>=360)continue;
+  const strength=clamp(1-age/360,0,1)*.95;
   // Cast away from the torso when possible, blending outward and motion directions.
   const center=i>=23?p.hip:p.center,dx=a.x-center.x,dy=a.y-center.y,d=Math.hypot(dx,dy);
   const vx=dir.x*.55+(d>3?dx/d*.45:0),vy=dir.y*.55+(d>3?dy/d*.45:0),n=Math.hypot(vx,vy);
   if(n<.1)continue;
-  const len=w*scale*1.6*(.55+.45*strength),end={x:a.x+vx/n*len,y:a.y+vy/n*len};
+  const len=Math.max(w*3.2,Math.min(c.width,c.height)*.32)*scale*(.55+.45*strength),end={x:a.x+vx/n*len,y:a.y+vy/n*len};
   handJet(a,end,w*scale,t,palette,fx,strength);
  }
  g.restore();
@@ -114,7 +121,8 @@ function effects(p,t){
 function frame(t){requestAnimationFrame(frame);if(!stream||v.readyState<2)return;g.save();g.globalAlpha=1;if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,0,0,c.width,c.height);g.restore();if(model&&v.currentTime!==lastVideo&&t-lastTrack>=66){lastVideo=v.currentTime;lastTrack=t;try{update(model.detectForVideo(v,t).landmarks,t);}catch(err){console.warn(err);people=[];}}if(fx!=='none')for(const p of people)effects(p,t);}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
 $('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];};
-document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;for(const i of [11,12,13,14,15,16,23,24])p['moving'+i]=-Infinity;p.directions={};}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fx=b.dataset.fx;for(const p of people){p.trails={};p.bursts=[];p.motionSamples={};p.lastMotion=-Infinity;for(const i of allIds)p['moving'+i]=-Infinity;p.directions={};}document.querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+document.querySelectorAll('[data-part]').forEach(el=>{const key=el.dataset.part,select=document.querySelector('[data-size="'+key+'"]');el.onchange=()=>{partSettings[key].on=el.checked;select.disabled=!el.checked;for(const p of people)for(const i of partIds[key]){delete p.motionSamples[i];p['moving'+i]=-Infinity;delete p.trails[i];if(p.directions)delete p.directions[i];}};select.onchange=()=>{partSettings[key].size=select.value;};});
 $('full').onclick=async()=>{try{if(stage.requestFullscreen){await stage.requestFullscreen();return;}}catch{}stage.classList.add('projecting');};$('exitFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('projecting');};
 $('photo').onclick=()=>c.toBlob(b=>{if(b)download(b,'dance-'+Date.now()+'.png');},'image/png');
 $('record').onclick=async()=>{if(rec){if(rec.state==='recording')rec.stop();else if(recordUrl){const a=document.createElement('a');a.href=recordUrl;a.download='dance-'+Date.now()+($('record').dataset.ext||'.webm');a.click();URL.revokeObjectURL(recordUrl);recordUrl='';rec=null;$('record').textContent='● Record Video';buttons();status('Video saved to your device downloads.');}return;}busy=true;buttons();try{if($('mic').checked)audio=await navigator.mediaDevices.getUserMedia({audio:true});cap=ARVideo.capture(c);for(const t of audio?.getAudioTracks()||[])cap.stream.addTrack(t);const chunks=[];rec=ARVideo.createRecorder(cap.stream);const r=rec;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onstop=()=>{clearTimeout(timer);cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;$('live').hidden=true;const type=r.mimeType||chunks[0]?.type||'video/webm',blob=new Blob(chunks,{type});if(!ARVideo.valid(blob)){rec=null;$('record').textContent='● Record Video';status('No valid recording.');}else{recordUrl=URL.createObjectURL(blob);$('record').dataset.ext=type.includes('mp4')?'.mp4':'.webm';$('record').textContent='↓ Save Video';status('Video ready. Select Save Video.');}buttons();};r.start(ARVideo.TIMESLICE);timer=setTimeout(()=>{if(r.state==='recording')r.stop();},ARVideo.MAX_MS);$('live').hidden=false;$('record').textContent='■ Stop Recording';status('Recording — up to 5 minutes.');}catch(err){cap?.stop();audio?.getTracks().forEach(t=>t.stop());audio=null;rec=null;status('Recording could not start. Check permissions.');}finally{busy=false;buttons();}};
