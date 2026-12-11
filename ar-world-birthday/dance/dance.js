@@ -88,6 +88,11 @@ function handJet(a,b,w,t,palette,mode,strength){
  }
  orb(a.x,a.y,w*.20,palette[0],strength*.75);spark(a.x,a.y,w*.08,palette[0],strength*.85);
 }
+function arcGlow(center,rx,ry,start,end,rotation,col,width,alpha){
+ const points=[],cos=Math.cos(rotation),sin=Math.sin(rotation);
+ for(let j=0;j<=24;j++){const a=start+(end-start)*j/24,x=rx*Math.cos(a),y=ry*Math.sin(a);points.push({x:center.x+x*cos-y*sin,y:center.y+x*sin+y*cos});}
+ glowPath(points,col,width,alpha);
+}
 function effects(p,t){
  if(t-p.seen>170||t-(p.lastMotion??-Infinity)>1150||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
@@ -100,21 +105,49 @@ function effects(p,t){
   if(fx==='powers'){if(i===15)bolt(a,end,w*scale,'#54baff',t);else flame(a,end,w*scale,t);}
   else {const palette=fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;handJet(a,end,w*scale,t,palette,fx,strength);}
  }
- // Secondary body emitters are smaller than the hand powers. Each requires its
- // own visible landmark and measured movement; no synthetic point or floor effect.
- const palette=fx==='powers'?['#60bdff','#bfe9ff']:fx==='together'?[col,'#ffffff']:jetPalettes[fx]||jetPalettes.neon;
- const secondary=allIds.filter(i=>partById[i]!=='hands');
- for(const i of secondary){
-  const scale=sizeFor(i);if(!scale)continue;
-  const a=pts[i],dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
-  if(!a?.ok||!dir||age>=360)continue;
-  const strength=clamp(1-age/360,0,1)*.95;
-  // Cast away from the torso when possible, blending outward and motion directions.
-  const center=i>=23?p.hip:p.center,dx=a.x-center.x,dy=a.y-center.y,d=Math.hypot(dx,dy);
-  const vx=dir.x*.55+(d>3?dx/d*.45:0),vy=dir.y*.55+(d>3?dy/d*.45:0),n=Math.hypot(vx,vy);
-  if(n<.1)continue;
-  const len=Math.max(w*3.2,Math.min(c.width,c.height)*.32)*scale*(.55+.45*strength),end={x:a.x+vx/n*len,y:a.y+vy/n*len};
-  handJet(a,end,w*scale,t,palette,fx,strength);
+ // Anatomical effects: each joint has its own silhouette and animation.
+ const palette=fx==='powers'?['#54baff','#ff9a39','#d17bff']:fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;
+ for(const i of allIds.filter(i=>partById[i]!=='hands')){
+  const scale=sizeFor(i),a=pts[i],dir=p.directions?.[i],age=t-(p['moving'+i]??-Infinity);
+  if(!scale||!a?.ok||!dir||age>=360)continue;
+  const strength=clamp(1-age/360,0,1),r=w*scale;
+  const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
+  if(i===11||i===12){
+   const angle=Math.atan2(a.y-p.center.y-r*.17,a.x-p.center.x);
+   // Expanding crescents sit on the shoulder cap, never forming wings.
+   for(let k=0;k<3;k++){
+    const rad=r*(.31+.15*k+.16*(1-strength));
+    arcGlow(a,rad,rad,angle-1.12,angle+1.12,0,pal[k],r*.047,strength*(.95-k*.18));
+   }
+  }else if(i===13||i===14){
+   // Angular elbow trails follow the bend and direction of travel.
+   const tr=(p.trails[i]||[]).filter(q=>t-q.t<360);
+   const nx=-dir.y,ny=dir.x;
+   for(let k=0;k<3;k++){
+    const off=r*(.07+k*.10),len=r*(.38+k*.13);
+    const q={x:a.x-dir.x*off,y:a.y-dir.y*off};
+    electricPath([{x:q.x-dir.x*len+nx*len*.65,y:q.y-dir.y*len+ny*len*.65},q,{x:q.x-dir.x*len-nx*len*.65,y:q.y-dir.y*len-ny*len*.65}],pal[k],r*.036,strength*(.9-k*.18));
+   }
+   if(tr.length>1)glowPath(tr,pal[0],r*.035,strength*.7);
+  }else if(i===23||i===24){
+   // Separate open sweeps around the pelvis; no continuous belt.
+   const angle=Math.atan2(a.y-p.hip.y,a.x-p.hip.x);
+   for(let k=0;k<3;k++){
+    const side=Math.cos(angle)>=0?0:Math.PI;
+    arcGlow(p.hip,r*(.96+.20*k),r*(.24+.06*k),side-.72,side+.72,0,pal[k],r*.045,strength*(.95-k*.18));
+   }
+  }else if(i===25||i===26){
+   const angle=Math.atan2(dir.y,dir.x);
+   for(let k=0;k<3;k++)arcGlow(a,r*(.28+k*.10),r*(.35+k*.12),angle-1.05,angle+1.05,0,pal[k],r*.044,strength*(.96-k*.18));
+  }else if(i===27||i===28){
+   // Ground-level expanding ripples, not shoe overlays.
+   const foot=pts[i===27?31:32],base=foot?.ok?foot:a;
+   const center={x:base.x,y:base.y+r*.08};
+   for(let k=0;k<3;k++){
+    const rad=r*(.42+k*.25+.45*(1-strength));
+    arcGlow(center,rad,rad*.30,.05,Math.PI*2-.05,0,pal[k],r*.041,strength*(.92-k*.18));
+   }
+  }
  }
  g.restore();
 }
