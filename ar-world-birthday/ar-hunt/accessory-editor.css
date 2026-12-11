@@ -195,3 +195,5 @@ body.ar-editor main{position:relative;display:block;width:100%;height:100dvh;min
 /* Recognizable home and camera-switch symbols, without a floating erase icon. */
 .ar-editor .home:first-child svg,.ar-editor #flipCamera svg{width:68%;height:68%;max-width:34px;max-height:34px;display:block;pointer-events:none;color:#fff}
 .ar-editor .drawer-reset{display:block;margin:4px auto 0;padding:4px 14px;font-size:12px;line-height:1.3;border-radius:10px;background:#49335e;border:1px solid #b78de888;color:#fff}
+.ar-editor .accessory-choice.animal-preview{padding:2px;overflow:hidden;position:relative}
+.ar-editor .accessory-choice.animal-preview img{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:50%}
