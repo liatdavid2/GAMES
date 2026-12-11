@@ -61,15 +61,41 @@ function flame(a,b,w,t){const d=Math.max(1,dist(a,b)),ux=(b.x-a.x)/d,uy=(b.y-a.y
 }
 function heart(x,y,r,col,alpha){g.save();g.translate(x,y);g.beginPath();g.moveTo(0,r*.7);g.bezierCurveTo(-r*1.6,-r*.45,-r*.55,-r,0,-r*.35);g.bezierCurveTo(r*.55,-r,r*1.6,-r*.45,0,r*.7);g.closePath();for(const [k,a] of [[.22,.12],[.10,.5],[.035,.95]]){g.globalAlpha=alpha*a;g.strokeStyle=k===.035?'#fff':col;g.lineWidth=Math.max(.7,r*k);g.stroke();}g.restore();}
 function floorRing(x,y,r,col,alpha){if(r<1||alpha<=0)return;for(const [k,a] of [[.14,.12],[.055,.6],[.018,.9]]){g.globalAlpha=clamp(alpha*a,0,1);g.strokeStyle=k===.018?'#fff':col;g.lineWidth=Math.max(.5,r*k);g.beginPath();g.ellipse(x,y,r,r*.32,0,0,Math.PI*2);g.stroke();}}
-function effects(p,t){if(t-p.seen>250||t-(p.lastMotion??-Infinity)>1150)return;const {pts,w}=p,col=colors[p.id%colors.length],fresh=t-p.seen<170;g.save();g.globalCompositeOperation='lighter';
- if(fx==='neon'){trails(p,t,'#46dfff',[15],1.1);trails(p,t,'#ff65d6',[16],1.1);}
- if(fx==='powers'){if(fresh)for(const [i,j] of [[15,13],[16,14]])if(pts[i].ok&&pts[j].ok&&t-(p['moving'+i]??-Infinity)<160){const a=pts[i],b=pts[j],d=Math.max(1,dist(a,b)),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42),end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};if(i===15)bolt(a,end,w,'#54baff',t);else flame(a,end,w,t);}trails(p,t,'#ff9b49',[16]);}
- if(fx==='gold'){trails(p,t,'#ffb33d',[15,16],1.2);}
- if(fx==='galaxy'){trails(p,t,'#a681ff',[15],1.2);trails(p,t,'#57bfff',[16],1.2);}
- if(fx==='rainbow'){const palette=['#ff6b88','#ffbf41','#dafa62','#49e9b2','#44ceff','#8b7aff'];for(const i of [15,16]){const tr=(p.trails[i]||[]).filter(q=>t-q.t<1150);for(let j=1;j<tr.length;j++){const a=clamp(1-(t-tr[j].t)/1150,0,1);glowPath(tr.slice(Math.max(0,j-2),j+1),palette[Math.floor(tr[j].t/130)%palette.length],w*.10*(.4+.6*a),a*.78);}}}
- if(fx==='together')trails(p,t,col,[15,16],1.2);
- if(fx==='kpop'){trails(p,t,'#ff8bdb',[15,16],1.1);for(const i of [15,16]){const tr=p.trails[i]||[];for(let j=2;j<tr.length;j+=4){const q=tr[j],life=clamp(1-(t-q.t)/1150,0,1);if(life>0)heart(q.x,q.y,w*.14*life,'#ff72d5',life*.75);}}}
- for(const b of p.bursts){const u=clamp((t-b.t)/850,0,1);for(let i=0;i<9;i++){const a=i*Math.PI*2/9;spark(b.x+Math.cos(a)*w*u,b.y+Math.sin(a)*w*u,w*.075*(1-u),col,(1-u)*.85);}}g.restore();}
+/* All dance modes emit from actual moving wrists, never from an idle torso. */
+const jetPalettes={
+ neon:['#44ddff','#ff68da','#8e9cff'],
+ gold:['#ffad35','#ffda72','#fff0b3'],
+ galaxy:['#785aff','#a98aff','#54ccff'],
+ rainbow:['#ff6b88','#ffbf41','#dafa62','#49e9b2','#44ceff','#8b7aff'],
+ kpop:['#ff5bbc','#ffb4e7','#b29bff']
+};
+function handJet(a,b,w,t,palette,mode,strength){
+ const d=Math.max(1,dist(a,b)),ux=(b.x-a.x)/d,uy=(b.y-a.y)/d;
+ const count=mode==='rainbow'?6:4;
+ for(let k=0;k<count;k++){
+  const pts=[],col=palette[k%palette.length],phase=k*.76;
+  for(let j=0;j<=32;j++){const u=j/32,angle=u*7+t*.004+phase,sw=Math.sin(angle)*w*(.12+.58*u)*u,advance=d*u+Math.cos(angle)*w*.22*u;pts.push({x:a.x+ux*advance+uy*sw,y:a.y+uy*advance-ux*sw});}
+  glowPath(pts,col,w*(.075-k*.005),strength*(.78-k*.055));
+  for(let j=5;j<pts.length;j+=7){const q=pts[j],offset=Math.sin(j*3+k)*w*.16;const x=q.x+uy*offset,y=q.y-ux*offset;
+   if(mode==='kpop'&&k===0&&j%2===1)heart(x,y,w*.12,col,strength*.7);else spark(x,y,w*(mode==='galaxy'?.036:.024),col,strength*.75);
+  }
+ }
+ orb(a.x,a.y,w*.20,palette[0],strength*.75);spark(a.x,a.y,w*.08,palette[0],strength*.85);
+}
+function effects(p,t){
+ if(t-p.seen>170||t-(p.lastMotion??-Infinity)>1150||fx==='none')return;
+ const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
+ for(const [i,j] of [[15,13],[16,14]]){
+  const a=pts[i],b=pts[j],age=t-(p['moving'+i]??-Infinity);
+  if(!a.ok||!b.ok||age>290)continue;
+  const d=dist(a,b);if(d<2)continue;
+  const strength=clamp(1-age/290,0,1),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength);
+  const end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};
+  if(fx==='powers'){if(i===15)bolt(a,end,w,'#54baff',t);else flame(a,end,w,t);}
+  else {const palette=fx==='together'?[col,'#ffffff',col]:jetPalettes[fx]||jetPalettes.neon;handJet(a,end,w,t,palette,fx,strength);}
+ }
+ g.restore();
+}
 function frame(t){requestAnimationFrame(frame);if(!stream||v.readyState<2)return;g.save();g.globalAlpha=1;if($('mirror').checked){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,0,0,c.width,c.height);g.restore();if(model&&v.currentTime!==lastVideo&&t-lastTrack>=66){lastVideo=v.currentTime;lastTrack=t;try{update(model.detectForVideo(v,t).landmarks,t);}catch(err){console.warn(err);people=[];}}if(fx!=='none')for(const p of people)effects(p,t);}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);status('Saved to your device downloads.');}
 $('start').onclick=start;$('stop').onclick=stop;$('camera').onchange=()=>{if(stream&&!rec){stop();start();}};$('count').onchange=async()=>{if(!stream||busy)return;busy=true;buttons();const e=++epoch;model?.close();model=null;people=[];try{await load(e);}catch{status('Tracking could not load. Restart camera.');}finally{busy=false;buttons();}};$('mirror').onchange=()=>{people=[];};
