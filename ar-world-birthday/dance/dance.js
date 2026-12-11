@@ -3,10 +3,10 @@ const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),v=$('so
 const colors=['#56e9ff','#ff82ce','#a4ff6a','#c6a5ff','#ffce65','#ff8b73'];
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 let stream=null,model=null,epoch=0,people=[],serial=0,fx='neon',lastVideo=-1,lastTrack=-Infinity,trackCost=0,rec=null,cap=null,timer=0,audio=null,busy=false,recordUrl='';
-const partIds={hands:[15,16],shoulders:[11,12],aura:[23,24],ankles:[27,28]};
+const partIds={hands:[15,16],shoulders:[11,12],head:[0],aura:[23,24],ankles:[27,28]};
 const allIds=Object.values(partIds).flat();
 const partById=Object.fromEntries(Object.entries(partIds).flatMap(([key,ids])=>ids.map(i=>[i,key])));
-const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:true,scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.34:0}]));
+const partSettings=Object.fromEntries(Object.keys(partIds).map(key=>[key,{on:key!=='head',scale:key==='hands'?1:.72,x:0,y:key==='ankles'?.34:key==='head'?-.55:0}]));
 const sizeScale={small:.45,medium:.72,large:1};
 function sizeFor(i){const s=partSettings[partById[i]];return s.on?s.scale:0;}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -103,36 +103,29 @@ function butterfly(x,y,r,col,alpha,flap){
  for(const side of [-1,1]){g.beginPath();g.moveTo(0,0);g.bezierCurveTo(side*r*flap,-r*1.3,side*r*flap*1.5,-r*.55,side*r*flap*.55,0);g.bezierCurveTo(side*r*flap*1.3,r*.65,side*r*flap*.5,r*.85,0,0);g.fill();g.stroke();}
  g.restore();
 }
-const auraImages=Object.fromEntries(['butterfly','heart','ice','fire','star','flower','gem'].map(k=>{const im=new Image();im.src='aura-art/'+k+'.svg';return [k,im];}));
-const auraThemes={butterflies:{icons:['butterfly','flower','star'],colors:['#c68bff','#72e5ff','#f9b5ff']},fire:{icons:['fire','star'],colors:['#ff7a19','#ffce50','#ff4628']},ice:{icons:['ice','gem'],colors:['#79eaff','#caffff','#4d9bff']},galaxy:{icons:['star','gem'],colors:['#956aff','#6bdcff','#e2a6ff']},flowers:{icons:['flower','butterfly'],colors:['#ff9bc9','#ffda9b','#d799ff']},rainbow:{icons:['heart','gem','star'],colors:['#ff93ed','#71e7ff','#ffdb64']}};
-// Gate effects using unshifted anatomical landmarks, independent of user size/offset.
-function handIsExtended(pts,i,w){
- const wrist=pts[i],elbow=pts[i-2],shoulder=pts[i-4];
- if(!wrist?.ok||!elbow?.ok||!shoulder?.ok)return false;
- const forearm=dist(wrist,elbow),upper=dist(elbow,shoulder);
- if(forearm<2||upper<2)return false;
- const reach=dist(wrist,shoulder)/(forearm+upper);
- // Suppress contact with either knee, hip, or thigh (also during bending).
- const radius=Math.max(w*.25,forearm*.32,8);
- for(const k of [23,24,25,26,27,28])if(pts[k]?.ok&&dist(wrist,pts[k])<radius)return false;
- for(const [a,b] of [[23,25],[24,26],[11,23],[12,24]]){
-  if(!pts[a]?.ok||!pts[b]?.ok)continue;
-  const dx=pts[b].x-pts[a].x,dy=pts[b].y-pts[a].y,d2=dx*dx+dy*dy;
-  const t=clamp(((wrist.x-pts[a].x)*dx+(wrist.y-pts[a].y)*dy)/Math.max(1,d2),0,1);
-  if(dist(wrist,{x:pts[a].x+t*dx,y:pts[a].y+t*dy})<radius)return false;
- }
- // Open arm poses can be raised or extended sideways, with a natural bend.
- if(reach<.68)return false;
- const other=pts[i===15?16:15];
- if(other?.ok&&dist(wrist,other)<radius)return false;
- return true;
+const auraImages=Object.fromEntries(['butterfly','heart','ice','fire','star','flower','gem','snowflake','petal'].map(k=>{const im=new Image();im.src='aura-art/'+k+'.svg';return [k,im];}));
+const auraThemes={butterflies:{icons:['butterfly','flower','star'],colors:['#c68bff','#72e5ff','#f9b5ff']},fire:{icons:['fire','star'],colors:['#ff7a19','#ffce50','#ff4628']},ice:{icons:['ice','snowflake','gem'],colors:['#79eaff','#caffff','#4d9bff']},galaxy:{icons:['star','gem'],colors:['#956aff','#6bdcff','#e2a6ff']},flowers:{icons:['flower','petal','butterfly'],colors:['#ff9bc9','#ffda9b','#d799ff']},rainbow:{icons:['heart','gem','star'],colors:['#ff93ed','#71e7ff','#ffdb64']}};
+// Suppress only clear wrist-to-knee contact; retain the original motion-driven effect.
+function handTouchesKnee(pts,i,w){
+ const wrist=pts[i];if(!wrist?.ok)return false;
+ const radius=Math.max(7,w*.16);
+ return [25,26].some(k=>pts[k]?.ok&&dist(wrist,pts[k])<radius);
+}
+const ornamentThemes={butterflies:['butterfly'],stars:['star'],flowers:['flower','petal'],hearts:['heart'],ice:['snowflake','ice'],crystals:['gem','ice']};
+function ornament(im,x,y,size,alpha,angle=0,flap=1){
+ if(!im?.complete||!im.naturalWidth)return;
+ g.save();g.globalCompositeOperation='source-over';g.shadowBlur=0;g.globalAlpha=clamp(alpha,0,1);g.translate(x,y);g.rotate(angle);g.drawImage(im,-size*flap/2,-size/2,size*flap,size);g.restore();
+}
+function ornaments(a,r,t,ids,alpha,head=false){
+ const n=head?6:5;
+ for(let k=0;k<n;k++){const theta=head?Math.PI+(k+.5)*Math.PI/n:k*2.399;const spread=r*(head?.78:.40);const x=a.x+Math.cos(theta)*spread,y=a.y+Math.sin(theta)*spread+Math.sin(t*.004+k)*r*.055;const kind=ids[k%ids.length],size=r*(.17+.045*(k%3));ornament(auraImages[kind],x,y,size,alpha,Math.sin(t*.003+k)*.35,kind==='butterfly'?.65+.35*Math.abs(Math.sin(t*.014+k)):1);}
 }
 function effects(p,t){
  if(t-p.seen>170||t-(p.lastMotion??-Infinity)>1150||fx==='none')return;
  const {pts,w}=p,col=colors[p.id%colors.length];g.save();g.globalCompositeOperation='lighter';
  for(const [i,j] of [[15,13],[16,14]]){
   const a=shifted(pts[i],i,w),b=shifted(pts[j],i,w),age=t-(p['moving'+i]??-Infinity);
-  const scale=sizeFor(i);if(!scale||!a.ok||!b.ok||age>290||!handIsExtended(pts,i,w))continue;
+  const scale=sizeFor(i);if(!scale||!a.ok||!b.ok||age>290||handTouchesKnee(pts,i,w))continue;
   const d=dist(a,b);if(d<2)continue;
   const strength=clamp(1-age/290,0,1),len=Math.max(w*3.5,Math.min(c.width,c.height)*.42)*(.45+.55*strength)*scale;
   const end={x:a.x+(a.x-b.x)/d*len,y:a.y+(a.y-b.y)/d*len};
@@ -147,24 +140,19 @@ function effects(p,t){
   const strength=clamp(1-age/360,0,1)*.84,r=w*scale;
   const pal=[palette[0],palette[1]||palette[0],palette[2]||palette[0]];
   if(i===11||i===12){
-   // Transparent illustrations only: no additive blending, halo, shadow or light arcs.
-   const outward=Math.sign(a.x-p.center.x)||1;
-   const icons=fx==='kpop'?['butterfly','heart','flower']:fx==='rainbow'?['butterfly','flower','gem']:fx==='powers'?['ice','fire','gem']:fx==='gold'?['star','gem']:fx==='galaxy'?['star','gem']:['star','butterfly','gem'];
-   g.save();g.globalCompositeOperation='source-over';g.shadowBlur=0;
-   for(let k=0;k<5;k++){
-    const phase=k*2.399+i,spread=.22+.35*(1-strength);
-    const x=a.x+outward*r*.16+Math.cos(phase)*r*spread,y=a.y-r*.18+Math.sin(phase)*r*spread;
-    const size=r*(.12+.035*(k%3)),im=auraImages[icons[k%icons.length]];
-    if(im.complete&&im.naturalWidth){g.save();g.globalAlpha=strength;g.translate(x,y);g.rotate(Math.sin(t*.003+k)*.18);const flap=icons[k%icons.length]==='butterfly'?.65+.35*Math.abs(Math.sin(t*.014+k)):1;g.drawImage(im,-size*flap/2,-size/2,size*flap,size);g.restore();}
-   }
-   g.restore();
+   ornaments(a,r,t,ornamentThemes[$('shoulder-theme').value],strength);
+  }else if(i===0){
+   ornaments(a,r,t,ornamentThemes[$('head-theme').value],strength,true);
   }else if(i===27||i===28){
    // Ground-level expanding ripples, not shoe overlays.
    const foot=pts[i===27?31:32],heel=pts[i===27?29:30],base=foot?.ok&&heel?.ok?{x:(foot.x+heel.x)/2,y:Math.max(foot.y,heel.y)}:foot?.ok?foot:heel?.ok?heel:a;
    const center=shifted(base,i,w);
-   for(let k=0;k<3;k++){
-    const rad=r*(.36+k*.20+.32*(1-strength));
-    arcGlow(center,rad,rad*.20,.05,Math.PI*2-.05,0,pal[k],r*.026,strength*(.92-k*.18));
+   const mode=$('feet-theme').value,fade=strength,phase=1-fade;
+   if(mode==='water'){
+    for(let k=0;k<3;k++){const rad=r*(.36+k*.20+.32*phase);arcGlow(center,rad,rad*.17,.05,Math.PI*2-.05,0,['#73efff','#3a9bff','#cfffff'][k],r*.025,fade*(.9-k*.18));}
+   }else{
+    const ids=mode==='ice'?['snowflake','ice']:mode==='flowers'?['flower','petal']:['star'];
+    for(let k=0;k<9;k++){const a=k*Math.PI*2/9,rad=r*(.22+.58*phase+.12*(k%3));ornament(auraImages[ids[k%ids.length]],center.x+Math.cos(a)*rad,center.y+Math.sin(a)*rad*.20,r*(.10+.04*(k%3)),fade,a);}
    }
   }
  }
@@ -228,7 +216,7 @@ function syncAdjust(){
  const w=p&&i!==undefined?p.w:Math.min(c.width,c.height)*.18;
  let base=p&&i!==undefined?p.pts[i]:{x:c.width*.5,y:c.height*.5};
  if(p&&i!==undefined&&selectedPart==='ankles'){const foot=p.pts[i===27?31:32],heel=p.pts[i===27?29:30];base=foot?.ok&&heel?.ok?{x:(foot.x+heel.x)/2,y:Math.max(foot.y,heel.y)}:foot?.ok?foot:heel?.ok?heel:base;}
- if(p&&i!==undefined&&selectedPart==='aura')base=p.hip;
+ if(p&&i!==undefined&&selectedPart==='aura')base=mid(p.center,p.hip);
  const pos={x:cr.left-sr.left+(cr.width-c.width*ratio)/2+(base.x+q.x*w)*ratio,y:cr.top-sr.top+(cr.height-c.height*ratio)/2+(base.y+q.y*w)*ratio};
  const width=Math.max(32,w*ratio*q.scale);
  square.style.left=pos.x+'px';square.style.top=pos.y+'px';square.style.width=width+'px';square.style.height=width+'px';
@@ -240,6 +228,6 @@ square.addEventListener('pointerdown',e=>{if(!selectedPart)return;e.preventDefau
 square.addEventListener('pointermove',e=>{if(!drag||!selectedPart||drag.id!==e.pointerId)return;const q=partSettings[selectedPart];if(drag.resize)q.scale=clamp(drag.s+2*(e.clientX-drag.x)/drag.unit,.2,2.5);else{q.x=clamp(drag.ox+(e.clientX-drag.x)/drag.unit,-2,2);q.y=clamp(drag.oy+(e.clientY-drag.y)/drag.unit,-2,2);}syncAdjust();});
 for(const e of ['pointerup','pointercancel','lostpointercapture'])square.addEventListener(e,()=>drag=null);
 $('adjust-done').onclick=closeAdjust;
-$('adjust-reset').onclick=()=>{if(selectedPart)Object.assign(partSettings[selectedPart],{x:0,y:selectedPart==='ankles'?.34:0,scale:selectedPart==='hands'?1:.72});syncAdjust();};
+$('adjust-reset').onclick=()=>{if(selectedPart)Object.assign(partSettings[selectedPart],{x:0,y:selectedPart==='ankles'?.34:selectedPart==='head'?-.55:0,scale:selectedPart==='hands'?1:.72});syncAdjust();};
 for(const [id,delta] of [['adjust-minus',-.1],['adjust-plus',.1]])$(id).onclick=()=>{if(selectedPart){const q=partSettings[selectedPart];q.scale=clamp(q.scale+delta,.2,2.5);syncAdjust();}};
 function editorLoop(){if(selectedPart&&!drag)syncAdjust();requestAnimationFrame(editorLoop);}requestAnimationFrame(editorLoop);
