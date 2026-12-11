@@ -161,3 +161,9 @@ main{max-width:1500px;padding:clamp(12px,2vw,28px);position:relative;z-index:1}h
 @media(max-width:899px) and (max-height:600px){
  .workspace{gap:3px}.mobile-photo-bar,.filters-open .mobile-photo-bar{height:60px;min-height:60px;flex-basis:60px}.shutter,.filters-open .shutter{width:53px;height:53px}.shutter svg,.filters-open .shutter svg{width:29px;height:29px}.mobile-action,.filters-open .mobile-action{height:43px}.mobile-action svg,.filters-open .mobile-action svg{width:21px;height:21px}.panel .tools button{height:42px;min-height:42px}.panel .colors,#tattooStyles{min-height:48px;padding:5px 7px}.panel .colors button,.panel .colors button.no-choice,#tattooStyles button,#tattooStyles .no-choice{width:42px;height:42px;min-width:42px;min-height:42px;flex-basis:42px}.filters-open .panel{max-height:42dvh}.adjust-open .panel{max-height:48dvh}
 }
+
+/* Visible scrolling for long horizontal filter and palette strips. */
+.panel .tools,.panel .colors,.panel #tattooStyles,.panel .finishes{scrollbar-width:thin;scrollbar-color:#c49aee #332641;overscroll-behavior-x:contain}
+.panel .tools::-webkit-scrollbar,.panel .colors::-webkit-scrollbar,.panel #tattooStyles::-webkit-scrollbar,.panel .finishes::-webkit-scrollbar{display:block;height:7px}
+.panel .tools::-webkit-scrollbar-track,.panel .colors::-webkit-scrollbar-track,.panel #tattooStyles::-webkit-scrollbar-track,.panel .finishes::-webkit-scrollbar-track{background:#332641;border-radius:8px}
+.panel .tools::-webkit-scrollbar-thumb,.panel .colors::-webkit-scrollbar-thumb,.panel #tattooStyles::-webkit-scrollbar-thumb,.panel .finishes::-webkit-scrollbar-thumb{background:#c49aee;border-radius:8px}

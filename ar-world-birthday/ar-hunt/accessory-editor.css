@@ -178,3 +178,20 @@ body.ar-editor main{position:relative;display:block;width:100%;height:100dvh;min
 .ar-editor .power-choice{flex:0 0 82px;height:76px;padding:3px;gap:2px;}
 .ar-editor .power-choice img{width:52px;height:48px;object-fit:contain;}
 .ar-editor .power-name{font-size:9px;max-width:100%;white-space:normal;text-align:center;line-height:1.1;}
+
+/* Keep long filter strips scrollable, including on narrow screens. */
+.ar-editor #filters{min-width:0;max-width:100%}
+.ar-editor .accessory-row{width:100%;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#c49aee #332641;overscroll-behavior-x:contain;touch-action:pan-x;padding-bottom:9px}
+.ar-editor .accessory-row::-webkit-scrollbar{display:block;height:8px}
+.ar-editor .accessory-row::-webkit-scrollbar-track{background:#332641;border-radius:8px}
+.ar-editor .accessory-row::-webkit-scrollbar-thumb{background:#c49aee;border-radius:8px;border:1px solid #332641}
+.ar-editor .accessory-row .accessory-choice{flex-shrink:0}
+.ar-editor .filter-scroll{display:flex;align-items:center;gap:8px;margin:2px 4px 0;direction:ltr}
+.ar-editor .filter-scroll[hidden]{display:none!important}
+.ar-editor .filter-scroll button{flex:0 0 30px;height:24px;line-height:1;padding:0;border-radius:8px;background:#53386b;color:white;border:1px solid #b78de8;font-size:18px}
+.ar-editor .filter-scroll button:disabled{opacity:.35}
+.ar-editor .filter-scroll input{flex:1;min-width:0;width:100%;height:20px;margin:0;accent-color:#d4a4ff;cursor:ew-resize;touch-action:pan-x}
+
+/* Recognizable home and camera-switch symbols, without a floating erase icon. */
+.ar-editor .home:first-child svg,.ar-editor #flipCamera svg{width:68%;height:68%;max-width:34px;max-height:34px;display:block;pointer-events:none;color:#fff}
+.ar-editor .drawer-reset{display:block;margin:4px auto 0;padding:4px 14px;font-size:12px;line-height:1.3;border-radius:10px;background:#49335e;border:1px solid #b78de888;color:#fff}
