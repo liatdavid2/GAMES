@@ -44,3 +44,41 @@ header{top:max(5px,env(safe-area-inset-top));gap:6px}header div{padding:5px 12px
 @media (min-width:700px) and (min-height:550px){#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{bottom:27dvh}#keys{font-size:20px}.panel.bottom{max-height:33dvh}}
 @media(max-height:550px){#progress{top:48px}#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{left:0;right:46%;top:85px;bottom:4px;width:54%}.panel.bottom{left:55%;width:44%;max-height:76dvh}.panel p{font-size:16px}#scan{inset:85px 0 4px}#voiceNotice{top:95px}}
 @media(min-height:551px){#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{bottom:var(--group-bottom,25dvh)}}
+
+/* Illustrated story worlds — no live camera outside QR scanning and photos. */
+:root{background:#542b7e;--gold:#fff0b8}
+#fairytaleBackground{position:fixed;inset:0;background:linear-gradient(140deg,#c879ed,#6bbddf 60%,#8c52be);background-size:cover;background-position:center;pointer-events:none}
+#world{display:none;background:transparent}
+body[data-camera=on] #world{display:block}
+body:not([data-camera=on]) .shade{background:linear-gradient(180deg,#34165973 0%,transparent 24%,transparent 67%,#3819525e 100%)}
+header{display:grid;grid-template-columns:43px minmax(0,420px) 43px;justify-content:space-between}
+header div{background:linear-gradient(135deg,#7631a5e8,#a344aee8);border:1px solid #ffe3a3;box-shadow:0 3px 14px #4c1c7780}
+header a,header button{background:#7439a0e8;border-color:#ffe1a2}
+#progress{background:#612f8ce8;border-color:#ffdda1}
+.panel.bottom,.panel{background:linear-gradient(145deg,#592b83ed,#3c286ceF);border-color:#ffe4aa;box-shadow:0 6px 25px #31155266}
+.primary{background:linear-gradient(140deg,#ffe2a8,#ffd87c 55%,#ffb3da);color:#572a5d}
+.secondary{background:#dd9df42b;border-color:#f7d3ff85;color:#fff}
+#avatar{filter:drop-shadow(0 8px 16px #39264c72) saturate(1.08)}
+#cancelPhoto{position:absolute;z-index:12;top:115px;right:12px;background:#5b2a83ed}
+body[data-photo=on] #drawing{animation:none}
+body[data-photo=on] #magic .magic-ring,body[data-photo=on] #magic .magic-flash,body[data-photo=on] #sparkles,body[data-photo=on] #awardKey{visibility:hidden}
+@media(max-height:550px){#cancelPhoto{top:86px;right:8px}header{grid-template-columns:43px minmax(0,420px) 43px}}
+/* Maintain the scene focus on portrait phones. */
+@media(orientation:portrait){
+body[data-world=rapunzel] #fairytaleBackground{background-position:28% center}
+body[data-world=aladdin] #fairytaleBackground{background-position:57% center}
+}
+@media(orientation:portrait){
+body[data-world=intro] #fairytaleBackground{background-position:72% center}
+body[data-world=mermaid] #fairytaleBackground{background-position:68% center}
+body[data-world=aladdin] #fairytaleBackground{background-position:73% center}
+}
+.snow-magic{display:none;pointer-events:none;position:absolute;left:50%;top:0;height:100%;width:auto;aspect-ratio:2/3;max-width:100%;transform:translateX(-50%);z-index:3}
+body[data-world=snowqueen][data-mode=mission]:not([data-photo=on]) .snow-magic{display:block}
+.snow-magic i{position:absolute;top:28%;left:17%;font-size:clamp(12px,2.1vh,25px);font-style:normal;color:#e4f9ff;text-shadow:0 0 6px #62beff;animation:snowRise 2.6s linear infinite}
+.snow-magic i:nth-child(2){left:22%;animation-delay:.9s}.snow-magic i:nth-child(3){left:78%;animation-delay:.4s}.snow-magic i:nth-child(4){left:84%;animation-delay:1.4s}
+@keyframes snowRise{0%{opacity:0;transform:translateY(0) scale(.65)}30%{opacity:1}100%{opacity:0;transform:translate(9px,-48px) rotate(45deg) scale(1.1)}}
+@media(orientation:portrait){
+body[data-world=rapunzel] #fairytaleBackground{background-position:83% center}
+body[data-world=snowqueen] #fairytaleBackground{background-position:69% center}
+}
