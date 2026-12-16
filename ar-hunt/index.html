@@ -1,11 +1,19 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123a35"><title>ארץ האגדות – חפש את המטמון הקסום</title><link rel="stylesheet" href="tales.css?v=world6"><script defer src="route-config.js?v=world6"></script><script defer src="missions.js?v=world6"></script><script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script defer src="voice-db.js?v=world6"></script><script defer src="game.js?v=world6"></script></head><body>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123a35"><title>ארץ האגדות – חפש את המטמון הקסום</title><link rel="stylesheet" href="tales.css?v=world7"><script defer src="route-config.js?v=world7"></script><script defer src="missions.js?v=world7"></script><script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script defer src="voice-db.js?v=world7"></script><script defer src="game.js?v=world7"></script></head><body>
 <div id="fairytaleBackground" aria-hidden="true"></div><video id="world" autoplay muted playsinline></video><div class="shade"></div>
 <header><a href="parent.html" aria-label="הגדרות למוביל">⚙</a><div><strong>ארץ האגדות</strong><small>חפש את המטמון הקסום</small></div><button id="camera" aria-label="החלפת מצלמה" hidden>↻</button></header>
 <main>
 <div id="camNotice" hidden role="status"></div><button id="cancelPhoto" class="secondary" hidden>✕ חזרה לאגדה</button>
 <div id="progress" aria-live="polite"><div id="keyCount"></div><div id="keys"></div></div>
 <section id="search" class="panel bottom" hidden><h1 id="searchTitle"></h1><p id="searchHint"></p><div class="target-card"><img id="targetArt" alt=""><strong id="targetName"></strong></div><button id="openScanner" class="primary">📷 מצאנו את הכרטיס – לסריקה</button><details><summary>עזרה למוביל</summary><button id="manualSearch" class="secondary">פתיחה ידנית של התחנה הבאה</button></details></section>
-<section id="scan" hidden><div class="finder"></div><div class="panel"><h2 id="scantext"></h2><p id="scanHint"></p><button id="cancelScan" class="secondary">✕ חזרה לחיפוש · כיבוי מצלמה</button><details><summary>עזרה למוביל</summary><button id="manual" class="secondary">פתיחה ידנית של התחנה הבאה</button></details></div></section>
+<section id="scan" hidden aria-label="סריקת כרטיס">
+  <div class="scan-panel">
+    <div class="scan-head"><div><div id="scanStep" class="scan-step"></div><h2 id="scantext"></h2></div><button id="cancelScan" class="scan-close" aria-label="סגירה וחזרה לחיפוש">✕</button></div>
+    <div class="scan-target"><img id="scanArt" alt=""><div><strong id="scanName"></strong><p id="scanHint"></p></div></div>
+    <div id="scanView" class="scan-view"><div class="scan-wait" aria-hidden="true"><span>✧</span> פותחים מצלמה...</div><div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="scan-beam"></div></div></div>
+    <div id="scanStatus" class="scan-status" role="status"><span class="scan-dot"></span><span id="scanStatusText">מחכים למצלמה...</span></div>
+    <div class="scan-tools"><button id="scanSwitch" class="scan-switch">↻ החלפת מצלמה</button><details><summary>עזרה למוביל</summary><button id="manual" class="secondary">פתיחה ידנית של התחנה הבאה</button></details></div>
+  </div>
+</section>
 <div id="magic" hidden><div class="magic-ring"></div><div class="magic-flash"></div><div id="sparkles"></div><button id="prop" aria-label="פתיחת הקסם"><img id="propArt" alt=""></button><div id="avatar" hidden><img id="drawing" alt=""><div class="halo"></div><div class="snow-magic" aria-hidden="true"><i>❄</i><i>❄</i><i>❄</i><i>❄</i></div></div><div id="awardKey" hidden>🗝️</div></div>
 <section id="story" class="panel bottom" hidden><h1>🏰 ארץ האגדות</h1><p id="storyText"></p><button id="storyReplay" class="secondary">🔊 שמעו את הסיפור</button><button id="beginHunt" class="primary">התחילו את ההרפתקה!</button></section>
 <section id="closed" class="panel bottom" hidden><h1 id="propName"></h1><p>הקסם מתעורר...</p></section>
