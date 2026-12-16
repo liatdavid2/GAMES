@@ -1,1 +1,1 @@
-21 optional narration files: tales-intro.mp3, tales-station-01-task.mp3, tales-station-01-hint.mp3 through tales-station-10-task.mp3 and tales-station-10-hint.mp3. Also supports m4a/webm/ogg/wav. Record in parent.html. No audio files are bundled; browser Hebrew TTS is used when available. Re-record relevant clips when clues change.
+Optional narration recordings: fairytale-intro.mp3; fairytale-station-01-task.mp3; fairytale-station-01-hint.mp3; repeat up to 10. See parent.html for exact Hebrew texts. M4A, WAV, OGG, WEBM also supported. No pre-recorded clips are included.

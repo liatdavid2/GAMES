@@ -1,17 +1,18 @@
 'use strict';
-const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),store='magic-kingdom-tales-v1';
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),store='fairytale-group-v3';
 const initial=()=>({done:0,intro:false,pending:false});
 let state;try{state=JSON.parse(localStorage.getItem(store))}catch{}
 if(!state||!Number.isInteger(state.done)||state.done<0||state.done>10)state=initial();
 const direct=Number(params.get('station'));
 if(params.has('start')){state=initial();history.replaceState(null,'',location.pathname);}
 function save(){try{localStorage.setItem(store,JSON.stringify(state))}catch{}}save();
-let mode='',current=0,stream=null,starting=false,cameraGeneration=0,scanBusy=false,lastScan=0,detector=null;
+let mode='',current=0,transitionTimer=null,voiceFinish=null,facing='environment',stream=null,starting=false,cameraGeneration=0,scanBusy=false,lastScan=0,detector=null;
 const audio=new Audio();audio.preload='auto';let voiceToken=0,voiceURL='',utterance=null;
 const notice=(id,s)=>{$(id).textContent=s;$(id).hidden=!s;};
-function stopVoice(){voiceToken++;audio.pause();window.speechSynthesis?.cancel();$('avatar').classList.remove('speaking');notice('voiceNotice','');}
+function stopVoice(){voiceFinish=null;voiceToken++;audio.pause();window.speechSynthesis?.cancel();$('avatar').classList.remove('speaking');notice('voiceNotice','');}
 function speaking(on){$('avatar').classList.toggle('speaking',on);}
-audio.onended=audio.onpause=()=>speaking(false);
+audio.onpause=()=>speaking(false);audio.onended=()=>{speaking(false);completeVoice()};
+function completeVoice(){const f=voiceFinish;voiceFinish=null;f?.();}
 const clips=new Map();
 function prepare(n,phase){
  const id=clipId(n,phase);if(clips.has(id))return clips.get(id);
@@ -21,9 +22,9 @@ function prepare(n,phase){
  })().finally(()=>entry.ready=true);return entry;
 }
 function tts(text,token){if(token!==voiceToken)return;const syn=window.speechSynthesis,voice=syn?.getVoices().find(v=>/^(he|iw)([-_]|$)/i.test(v.lang));
-if(!syn||!voice){notice('voiceNotice','אין קול עברי במכשיר. אפשר להקריא את הטקסט או להוסיף הקלטה במסך ההורים.');return;}
-utterance=new SpeechSynthesisUtterance(text);utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=.88;utterance.onstart=()=>{if(token===voiceToken)speaking(true)};utterance.onend=()=>{if(token===voiceToken)speaking(false)};utterance.onerror=()=>{if(token===voiceToken){speaking(false);notice('voiceNotice','לחצו על הרמקול כדי לשמוע שוב.')}};syn.speak(utterance);}
-async function playVoice(n,phase){stopVoice();const token=voiceToken;const entry=prepare(n,phase);
+if(!syn||!voice){notice('voiceNotice','אין קול עברי זמין. לחצו שוב על הרמקול, או הוסיפו הקלטה במסך המוביל.');return;}
+utterance=new SpeechSynthesisUtterance(text);utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=.85;utterance.volume=1;utterance.onstart=()=>{if(token===voiceToken)speaking(true)};utterance.onend=()=>{if(token===voiceToken){speaking(false);completeVoice()}};utterance.onerror=()=>{if(token===voiceToken){speaking(false);notice('voiceNotice','לחצו על הרמקול כדי לשמוע שוב.')}};syn.speak(utterance);}
+async function playVoice(n,phase,onFinish=null){stopVoice();voiceFinish=onFinish;const token=voiceToken;const entry=prepare(n,phase);
 if(!entry.ready)await entry.promise;
 if(token!==voiceToken)return;if(!entry.src){tts(clipText(n,phase),token);return;}
 if(voiceURL){URL.revokeObjectURL(voiceURL);voiceURL='';}
@@ -31,29 +32,30 @@ audio.src=entry.src instanceof Blob?(voiceURL=URL.createObjectURL(entry.src)):en
 try{await audio.play();if(token===voiceToken)speaking(true);}catch{if(token===voiceToken)notice('voiceNotice','לחצו על הרמקול כדי לנגן את ההקלטה.');}}
 window.speechSynthesis?.getVoices();
 function stopCamera(){cameraGeneration++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('world').srcObject=null;$('camera').textContent='📷';$('camera').setAttribute('aria-label','הפעלת מצלמה');}
-async function startCamera(){if(stream||starting)return;starting=true;const gen=++cameraGeneration;try{if(!navigator.mediaDevices?.getUserMedia)throw Error('HTTPS');const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});if(gen!==cameraGeneration){s.getTracks().forEach(t=>t.stop());return;}stream=s;$('world').srcObject=s;await $('world').play();$('camera').textContent='✕';$('camera').setAttribute('aria-label','כיבוי מצלמה');notice('camNotice','');}catch{if(gen===cameraGeneration){stopCamera();notice('camNotice','לא ניתן לפתוח מצלמה. בדקו הרשאות או השתמשו בפתיחה ידנית.');}}finally{starting=false}}
-$('camera').onclick=()=>stream?stopCamera():startCamera();
+async function startCamera(){if(stream||starting)return;starting=true;const gen=++cameraGeneration;try{if(!navigator.mediaDevices?.getUserMedia)throw Error('HTTPS');const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}});if(gen!==cameraGeneration){s.getTracks().forEach(t=>t.stop());return;}stream=s;$('world').srcObject=s;await $('world').play();$('camera').textContent='↻';$('camera').setAttribute('aria-label','החלפת מצלמה');$('world').classList.toggle('mirrored',facing==='user');notice('camNotice','');}catch{if(gen===cameraGeneration){stopCamera();notice('camNotice','לא ניתן לפתוח מצלמה. בדקו הרשאות או השתמשו בפתיחה ידנית.');}}finally{starting=false}}
+$('camera').onclick=async()=>{if(starting)return;if(stream){facing=facing==='environment'?'user':'environment';stopCamera();}await startCamera();};
 const panels=['story','scan','closed','mission','hint','finish'];
-function show(id){panels.forEach(x=>$(x).hidden=x!==id);$('magic').hidden=id==='scan';mode=id;notice('voiceNotice','');}
-function progress(){ $('progress').textContent=`✨ ${state.done} מתוך 10 משימות`; }
-const asset=(kind,prop=false)=>'assets/tales/cinematic/'+(prop?'prop-':'')+kind+'.webp';
-function draw(kind,name){const a=$('avatar');if($('drawing').getAttribute('src')!==asset(kind)){$('drawing').src=asset(kind);} $('drawing').alt=name;a.hidden=false;}
+function show(id){clearTimeout(transitionTimer);$('awardKey').hidden=true;document.body.dataset.mode=id;panels.forEach(x=>$(x).hidden=x!==id);$('magic').hidden=id==='scan';mode=id;notice('voiceNotice','');}
+function progress(){ $('keyCount').textContent=`🗝️ ${state.done} מתוך 10 מפתחות`; $('keys').replaceChildren(...Array.from({length:10},(_,i)=>{const e=document.createElement('span');e.textContent='🗝️';e.className=i<state.done?'earned':'unearned';return e})); }
+const asset=(kind,prop=false)=>'assets/tales/fairytale/'+(prop?'prop-':'')+kind+'.webp';
+function draw(kind,name){const a=$('avatar');if($('drawing').getAttribute('src')!==asset(kind)){$('drawing').src=asset(kind);a.style.animation='none';void a.offsetWidth;a.style.animation='';} $('drawing').alt=name;a.hidden=false;}
 const preloadArt=()=>{for(const m of MISSIONS){for(const prop of [true,false]){const im=new Image();im.src=asset(m.kind,prop)}}const im=new Image();im.src=asset('treasure');}; window.addEventListener('load',preloadArt,{once:true});
 function accent(m){document.documentElement.style.setProperty('--accent',m.color);}
 function burst(){const e=$('sparkles');e.replaceChildren();for(let i=0;i<28;i++){const p=document.createElement('i'),a=i/28*Math.PI*2,r=60+Math.random()*145;p.textContent=i%3===0?'✧':'✦';p.style.setProperty('--x',Math.cos(a)*r+'px');p.style.setProperty('--y',Math.sin(a)*r+'px');p.style.setProperty('--d',Math.random()*.2+'s');p.style.setProperty('--s',12+Math.random()*20+'px');e.append(p);}}
-function showIntro(){current=0;show('story');accent(INTRO);$('magic').classList.add('open');$('prop').hidden=true;draw('star',INTRO.character);$('storyText').textContent=introNarration();prepare(0,'intro');progress();burst();playVoice(0,'intro');}
+function showIntro(){current=0;show('story');accent(INTRO);$('magic').classList.add('open');$('prop').hidden=true;draw('intro',INTRO.character);$('storyText').textContent=introNarration();prepare(0,'intro');progress();burst();}
 // Explicit play button unlocks mobile sound. Do not rely on autoplay permission.
 $('storyReplay').onclick=()=>playVoice(0,'intro');
-$('beginHunt').onclick=()=>{stopVoice();state.intro=true;save();startCamera();if(direct===1||params.has('demo'))station(1);else scanMode();};
-function scanMode(message=''){stopVoice();state.pending=false;save();if(state.done===10){finish(false);return;}show('scan');current=0;progress();$('scantext').textContent=(message?message+' · ':'')+`חפשו וסרקו את כרטיס תחנה ${state.done+1}`;$('scanHint').textContent=window.HUNT_CLUES.locations[state.done]||'';}
-function station(n){if(!Number.isInteger(n)||n!==state.done+1){scanMode('זה לא הכרטיס הבא');return;}stopVoice();current=n;show('closed');progress();const m=MISSIONS[n-1];accent(m);$('magic').classList.remove('open');$('avatar').hidden=true;$('prop').hidden=false;$('prop').disabled=false;$('propArt').src=asset(m.kind,true);$('propArt').alt=m.prop;$('propName').textContent=m.prop;$('prop').setAttribute('aria-label','פתיחת '+m.prop);$('sparkles').replaceChildren();prepare(n,'task');prepare(n,'hint');}
-$('prop').onclick=()=>{if(mode!=='closed')return;const m=MISSIONS[current-1];$('prop').disabled=true;$('magic').classList.add('open');draw(m.kind,m.character);burst();show('mission');$('characterName').textContent=m.character;$('task').textContent=m.task;playVoice(current,'task');};
+$('beginHunt').onclick=()=>{const go=()=>{if(mode!=='story')return;state.intro=true;save();if(direct===1||params.has('demo'))station(1);else scanMode();};if($('beginHunt').dataset.started){go();return;}$('beginHunt').dataset.started='1';$('beginHunt').textContent='המשיכו לתחנה הראשונה ←';startCamera();playVoice(0,'intro',go);};
+function scanMode(message=''){stopVoice();if(facing==='user'&&!starting){facing='environment';stopCamera();startCamera();}state.pending=false;save();if(state.done===10){finish(false);return;}show('scan');current=0;progress();$('scantext').textContent=(message?message+' · ':'')+`חפשו וסרקו את כרטיס תחנה ${state.done+1}`;$('scanHint').textContent=window.HUNT_CLUES.locations[state.done]||'';}
+function station(n){if(!Number.isInteger(n)||n!==state.done+1){scanMode('זה לא הכרטיס הבא');return;}stopVoice();current=n;show('closed');progress();const m=MISSIONS[n-1];accent(m);$('magic').classList.remove('open');$('avatar').hidden=true;$('prop').hidden=false;$('prop').disabled=false;$('propArt').src=asset(m.kind,true);$('propArt').alt=m.prop;$('propName').textContent=m.prop;$('prop').setAttribute('aria-label','פתיחת '+m.prop);$('sparkles').replaceChildren();prepare(n,'task');prepare(n,'hint');transitionTimer=setTimeout(()=>{if(mode==='closed'&&current===n)reveal();},1000);}
+function reveal(){if(mode!=='closed')return;const m=MISSIONS[current-1];$('prop').disabled=true;$('magic').classList.add('open');draw(m.kind,m.character);burst();show('mission');$('characterName').textContent=m.character;$('task').textContent=m.task;playVoice(current,'task');}
+$('prop').onclick=reveal;
 $('replay').onclick=()=>playVoice(current,'task');
 $('done').onclick=()=>{if(mode!=='mission'||current!==state.done+1)return;stopVoice();state.done=current;state.pending=current<10;save();progress();if(current===10)finish(true);else showHint(true);};
-function showHint(narrate){current=state.done;const m=MISSIONS[current-1];show('hint');accent(m);$('prop').hidden=true;$('magic').classList.add('open');draw(m.kind,m.character);$('awardHint').textContent=hintText(current);progress();burst();prepare(current,'hint');if(narrate)playVoice(current,'hint');}
+function showHint(narrate){current=state.done;const m=MISSIONS[current-1];show('hint');accent(m);$('prop').hidden=true;$('magic').classList.add('open');draw(m.kind,m.character);$('awardHint').textContent=hintText(current);progress();burst();prepare(current,'hint');$('awardKey').hidden=false;const advance=()=>{if(mode==='hint'){clearTimeout(transitionTimer);transitionTimer=setTimeout(()=>{if(mode==='hint')scanMode()},1800)}};if(narrate){playVoice(current,'hint',advance);transitionTimer=setTimeout(()=>{if(mode==='hint'&&!$('avatar').classList.contains('speaking'))scanMode()},22000);}else transitionTimer=setTimeout(()=>{if(mode==='hint')scanMode()},6500);}
 $('awardReplay').onclick=()=>playVoice(current,'hint');
 $('nextStation').onclick=()=>scanMode();
-function finish(narrate){current=10;stopVoice();show('finish');accent(MISSIONS[9]);$('prop').hidden=true;$('magic').classList.add('open');draw('treasure','תיבת האוצר הפתוחה');$('treasureHint').textContent=hintText(10);progress();burst();prepare(10,'hint');if(narrate)playVoice(10,'hint');}
+function finish(narrate){current=10;stopVoice();show('finish');accent(MISSIONS[9]);$('prop').hidden=true;$('magic').classList.add('open');draw('treasure','תיבת האוצר הפתוחה');$('treasureHint').textContent=hintText(10);progress();burst();prepare(10,'hint');$('awardKey').hidden=false;if(narrate)playVoice(10,'hint');}
 $('finishReplay').onclick=()=>playVoice(10,'hint');
 $('manual').onclick=()=>{if(confirm('להורה: לפתוח את התחנה הבאה בלי סריקה?'))station(state.done+1);};
 function parseQR(s){if(!s)return 0;let m=String(s).match(/^ARHUNT:(\d{1,2})$/);if(m)return +m[1];try{const u=new URL(s),norm=p=>p.replace(/index\.html$/,'').replace(/\/$/,'');if(u.origin===location.origin&&norm(u.pathname)===norm(location.pathname)&&u.searchParams.has('station'))return +u.searchParams.get('station');}catch{}return 0;}
@@ -64,3 +66,11 @@ requestAnimationFrame(scanFrame);
 if(state.done===10)finish(false);else if(!state.intro)showIntro();else if(state.pending&&direct!==state.done+1)showHint(false);else if(direct>=1&&direct<=10)station(direct);else if(params.has('demo')&&state.done===0)station(1);else scanMode();
 if(state.intro)startCamera();
 window.addEventListener('pagehide',()=>{stopVoice();stopCamera()});
+
+let photoTimer;
+function photo(){const v=$('world'),art=$('drawing');if(!stream||v.readyState<2||!art.complete||!art.naturalWidth){notice('photoNotice','הפעילו מצלמה והמתינו לטעינת הדמות.');return;}const c=document.createElement('canvas'),ctx=c.getContext('2d');const vw=innerWidth,vh=innerHeight,ratio=Math.min(2,1920/Math.max(vw,vh));c.width=Math.round(vw*ratio);c.height=Math.round(vh*ratio);ctx.scale(ratio,ratio);const z=Math.max(vw/v.videoWidth,vh/v.videoHeight),w=v.videoWidth*z,h=v.videoHeight*z;ctx.save();if(facing==='user'){ctx.translate(vw,0);ctx.scale(-1,1)}ctx.drawImage(v,(vw-w)/2,(vh-h)/2,w,h);ctx.restore();const r=art.getBoundingClientRect(),scale=Math.min(r.width/art.naturalWidth,r.height/art.naturalHeight);const aw=art.naturalWidth*scale,ah=art.naturalHeight*scale;ctx.drawImage(art,r.x+(r.width-aw)/2,r.y+(r.height-ah)/2,aw,ah);c.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='fairytale-'+String(current).padStart(2,'0')+'-'+Date.now()+'.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);notice('photoNotice','התמונה הועברה להורדות במכשיר.');clearTimeout(photoTimer);photoTimer=setTimeout(()=>notice('photoNotice',''),3500)},'image/jpeg',.94);}
+$('photo').onclick=$('finalPhoto').onclick=photo;
+
+// Keep the whole character above the actual control panel on small screens.
+function fitGroupArt(){const panel=$(mode);if(!panel||mode==='scan'||innerHeight<=550)return;const bottom=Math.max(110,Math.ceil(panel.getBoundingClientRect().height)+12);document.documentElement.style.setProperty('--group-bottom',bottom+'px');}
+if(window.ResizeObserver){const ro=new ResizeObserver(fitGroupArt);panels.forEach(p=>ro.observe($(p)));}window.addEventListener('resize',fitGroupArt);

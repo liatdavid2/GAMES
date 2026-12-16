@@ -19,3 +19,28 @@
 body:has(#story:not([hidden])) #magic{top:32%;width:min(75vw,370px,34dvh)}
 body:has(#finish:not([hidden])) #magic{width:min(96vw,560px,53dvh)}
 @media(max-height:550px){#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{left:25%;top:53%;width:min(46vw,68dvh)}}
+
+/* Group mode: maximize the magical character, keep controls in a compact bottom strip. */
+header{top:max(5px,env(safe-area-inset-top));gap:6px}header div{padding:5px 12px;background:#103b39dc;border-width:1px}header strong{font-size:clamp(20px,4vw,30px)}header small{font-size:11px}
+#progress{top:72px;left:50%;transform:translateX(-50%);padding:5px 12px;white-space:nowrap;text-align:center;font-size:15px;background:#183826d9}
+#keys{display:flex;direction:ltr;gap:1px;justify-content:center;font-size:15px;margin-top:2px}.unearned{filter:grayscale(1);opacity:.26}.earned{filter:drop-shadow(0 0 4px #ffd66a)}
+#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{top:112px;bottom:25dvh;left:0;right:0;transform:none;width:100%;aspect-ratio:auto;max-width:none}
+#avatar{inset:0 2%;animation:cinemaReveal 1.3s cubic-bezier(.16,.7,.21,1) both}
+#drawing{max-width:none;max-height:none;width:100%;height:100%;object-fit:contain}
+#prop{inset:1% 3%;display:flex;align-items:center;justify-content:center}
+#prop img{width:100%;height:100%;object-fit:contain}
+.magic-ring{left:20%;width:60%;bottom:4%;height:12%}
+.panel.bottom{bottom:max(6px,env(safe-area-inset-bottom));padding:9px 12px;width:min(96vw,720px);max-height:36dvh;overflow:auto;background:linear-gradient(145deg,#112b34ed,#10263aef);border-radius:18px}
+.panel h1{font-size:clamp(19px,4.7vw,30px);margin:3px 0}
+.panel p{margin:5px 0;font-size:clamp(15px,3.7vw,22px);line-height:1.36}
+.primary{font-size:clamp(17px,4vw,24px);padding:11px;margin-top:5px;min-height:46px}.secondary{font-size:14px;padding:8px 12px}
+#story .secondary{margin:4px 0}#storyText{font-size:clamp(13px,3.3vw,18px)}
+#hint .line .primary{width:auto;flex:1;margin:0}
+#awardKey{position:absolute;z-index:5;top:4%;left:50%;font-size:clamp(70px,20vw,170px);filter:drop-shadow(0 0 25px #ffd16c);animation:keyAward 1.4s ease-out both;pointer-events:none}
+@keyframes keyAward{0%{transform:translate(-50%,40%) scale(.05) rotate(-90deg);opacity:0}55%{transform:translate(-50%,-8%) scale(1.15) rotate(8deg);opacity:1}100%{transform:translate(-50%,0) scale(.85);opacity:1}}
+#photoNotice{position:absolute;z-index:15;top:145px;padding:10px 15px;background:#133c36ed;color:#fff;border-radius:12px;max-width:90%;text-align:center}
+#world.mirrored{transform:scaleX(-1)}
+#scan{inset:120px 0 8px}.finder{width:min(72vw,320px,38dvh)}
+@media (min-width:700px) and (min-height:550px){#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{bottom:27dvh}#keys{font-size:20px}.panel.bottom{max-height:33dvh}}
+@media(max-height:550px){#progress{top:48px}#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{left:0;right:46%;top:85px;bottom:4px;width:54%}.panel.bottom{left:55%;width:44%;max-height:76dvh}.panel p{font-size:16px}#scan{inset:85px 0 4px}#voiceNotice{top:95px}}
+@media(min-height:551px){#magic,body:has(#story:not([hidden])) #magic,body:has(#finish:not([hidden])) #magic{bottom:var(--group-bottom,25dvh)}}
