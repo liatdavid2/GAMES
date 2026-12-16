@@ -82,3 +82,16 @@ body[data-world=snowqueen][data-mode=mission]:not([data-photo=on]) .snow-magic{d
 body[data-world=rapunzel] #fairytaleBackground{background-position:83% center}
 body[data-world=snowqueen] #fairytaleBackground{background-position:69% center}
 }
+/* Find the illustrated card without running the camera; scan only when requested. */
+#search h1{font-size:clamp(21px,2.7vw,32px)}
+#search .target-card{display:flex;align-items:center;justify-content:center;gap:.6rem;color:#fff0ba;margin:5px auto 8px}
+#targetArt{height:clamp(45px,9vh,78px);width:clamp(60px,12vh,104px);object-fit:contain;filter:drop-shadow(0 2px 4px #29134955)}
+#search details{margin-top:6px}
+#scan #cancelScan{margin:8px 0}
+@media(max-width:699px) and (min-height:551px){#search.panel.bottom{max-height:44dvh}}
+body[data-world=sisters][data-mode=mission]:not([data-photo=on]) .snow-magic{display:block}
+body[data-world=sisters] .snow-magic{aspect-ratio:0.91}
+body[data-world=sisters] .snow-magic i{left:13%;top:21%}
+body[data-world=sisters] .snow-magic i:nth-child(2){left:18%;top:19%}
+body[data-world=sisters] .snow-magic i:nth-child(3){left:24%;top:17%}
+body[data-world=sisters] .snow-magic i:nth-child(4){left:9%;top:22%}
