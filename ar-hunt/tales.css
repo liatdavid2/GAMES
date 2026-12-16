@@ -157,27 +157,3 @@ body[data-mode=scan] #scan{position:absolute;z-index:7;inset:0;display:flex;just
  .scan-tools{padding-top:5px}
 }
 @media(prefers-reduced-motion:reduce){.scan-beam{animation:none;top:50%}}
-
-/* v8 — animated story illustrations, synchronized approximately to narration. */
-#actorRig{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;visibility:hidden}
-#avatar.rig-ready #drawing{visibility:hidden}
-#avatar.rig-ready #actorRig{visibility:visible}
-#avatar.speaking #actorRig{animation:actorGesture 1.8s ease-in-out infinite}
-#avatar.speaking:not(.rig-ready) #drawing{animation:actorGesture 1.8s ease-in-out infinite}
-@keyframes actorGesture{0%,100%{transform:translateY(0) rotate(-.6deg)}30%{transform:translateY(-4px) rotate(.55deg)}65%{transform:translateY(-7px) rotate(.85deg)}}
-body[data-photo=on] #avatar #drawing{visibility:visible;animation:none!important}
-body[data-photo=on] #avatar #actorRig{visibility:hidden}
-@media(prefers-reduced-motion:reduce){#avatar.speaking #actorRig,#avatar.speaking #drawing{animation:none}}
-.actor-magic{display:none;position:absolute;inset:5% 23%;pointer-events:none;z-index:3}
-#avatar.speaking .actor-magic{display:block}
-.actor-magic i{position:absolute;left:8%;top:54%;color:var(--accent);font-style:normal;font-size:clamp(14px,2vw,24px);filter:drop-shadow(0 0 7px currentColor);animation:actorSpark 2.6s ease-out infinite}
-.actor-magic i::before{content:'✧'}
-.actor-magic i:nth-child(2){left:88%;top:38%;animation-delay:.7s}
-.actor-magic i:nth-child(3){left:15%;top:75%;animation-delay:1.3s}
-.actor-magic i:nth-child(4){left:92%;top:68%;animation-delay:2s}
-body[data-world=mermaid] .actor-magic i::before{content:'◯';color:#a8efff}
-body[data-world=sisters] .actor-magic i::before,body[data-world=snowqueen] .actor-magic i::before{content:'❄';color:#d0f5ff}
-body[data-world=aladdin] .actor-magic i::before{content:'✦';color:#ffe897}
-body[data-photo=on] .actor-magic{display:none!important}
-@keyframes actorSpark{0%{opacity:0;transform:translateY(8px) scale(.45)}25%{opacity:.85}100%{opacity:0;transform:translateY(-42px) scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.actor-magic{visibility:hidden}}
