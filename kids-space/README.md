@@ -22,7 +22,7 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 - One age-appropriate math or English exercise appears before each game starts (including when opening an AR World page or Draw World). A correct answer unlocks the game and resets the counter. Another exercise appears after every 5 minutes of active play. In mixed mode, math and English alternate. The global and per-game parent opt-outs still apply.
 - Parent Settings is protected by a locally stored PIN. Parents can turn all exercises off for a profile, or choose Math, English, both, or no exercises per game. Children cannot disable exercises from the game screen.
 - Set a child's age (3–12), difficulty, daily playtime, and allowed games. Up to four profiles can be created on each device.
-- English questions use pictures, vocabulary and sentence completion. Math questions progress from counting to percentages. All built-in interface labels and questions are in English. Parent-entered names and custom questions remain as entered.
+- Math questions are visual, with no instructions or narration: ages 3–4 count pictures or trace and recognize numbers; ages 5–6 add and subtract (to 10 or 20); ages 7–8 multiply and divide using exact whole-number answers (up to 5 or 10 tables); older children practice larger arithmetic and percentages. English progresses from finger/mouse letter tracing and recognition (ages 3–4), missing first letters and matching words to starting letters (ages 5–6), to picture vocabulary/definitions (ages 7–9) and sentence completion (ages 10–12). Tracing is optional practice; selecting the correct answer unlocks the game. No read-aloud or speech services. All built-in interface labels and questions are in English. Parent-entered names and custom questions remain as entered.
 - Parents may add custom multiple-choice questions.
 - The timer counts game time while the tab is visible, including time in the AR World selector and quiz time for the daily limit. The learning countdown pauses during a question, when leaving the game or when learning is disabled. Parent settings and the game launcher do not consume the daily game allowance.
 - Games: integrated AR WORLD, Diamond Quest, Memory Match, Bubble Pop, Pattern Magic, Draw World, Bubble World, Robot Jump, Adventure World and Monster Truck.
@@ -44,6 +44,7 @@ node tests/ar-bridge.cjs
 # Optional development-only Canvas test (requires @napi-rs/canvas):
 node tests/draw-world.cjs
 node tests/adventure-games.cjs
+node tests/visual-learning.cjs
 ```
 
 The question generator, five-minute timer, standalone AR/Draw World controllers and drawing-region matching are tested with Node.js and simulated browser objects. The Draw World development test uses a native Canvas package; the shipped website has no dependency on it. Static HTML file references and preservation of the supplied assets were verified. Full browser, model-loading and real-camera tests remain necessary.

@@ -5,10 +5,10 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a
 const pictures=[['cat','🐱'],['dog','🐶'],['sun','☀️'],['fish','🐟'],['apple','🍎'],['star','⭐'],['moon','🌙'],['bird','🐦'],['car','🚗'],['flower','🌷'],['red','🔴'],['blue','🔵'],['ball','⚽'],['egg','🥚'],['tree','🌳'],['book','📖'],['bee','🐝'],['cake','🍰'],['duck','🦆'],['train','🚂'],['banana','🍌'],['shoe','👟'],['rain','🌧️'],['key','🔑']];
 const vocabulary=[['school','A place where children learn'],['friend','Someone you like and enjoy spending time with'],['happy','Feeling glad'],['water','A clear liquid we drink'],['bread','Food made from flour and baked'],['house','A building people live in'],['window','An opening with glass in a wall'],['chair','Something you sit on'],['green','The color of most leaves'],['yellow','The color of a ripe lemon'],['morning','The first part of the day'],['night','The time when it is dark outside'],['small','The opposite of big'],['big','The opposite of small'],['run','Move quickly on your feet'],['jump','Push yourself up into the air'],['cold','The opposite of hot'],['teacher','A person who helps students learn'],['library','A place to borrow books'],['pencil','Something you use to write and erase']];
 const advanced=[
-['beautiful','Look at that ___ rainbow!',['quiet','empty','heavy']],
-['because','I wore my coat ___ it was cold.',['until','although','while']],
-['together','We worked ___ as a team.',['tomorrow','yesterday','outside']],
-['tomorrow','The day after today is ___.',['yesterday','tonight','Monday']],
+['beautiful','Look at that ___ rainbow!',['hungry','square','asleep']],
+['because','I wore my coat ___ it was cold.',['under','blue','always']],
+['together','We worked ___ as a team.',['yellow','somebody','never']],
+['tomorrow','The day after today is ___.',['yesterday','tonight','afternoon']],
 ['yesterday','The day before today was ___.',['tomorrow','tonight','next']],
 ['library','You can borrow books from a ___.',['bakery','station','garage']],
 ['different','These two shapes are not the same; they are ___.',['equal','identical','similar']],
@@ -26,27 +26,83 @@ const advanced=[
 ['their','The students packed ___ bags.',['there','they','them']],
 ['were','The birds ___ flying above the trees.',['was','is','be']]
 ];
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const effectiveAge=(age,level)=>Math.max(3,Math.min(12,(Number(age)||6)+(level==='easy'?-2:level==='hard'?2:0)));
+const pick=a=>a[rand(0,a.length-1)];
+const uniqueChoices=(answer,others)=>shuffle([answer,...shuffle([...new Set(others)].filter(v=>v!==answer)).slice(0,3)]);
 function english(age,level){
-const adjusted=level==='easy'?Math.max(3,age-2):level==='hard'?Math.min(12,age+2):age;
-if(adjusted<=6){
- const entry=pictures[rand(0,pictures.length-1)],reverse=Math.random()<.32;
- const answer=entry[reverse?1:0],options=shuffle([answer,...shuffle(pictures.filter(v=>v!==entry)).slice(0,3).map(v=>v[reverse?1:0])]);
- return {subject:'english',prompt:reverse?'Find the picture: '+entry[0]:'Which word matches '+entry[1]+'?',answer,options};
+ const tier=effectiveAge(age,level);
+ if(tier<=4){
+  const letter=pick(alphabet),lower=tier===4&&Math.random()<.45,answer=lower?letter.toLowerCase():letter;
+  return {subject:'english',kind:'trace-letter',trace:letter,prompt:letter+' = ?',answer,options:uniqueChoices(answer,alphabet.map(c=>lower?c.toLowerCase():c))};
+ }
+ if(tier<=6){
+  const entry=pick(pictures),word=entry[0],letter=word[0].toUpperCase();
+  if(tier===5||Math.random()<.6){
+   return {subject:'english',kind:'first-letter',prompt:entry[1]+'  _'+word.slice(1),answer:letter,options:uniqueChoices(letter,alphabet)};
+  }
+  const other=pictures.filter(p=>p[0][0]!==word[0]);
+  return {subject:'english',kind:'starts-with',prompt:letter+' → ?',answer:word,options:uniqueChoices(word,other.map(p=>p[0]))};
+ }
+ if(tier<=9){
+  if(Math.random()<.5){const entry=pick(pictures);return {subject:'english',kind:'picture-word',prompt:entry[1]+' = ?',answer:entry[0],options:uniqueChoices(entry[0],pictures.map(p=>p[0]))}}
+  const entry=pick(vocabulary);return {subject:'english',kind:'definition',prompt:entry[1]+' = ?',answer:entry[0],options:uniqueChoices(entry[0],vocabulary.map(p=>p[0]))};
+ }
+ const entry=pick(advanced);return {subject:'english',kind:'sentence',prompt:entry[1],answer:entry[0],options:shuffle([entry[0],...entry[2]])};
 }
-if(adjusted<=9){
- const entry=vocabulary[rand(0,vocabulary.length-1)],answer=entry[0];
- return {subject:'english',prompt:'Which word means: '+entry[1]+'?',answer,options:shuffle([answer,...shuffle(vocabulary.filter(v=>v!==entry)).slice(0,3).map(v=>v[0])])};
+function math(age,level){
+ const tier=effectiveAge(age,level);let a,b,answer,prompt,kind='arithmetic',objects;
+ if(tier<=4){
+  answer=rand(1,tier===3?5:10);const icon=pick(['⭐','🍎','🐟','🦋','🌷','🚗','⚽','🍌','🐱','🟣']);
+  objects=Array(answer).fill(icon);prompt=objects.join(' ')+' = ?';kind='count';
+  if(Math.random()<.25){const digit=String(answer),range=Array.from({length:tier===3?5:10},(_,i)=>String(i+1));return {subject:'math',kind:'trace-number',trace:digit,prompt:digit+' = ?',answer:digit,options:uniqueChoices(digit,range)}}
+ }else if(tier<=6){
+  const limit=tier===5?10:20;
+  if(Math.random()<.5){a=rand(1,limit-1);b=rand(1,limit-a);answer=a+b;prompt=a+' + '+b+' = ?'}
+  else{a=rand(2,limit);b=rand(1,a);answer=a-b;prompt=a+' − '+b+' = ?'}
+ }else if(tier<=8){
+  const limit=tier===7?5:10;a=rand(2,limit);b=rand(2,limit);
+  if(Math.random()<.5){answer=a*b;prompt=a+' × '+b+' = ?'}else{answer=a;prompt=(a*b)+' ÷ '+b+' = ?'}
+ }else if(tier<=10){
+  const limit=tier===9?12:25;const op=pick(['+','−','×','÷']);
+  if(op==='+'){a=rand(10,tier===9?100:250);b=rand(10,tier===9?100:250);answer=a+b}
+  if(op==='−'){a=rand(20,tier===9?100:250);b=rand(1,a);answer=a-b}
+  if(op==='×'){a=rand(2,limit);b=rand(2,12);answer=a*b}
+  if(op==='÷'){answer=rand(2,limit);b=rand(2,12);a=answer*b}
+  prompt=a+' '+op+' '+b+' = ?';
+ }else{
+  const op=pick(['+','−','×','÷','%']);const limit=tier===11?50:100;
+  if(op==='+'){a=rand(100,limit*10);b=rand(10,limit*5);answer=a+b;prompt=a+' + '+b+' = ?'}
+  if(op==='−'){a=rand(100,limit*10);b=rand(1,a);answer=a-b;prompt=a+' − '+b+' = ?'}
+  if(op==='×'){a=rand(2,limit);b=rand(2,tier===11?12:20);answer=a*b;prompt=a+' × '+b+' = ?'}
+  if(op==='÷'){answer=rand(2,limit);b=rand(2,tier===11?12:20);a=answer*b;prompt=a+' ÷ '+b+' = ?'}
+  if(op==='%'){a=rand(2,20)*20;b=pick([10,20,25,50]);answer=a*b/100;prompt=b+'% × '+a+' = ?'}
+ }
+ const min=kind==='count'?1:0,max=kind==='count'?(tier===3?5:10):Math.max(10,answer+Math.max(5,Math.min(20,Math.ceil(answer*.2))));
+ const span=kind==='count'?10:Math.max(5,Math.min(20,Math.ceil(answer*.2)));
+ const candidates=Array.from({length:Math.min(max,answer+span)-Math.max(min,answer-span)+1},(_,i)=>String(Math.max(min,answer-span)+i));
+ return {subject:'math',kind,prompt,objects,answer:String(answer),options:uniqueChoices(String(answer),candidates)};
 }
-const entry=advanced[rand(0,advanced.length-1)];
-return {subject:'english',prompt:entry[1],answer:entry[0],options:shuffle([entry[0],...entry[2]])};
+/* Shared quiz visual for all games. Optional finger/mouse tracing is practice,
+   independent of the multiple-choice answer. No text-to-speech or external assets. */
+function renderPrompt(q,className){
+ const box=document.createElement('div');box.className=className;
+ if(q.kind==='count'&&Array.isArray(q.objects)){
+  const grid=document.createElement('div');grid.className='question-objects';grid.setAttribute('aria-label','Count the pictures');for(const icon of q.objects){const item=document.createElement('span');item.textContent=icon;grid.append(item)}
+  const mark=document.createElement('div');mark.className='question-mark';mark.textContent='= ?';box.append(grid,mark);
+ }else if(q.kind==='trace-letter'||q.kind==='trace-number'){
+  const trace=document.createElement('canvas');trace.className='letter-trace';trace.width=240;trace.height=150;trace.setAttribute('aria-label','Trace '+q.trace);
+  const g=trace.getContext?.('2d');
+  if(!g){box.textContent=q.prompt;return box}
+  g.fillStyle='#f7f4ff';g.fillRect(0,0,240,150);g.font='bold '+(q.trace.length>1?'100':'125')+'px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e0d6f5';g.strokeStyle='#a59ac2';g.lineWidth=2;g.setLineDash([4,4]);g.fillText(q.trace,120,82);g.strokeText(q.trace,120,82);g.setLineDash([]);let last=null;
+  const point=e=>{const r=trace.getBoundingClientRect();return [(e.clientX-r.left)*240/r.width,(e.clientY-r.top)*150/r.height]};
+  trace.onpointerdown=e=>{e.preventDefault();trace.setPointerCapture(e.pointerId);last=point(e);g.fillStyle='#7755cf';g.beginPath();g.arc(last[0],last[1],5,0,Math.PI*2);g.fill()};
+  trace.onpointermove=e=>{if(!last)return;const p=point(e);g.strokeStyle='#7755cf';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p};
+  trace.onpointerup=trace.onpointercancel=trace.onlostpointercapture=()=>{last=null};
+  const mark=document.createElement('div');mark.className='question-mark';mark.textContent='= ?';box.append(trace,mark);
+ }else{box.textContent=q.prompt;if(q.subject==='math'||['first-letter','starts-with','picture-word'].includes(q.kind))box.className+=' visual-equation'}
+ return box;
 }
-function math(age,level){let tier=level==='easy'?Math.max(3,age-2):level==='hard'?Math.min(12,age+2):age,a,b,answer,prompt;
-if(tier<=4){a=rand(1,5);answer=a;prompt='How many stars? '+Array(a).fill('⭐').join(' ')}
-else if(tier<=6){a=rand(1,10);b=rand(1,10);if(Math.random()<.5){answer=a+b;prompt=a+' + '+b+' = ?'}else{if(b>a)[a,b]=[b,a];answer=a-b;prompt=a+' − '+b+' = ?'}}
-else if(tier<=8){a=rand(2,10);b=rand(2,10);if(Math.random()<.55){answer=a*b;prompt=a+' × '+b+' = ?'}else{a=rand(10,50);b=rand(1,20);answer=a+b;prompt=a+' + '+b+' = ?'}}
-else if(tier<=10){a=rand(2,12);b=rand(2,12);answer=a;prompt=(a*b)+' ÷ '+b+' = ?'}
-else{a=rand(2,20)*20;b=[10,20,25,50][rand(0,3)];answer=a*b/100;prompt='What is '+b+'% of '+a+'?'}
-const opts=new Set([answer]);let span=answer>20?12:5;while(opts.size<4){opts.add(Math.max(0,answer+rand(-span,span)))}return{subject:'math',prompt,answer:String(answer),options:shuffle([...opts].map(String))}}
 function question(subject,profile){const custom=(profile.custom||[]).filter(q=>q.subject===subject);if(custom.length&&Math.random()<.45){const q=custom[rand(0,custom.length-1)];return {...q,options:shuffle(q.options)}}return subject==='english'?english(profile.age,profile.level):math(profile.age,profile.level)}
-window.Learning={question,math,english,shuffle};
+window.Learning={question,math,english,shuffle,renderPrompt};
 })();

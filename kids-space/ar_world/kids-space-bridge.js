@@ -40,13 +40,13 @@
   const d=read();if(!active||quiz||!d||!allowed(d.p)||subject(d.p)==='off')return;
   pause();const mode=subject(d.p),kind=mode==='mixed'?(d.p.stats.correct%2?'english':'math'):mode,q=window.Learning.question(kind,d.p);quiz={q,answered:false};
   dialog.replaceChildren();
-  const h=make('h2','',kind==='math'?'🔢 Math time!':'🔤 English time!'),desc=make('p','',entry?'Answer a quick question to start playing.':gameId==='ar'?'Answer a quick question to continue. Restart the camera after your learning break.':'Answer a quick question to continue your artwork.'),question=make('div','ks-question',q.prompt),choices=make('div','ks-choices'),feedback=make('p','ks-feedback','');
-  feedback.setAttribute('aria-live','polite');
+  const h=make('h2','',kind==='math'?'🔢 Math time!':'🔤 English time!'),question=window.Learning.renderPrompt(q,'ks-question'),choices=make('div','ks-choices'),feedback=make('p','ks-feedback','');
+  feedback.setAttribute('aria-live','polite');if(kind==='math'||['trace-letter','first-letter'].includes(q.kind))choices.classList.add('visual-choices');
   const next=make('button','ks-action',(entry?'Start ':'Back to ')+worldName);next.disabled=true;
   for(const choice of q.options){const b=make('button','',choice);b.onclick=()=>{if(!quiz||quiz.answered)return;if(choice!==q.answer){b.classList.add('wrong');b.disabled=true;feedback.textContent='Almost! Try again 😊';return}const data=read();if(!data||!allowed(data.p)){exit();return}quiz.answered=true;data.p.stats.correct++;data.p.stats.stars++;data.p.stats.since=0;if(!write(data.s)){exit();return}b.classList.add('correct');feedback.textContent='Great job! ⭐ You earned a star';for(const x of choices.children)x.disabled=true;next.disabled=false};choices.append(b)}
   next.onclick=()=>{quiz=null;dialog.close();lastTick=performance.now();if(active&&document.visibilityState==='visible')resume()};
   const back=make('a','ks-back','← Kids Space');back.href=home.href;
-  dialog.append(h,desc,question,choices,feedback,next,back);dialog.showModal();
+  dialog.append(h,question,choices,feedback,next,back);dialog.showModal();
  }
  function tick(progress=true){
   const now=performance.now(),delta=Math.min(2,Math.max(0,(now-lastTick)/1000));lastTick=now;
