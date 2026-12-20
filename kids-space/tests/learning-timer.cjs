@@ -1,0 +1,29 @@
+/* Lightweight DOM harness: runs the real app timer with a simulated clock. */
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+class Element {
+ constructor(tag='div'){this.tagName=tag;this.children=[];this.className='';this.textContent='';this.style={setProperty(){}};this.classList={toggle(){},add(){},remove(){}};this.disabled=false;this.open=false}
+ append(...nodes){this.children.push(...nodes)}
+ replaceChildren(...nodes){this.children=[...nodes]}
+ setAttribute(){}
+ addEventListener(){}
+ showModal(){this.open=true}
+ close(){this.open=false}
+}
+const files=['learning.js','app.js'].map(x=>fs.readFileSync(path.join(__dirname,'..',x),'utf8'));
+const walk=(e,p)=>{if(p(e))return e;for(const c of e.children||[]){const r=walk(c,p);if(r)return r}};
+function harness(initial){
+ let ms=0,cb,storage=new Map();if(initial)storage.set('kids-space-v1',JSON.stringify(initial));
+ const nodes=Object.fromEntries(['#app','#modal','#modalBody','#profileBtn','#timer b','#timer','#toast','#homeBtn','#parentBtn'].map(x=>[x,new Element()]));
+ const window={addEventListener(){}},games=[{id:'memory',title:'Memory Match',desc:'Find pairs',icon:'🦊',a:'blue',b:'red',small:'✦',tiny:'✦'},{id:'diamonds',title:'Diamond Quest',desc:'Find gems',icon:'💎'}];
+ const document={querySelector:s=>nodes[s],createElement:t=>new Element(t),createTextNode:t=>new Element('#text'),addEventListener(){},visibilityState:'visible'};
+ const context={window,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},crypto:require('node:crypto').webcrypto,performance:{now:()=>ms},navigator:{},location:{protocol:'https:'},Games:{catalog:games,mount(){return{destroy(){},pause(){}}}},setInterval:f=>{cb=f},setTimeout(){},clearTimeout(){},confirm:()=>true,console,Math,Date};
+ vm.createContext(context);vm.runInContext(files[0],context);context.Learning=window.Learning;vm.runInContext(files[1],context);
+ return {nodes,advance(seconds){for(let i=0;i<seconds;i++){ms+=1000;cb()}},state(){return JSON.parse(storage.get('kids-space-v1'))},openGame(){walk(nodes['#app'],e=>e.className==='gamecard').onclick()},findText(text){return walk(nodes['#modalBody'],e=>e.textContent===text)}};
+}
+let t=harness();assert.equal(t.state().profiles[0].learningEnabled,true);assert.equal(t.state().profiles[0].games.memory.mode,'mixed');t.openGame();assert.equal(t.nodes['#modal'].open,false);t.advance(299);assert.equal(t.nodes['#modal'].open,false);t.advance(1);assert.equal(t.nodes['#modal'].open,true);assert(t.findText('🔢 Math time!'));let choices=walk(t.nodes['#modalBody'],e=>e.className==='quizchoices');for(const b of choices.children)b.onclick();t.findText('Back to game').onclick();assert.equal(t.state().profiles[0].stats.since,0);t.advance(300);assert(t.findText('🔤 English time!'));
+let s=harness().state();s.profiles[0].learningEnabled=false;let off=harness(s);off.openGame();off.advance(650);assert.equal(off.nodes['#modal'].open,false);assert.equal(off.state().profiles[0].stats.since,0);
+s=harness().state();s.profiles[0].games.memory.mode='off';let perGame=harness(s);perGame.openGame();perGame.advance(650);assert.equal(perGame.nodes['#modal'].open,false);
+s=harness().state();s.profiles[0].games.memory.mode='english';let en=harness(s);en.openGame();en.advance(300);assert(en.findText('🔤 English time!'));
+s=harness().state();s.profiles[0].games.memory.mode='choose';s.profiles[0].interval=15;delete s.profiles[0].learningEnabled;let migrated=harness(s);assert.equal(migrated.state().profiles[0].games.memory.mode,'mixed');migrated.openGame();migrated.advance(300);assert(migrated.nodes['#modal'].open);
+let cross=harness();cross.openGame();cross.advance(200);cross.nodes['#homeBtn'].onclick();cross.openGame();cross.advance(100);assert(cross.nodes['#modal'].open);
+console.log('PASS: automatic 5-minute quiz, alternating subjects, global and per-game opt-out, English-only, migration, cumulative time across games.');

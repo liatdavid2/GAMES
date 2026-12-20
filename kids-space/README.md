@@ -1,30 +1,47 @@
-# KIDS SPACE
+# KIDS SPACE — Neon Galaxy / AR WORLD edition
 
-אתר סטטי עצמאי בעברית, ללא הרשמה, ללא Backend וללא תלות בספריות או שירותים חיצוניים.
+A private, static browser playground with six games and integrated learning. No account, application backend, database server, API keys or advertising. The supplied AR WORLD uses MediaPipe and downloads tracking models.
 
-## הפעלה מקומית
-חלצו את ה-ZIP, פתחו CMD בתיקייה שבה נמצא index.html והריצו:
+## Run locally
+
+Extract the ZIP, open a terminal in the folder containing index.html, and run:
 
 ```cmd
 python -m http.server 8080
 ```
 
-פתחו http://localhost:8080. אין צורך ב-npm או Docker. מצלמה, PIN ו-PWA דורשים HTTPS או localhost.
+Open http://localhost:8080. Camera access and the parental PIN require HTTPS or localhost.
 
-## העלאה ל-GitHub Pages
-1. חלצו את תוכן ה-ZIP לתיקייה/רפוזיטורי. index.html צריך להיות בשורש הספרייה שמוגשת.
-2. ב-GitHub: Settings → Pages → Deploy from a branch → main → / (root) → Save.
-3. פתחו את כתובת ה-HTTPS שנוצרה.
-אפשר גם להכניס את התוכן לתיקיית kids-space ברפוזיטורי סטטי קיים (למשל GAMES) ולפתוח /GAMES/kids-space/.
+## Deploy to GitHub Pages
 
-## שימוש
-- בחרו משחק ובחרו חשבון, אנגלית או שילוב (אם ההורה מאפשר בחירה).
-- כניסה ראשונה להורים: יצירת PIN מקומי. באזור ההורים מגדירים עד 4 פרופילים, גיל 3–12, רמת קושי, דקות משחק ליום, תדירות משימות, מצב למידה והפעלה/השבתה לכל משחק.
-- התרגיל הלימודי מוצג אחרי זמן משחק פעיל מצטבר, ואפשר לתרגל גם ידנית. התרגילים נוצרים במכשיר; אפשר להוסיף שאלות אישיות.
-- הזמן נספר כשהמשחק פתוח בכרטיסייה גלויה, כולל בזמן שאלה, לא במסך העולמות או בהגדרות הורים. הזמן המצטבר נשמר בין משחקים וטעינות ומאופס לפי התאריך המקומי.
-- משחקים: מצלמת קסם עם מדבקות נגררות, מבוך יהלומים, זיכרון, בועות, השלמת רצפים, ציור. מצלמת הקסם היא מימוש חדש של שכבת מדבקות ידנית, לא שילוב של AR WORLD הקיים ולא מעקב פנים/ידיים.
-- ניתן לשמור ציור או תמונה למכשיר בלבד; המצלמה מופעלת ביוזמת המשתמש, ללא מיקרופון, ומכובה ביציאה מהמשחק או בהסתרת הכרטיסייה/משימה.
-- Service worker שומר קבצים סטטיים לשימוש ללא אינטרנט לאחר טעינה ראשונה מוצלחת.
+Copy all extracted files into the published directory (for example, GAMES/kids-space/). Keep index.html at that directory's root. For a new repository, enable Settings → Pages → Deploy from a branch → main → / (root). If Pages is already configured, no additional build step is required.
 
-## פרטיות ומגבלות
-הפרופילים, ההגדרות, שאלות אישיות, הכוכבים והזמן נשמרים ב-localStorage בלבד. PIN נשמר כ-PBKDF2-SHA256 עם salt. אין שידור של נתוני ילדים. אחסון האתר עצמו עשוי לקבל לוגי גישה רגילים כגון IP. אין מנגנון סנכרון בין מכשירים, שחזור PIN, הגנת זהות של פרופילים או אכיפה חזקה של מגבלת הזמן. ניתן לעקוף את הבקרה באמצעות דפדפן אחר, שינוי נתוני האתר או השעון המקומי. למחיקה או שחזור הגדרה: אזור הורים מאפשר מחיקה של כל הנתונים; אם שכחתם PIN, מחיקת נתוני האתר בדפדפן תמחק גם התקדמות והגדרות. אין שימוש ברשת חיצונית מלבד טעינת קבצי האתר מה-hosting. אין טענה לעמידה ברגולציות ילדים.
+## Play and learn
+
+- Open any of the six games. Math and English exercises are enabled by default, alternating after each correctly answered exercise.
+- One exercise appears automatically after every 5 minutes of accumulated active game time. The same counter carries over across games and reloads; answering correctly restarts the five-minute countdown.
+- Parent Settings is protected by a locally stored PIN. Parents can turn all exercises off for a profile, or choose Math, English, both, or no exercises per game. Children cannot disable exercises from the game screen.
+- Set a child's age (3–12), difficulty, daily playtime, and allowed games. Up to four profiles can be created on each device.
+- English questions use pictures, vocabulary and sentence completion. Math questions progress from counting to percentages. All built-in interface labels and questions are in English. Parent-entered names and custom questions remain as entered.
+- Parents may add custom multiple-choice questions.
+- The timer counts game time while the tab is visible, including quiz time for the daily limit. The learning countdown pauses during a question, when leaving the game or when learning is disabled. Parent settings and the game launcher do not consume the daily game allowance.
+- Games: integrated AR WORLD, Diamond Quest, Memory Match, Bubble Pop, Pattern Magic and Creative Studio.
+- All 363 supplied AR asset files are included unchanged, including the original Neon Galaxy background and world illustrations. No new image assets were created.
+- AR WORLD provides eight worlds, accessory tracking, animated avatars / available 2D and 3D modes, makeup effects and capture. It is contained in the Kids Space game view; the former independent AR challenge timer is removed and replaced by the common five-minute learning timer. The original standalone hunt riddles are not used in this integration.
+- When a quiz starts, the daily limit expires, the tab is hidden, or the player leaves AR, the embedded bridge stops camera and microphone streams and stops any active recording. After the quiz the child can restart the camera manually. Direct opening of integrated AR pages routes to Kids Space. These are household controls, not a security boundary.
+- The AR model files and MediaPipe runtime are downloaded from jsDelivr and Google-hosted model endpoints, as in the supplied original project. They may require internet access and those hosts may receive ordinary request metadata. Frames are processed on the device. No application server is needed. Photos and recordings download to the device. The basic games and learning engine use no third-party runtime.
+- A service worker caches the static site after its first successful load. This release uses a new cache version to refresh the English interface.
+
+## Testing
+
+```cmd
+node tests/questions.cjs
+node tests/learning-timer.cjs
+node tests/ar-bridge.cjs
+```
+
+The question generator, five-minute timer and AR media bridge are tested with Node.js and simulated browser objects. Static HTML file references and preservation of the supplied assets were verified. Full browser, model-loading and real-camera tests remain necessary.
+
+## Privacy and limitations
+
+Profile settings, PIN hash, game time and progress are stored in this browser only. No syncing or server-side user accounts. Hosting providers may log normal traffic, such as IP addresses. Parental controls are not tamper-proof: clearing browser storage, changing devices or changing the device clock can bypass restrictions. Profile switching is not identity verification. If the PIN is lost, clearing local site data resets all profiles and settings. Existing user-entered names and questions may be in another language; updating from v1 retains explicit per-game opt-outs, changes the previous default child-choice mode to mixed learning, and applies a fixed five-minute interval.
