@@ -12,3 +12,13 @@ button,input{font:inherit;touch-action:manipulation}button{cursor:pointer;color:
 footer{text-align:center;color:#d7cffa;font-size:14px;margin:25px 0}
 @media(max-width:800px){.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.studio-grid{grid-template-columns:1fr;gap:12px}.palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.color-button{flex-direction:column;justify-content:center;text-align:center;padding:6px 2px}.color-button .label{font-size:10px}.tools-panel{padding:12px}.tools-panel h3{font-size:18px}.tools-panel p{font-size:12px}.work-head h2{font-size:20px}.paper{padding:4px}.mode-tabs{gap:8px;margin-bottom:18px}}
 @media(max-width:420px){.palette{grid-template-columns:repeat(4,minmax(0,1fr))}.mode-tabs button{padding:9px 4px}.draw-brand p{font-size:14px}.work-head h2{font-size:17px}.template-card strong{font-size:15px}.draw-shell{padding-top:14px}}
+.mode-tabs{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px}
+.mode-tabs button:nth-child(4){border-color:#f3cf7b}
+.saved-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:white}
+.art-date{margin:0 8px 10px;color:#d7cffa;font-size:13px}
+.saved-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:0 8px 12px}
+.saved-actions button{padding:8px 10px;font-size:13px}
+#saveStatus{grid-column:1/-1;margin:0;color:#b9f2d8;min-height:1.4em}
+#save{grid-column:1/-1}
+#galleryOwner,#galleryStatus{color:#ddd4f8}
+@media(max-width:520px){.mode-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.saved-actions button{flex:1;min-width:70px}}

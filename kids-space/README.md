@@ -1,6 +1,6 @@
 # KIDS SPACE — Neon Galaxy / AR WORLD + DRAW WORLD edition
 
-A private, static browser playground with six games and integrated learning. No account, application backend, database server, API keys or advertising. The supplied AR WORLD uses MediaPipe and downloads tracking models.
+A private, static browser playground with ten games and integrated learning. No account, application backend, database server, API keys or advertising. The supplied AR WORLD uses MediaPipe and downloads tracking models.
 
 ## Run locally
 
@@ -18,20 +18,22 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 
 ## Play and learn
 
-- Open any of the six games. Math and English exercises are enabled by default, alternating after each correctly answered exercise.
-- One exercise appears automatically after every 5 minutes of accumulated active game time. The same counter carries over across games and reloads; answering correctly restarts the five-minute countdown.
+- Open any of the ten games. Math and English exercises are enabled by default, alternating after each correctly answered exercise.
+- One age-appropriate math or English exercise appears before each game starts (including when opening an AR World page or Draw World). A correct answer unlocks the game and resets the counter. Another exercise appears after every 5 minutes of active play. In mixed mode, math and English alternate. The global and per-game parent opt-outs still apply.
 - Parent Settings is protected by a locally stored PIN. Parents can turn all exercises off for a profile, or choose Math, English, both, or no exercises per game. Children cannot disable exercises from the game screen.
 - Set a child's age (3–12), difficulty, daily playtime, and allowed games. Up to four profiles can be created on each device.
 - English questions use pictures, vocabulary and sentence completion. Math questions progress from counting to percentages. All built-in interface labels and questions are in English. Parent-entered names and custom questions remain as entered.
 - Parents may add custom multiple-choice questions.
 - The timer counts game time while the tab is visible, including time in the AR World selector and quiz time for the daily limit. The learning countdown pauses during a question, when leaving the game or when learning is disabled. Parent settings and the game launcher do not consume the daily game allowance.
-- Games: integrated AR WORLD, Diamond Quest, Memory Match, Bubble Pop, Pattern Magic and Draw World.
+- Games: integrated AR WORLD, Diamond Quest, Memory Match, Bubble Pop, Pattern Magic, Draw World, Bubble World, Robot Jump, Adventure World and Monster Truck.
 - All 363 supplied AR asset files are included unchanged, including the original Neon Galaxy background and world illustrations. No new image assets were created.
 - AR WORLD provides eight worlds, accessory tracking, animated avatars / available 2D and 3D modes, makeup effects and capture. The original AR World opens by a regular link as a top-level page (no iframe). A slim Kids Space bar provides the remaining time and a return link; its former independent challenge timer is replaced by the common five-minute learning timer. The original standalone hunt riddles are not used in this integration.
 - When a quiz starts, the daily limit expires, the tab is hidden, or the player leaves AR, the standalone AR controller stops camera and microphone streams and stops any active recording. After the quiz the child can restart the camera manually. Direct opening of AR pages uses the active Kids Space profile and redirects to Kids Space when no valid profile or playtime is available. These are household controls, not a security boundary.
-- DRAW WORLD opens as its own page through a normal link, like AR WORLD. Choose Color by Number, Color by Letter (English A–F), or Free Drawing. Six original Canvas coloring templates are included: butterfly, rocket, flower, fish, castle and rainbow. The palette gives color names; matching the correct region fills it and awards stars on completion. Free Drawing supports brush widths, colors, eraser and undo. All modes support PNG download. Artwork and undo history remain in memory until leaving or refreshing the drawing page; download a picture to keep it. The original galaxy background is reused; no new image files are included. The same local daily time and learning counter apply, and parents control Draw World independently.
+- DRAW WORLD opens as its own page through a normal link, like AR WORLD. Choose Color by Number, Color by Letter (English A–F), or Free Drawing. Six original Canvas coloring templates are included: butterfly, rocket, flower, fish, castle and rainbow. The palette gives color names; matching the correct region fills it and awards stars on completion. Free Drawing supports brush widths, colors, eraser and undo. All modes support PNG download. Artwork and undo history are saved locally in IndexedDB after each completed stroke, correct fill, undo or clear. My Gallery lists only the active profile’s pictures; Continue restores the editable artwork, Download exports PNG, and Delete removes the record. Save to My Gallery marks a draft as saved. Up to 50 pictures per profile; download a PNG or delete a picture when the gallery is full. The original galaxy background is reused; no new image files are included. The same local daily time and learning counter apply, and parents control Draw World independently.
 - The AR model files and MediaPipe runtime are downloaded from jsDelivr and Google-hosted model endpoints, as in the supplied original project. They may require internet access and those hosts may receive ordinary request metadata. Frames are processed on the device. No application server is needed. Photos and recordings download to the device. The basic games and learning engine use no third-party runtime.
 - A service worker caches the static site after its first successful load. This release uses a new cache version to refresh the English interface.
+
+- The four new games are original Canvas games with keyboard and on-screen touch controls, no image downloads, and stars awarded to the current profile. Bubble World is a match-three bubble shooter; Robot Jump is a platformer; Adventure World is a key-collecting platform adventure; Monster Truck is a hill-driving challenge. Each has multiple replayable levels.
 
 ## Testing
 
@@ -41,10 +43,11 @@ node tests/learning-timer.cjs
 node tests/ar-bridge.cjs
 # Optional development-only Canvas test (requires @napi-rs/canvas):
 node tests/draw-world.cjs
+node tests/adventure-games.cjs
 ```
 
 The question generator, five-minute timer, standalone AR/Draw World controllers and drawing-region matching are tested with Node.js and simulated browser objects. The Draw World development test uses a native Canvas package; the shipped website has no dependency on it. Static HTML file references and preservation of the supplied assets were verified. Full browser, model-loading and real-camera tests remain necessary.
 
 ## Privacy and limitations
 
-Profile settings, PIN hash, game time and progress are stored in this browser only. No syncing or server-side user accounts. Hosting providers may log normal traffic, such as IP addresses. Parental controls are not tamper-proof: clearing browser storage, changing devices or changing the device clock can bypass restrictions. Profile switching is not identity verification. If the PIN is lost, clearing local site data resets all profiles and settings. Existing user-entered names and questions may be in another language; updating from v1 retains explicit per-game opt-outs, changes the previous default child-choice mode to mixed learning, and applies a fixed five-minute interval.
+Profile settings, PIN hash, game time and progress are stored in this browser only. No syncing or server-side user accounts. Hosting providers may log normal traffic, such as IP addresses. Parental controls are not tamper-proof: clearing browser storage, changing devices or changing the device clock can bypass restrictions. Switching profiles requires the parent PIN after it has been configured. Each profile has its own gallery; this prevents accidental viewing through the normal UI, but is not encryption or identity verification. Browser storage deletion, private browsing, device changes and different site URLs can cause gallery loss; download important drawings as PNG backups. Deleting a profile or all data removes its local drawings. If the PIN is lost, clearing local site data resets all profiles and settings. Existing user-entered names and questions may be in another language; updating from v1 retains explicit per-game opt-outs, changes the previous default child-choice mode to mixed learning, and applies a fixed five-minute interval.

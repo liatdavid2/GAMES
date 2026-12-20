@@ -23,7 +23,7 @@
  }
  function resume(){suspended=false}
  window.KidsSpaceARBridge={pause,resume};
- window.KidsSpaceWorld={active:()=>active&&!suspended&&!quiz, reward(n=1){if(!active||suspended||quiz)return;const d=read();if(d&&allowed(d.p)){d.p.stats.stars+=Math.min(10,Math.max(0,Number(n)||0));write(d.s)}}};
+ window.KidsSpaceWorld={profileId:()=>profileId,active:()=>active&&!suspended&&!quiz, reward(n=1){if(!active||suspended||quiz)return;const d=read();if(d&&allowed(d.p)){d.p.stats.stars+=Math.min(10,Math.max(0,Number(n)||0));write(d.s)}}};
  const day=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
  function read(){try{const s=JSON.parse(localStorage.getItem(KEY));const p=s?.profiles?.find(x=>x.id===s.active)||s?.profiles?.[0];if(!p)return null;if(p.stats.day!==day())p.stats={day:day(),seconds:0,since:0,stars:p.stats.stars||0,correct:0};return {s,p}}catch{return null}}
  function write(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
@@ -36,13 +36,13 @@
  function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
  function format(n){n=Math.ceil(n);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
  function update(p){if(clock)clock.textContent='◷ '+format(remaining(p));if(practice)practice.hidden=subject(p)==='off'}
- function showQuiz(){
+ function showQuiz(entry=false){
   const d=read();if(!active||quiz||!d||!allowed(d.p)||subject(d.p)==='off')return;
   pause();const mode=subject(d.p),kind=mode==='mixed'?(d.p.stats.correct%2?'english':'math'):mode,q=window.Learning.question(kind,d.p);quiz={q,answered:false};
   dialog.replaceChildren();
-  const h=make('h2','',kind==='math'?'🔢 Math time!':'🔤 English time!'),desc=make('p','',gameId==='ar'?'Answer a quick question to continue. Restart the camera after your learning break.':'Answer a quick question to continue your artwork.'),question=make('div','ks-question',q.prompt),choices=make('div','ks-choices'),feedback=make('p','ks-feedback','');
+  const h=make('h2','',kind==='math'?'🔢 Math time!':'🔤 English time!'),desc=make('p','',entry?'Answer a quick question to start playing.':gameId==='ar'?'Answer a quick question to continue. Restart the camera after your learning break.':'Answer a quick question to continue your artwork.'),question=make('div','ks-question',q.prompt),choices=make('div','ks-choices'),feedback=make('p','ks-feedback','');
   feedback.setAttribute('aria-live','polite');
-  const next=make('button','ks-action','Back to '+worldName);next.disabled=true;
+  const next=make('button','ks-action',(entry?'Start ':'Back to ')+worldName);next.disabled=true;
   for(const choice of q.options){const b=make('button','',choice);b.onclick=()=>{if(!quiz||quiz.answered)return;if(choice!==q.answer){b.classList.add('wrong');b.disabled=true;feedback.textContent='Almost! Try again 😊';return}const data=read();if(!data||!allowed(data.p)){exit();return}quiz.answered=true;data.p.stats.correct++;data.p.stats.stars++;data.p.stats.since=0;if(!write(data.s)){exit();return}b.classList.add('correct');feedback.textContent='Great job! ⭐ You earned a star';for(const x of choices.children)x.disabled=true;next.disabled=false};choices.append(b)}
   next.onclick=()=>{quiz=null;dialog.close();lastTick=performance.now();if(active&&document.visibilityState==='visible')resume()};
   const back=make('a','ks-back','← Kids Space');back.href=home.href;
@@ -60,14 +60,14 @@
  function init(){
   const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}profileId=d.p.id;active=true;lastTick=performance.now();
   document.body.classList.add('ks-ar-page');if(location.pathname.includes('/makeup/'))document.body.classList.add('ks-ar-makeup');
-  bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Kids Space');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=showQuiz;bar.append(back,clock,practice);document.body.prepend(bar);
+  bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Kids Space');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=()=>showQuiz();bar.append(back,clock,practice);document.body.prepend(bar);
   dialog=make('dialog','ks-learning-dialog');dialog.addEventListener('cancel',e=>e.preventDefault());document.body.append(dialog);
-  update(d.p);if(subject(d.p)!=='off'&&d.p.stats.since>=EVERY)showQuiz();else resume();
+  update(d.p);if(subject(d.p)!=='off')showQuiz(true);else resume();
   setInterval(tick,1000);
  }
  document.addEventListener('DOMContentLoaded',init,{once:true});
  window.addEventListener('pagehide',()=>{if(active&&document.visibilityState==='visible')tick();pause();release();active=false});
- window.addEventListener('pageshow',e=>{if(e.persisted){const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}active=true;lastTick=performance.now();tick(false);if(!quiz)resume()}});
+ window.addEventListener('pageshow',e=>{if(e.persisted){const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}active=true;lastTick=performance.now();tick(false);if(!quiz){if(subject(d.p)!=='off')showQuiz(true);else resume()}}});
  document.addEventListener('visibilitychange',()=>{lastTick=performance.now();if(document.hidden){pause();release()}else if(active){tick(false);if(!quiz)resume()}});
  window.addEventListener('storage',e=>{if(active&&(e.key===KEY||e.key===null)){const d=read();if(!d||!allowed(d.p)){exit();return}update(d.p);if(quiz&&subject(d.p)==='off'){quiz=null;dialog.close();resume()}}});
 })();

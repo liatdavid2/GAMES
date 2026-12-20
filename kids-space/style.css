@@ -42,3 +42,5 @@ footer{border-top:0;justify-content:center;text-align:center}
 @media(max-width:520px){.topbar{justify-content:center;padding:10px 10px 6px}.topactions{justify-content:center}.brand{font-size:clamp(33px,9vw,46px)}.hero{padding:6px 8px}.hero h1{font-size:23px}.hero p{font-size:12px}.gamecard{aspect-ratio:1.35}.cardbody{bottom:21px;padding:5px}.cardbody h3{font-size:clamp(15px,4vw,20px)}.learnlabel{font-size:10px}.gamehead h1{font-size:18px}.gamehead .sub{font-size:11px}.gamehead .actions .btn{font-size:11px;padding:7px 9px;min-height:35px}}
 
 a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.adventure-canvas{max-width:900px;outline:none}.adventure-canvas:focus-visible{outline:3px solid #aef4ff}.adventure-controls{touch-action:none;gap:10px;flex-wrap:wrap}.adventure-controls .btn{min-height:48px;min-width:100px;touch-action:none;user-select:none}.gamearea .feedback{text-align:center;min-height:1.5em}
+@media(max-width:520px){.adventure-controls .btn{min-width:0;flex:1 1 42%;font-size:14px}}
