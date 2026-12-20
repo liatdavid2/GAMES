@@ -1,4 +1,4 @@
-# KIDS SPACE — Neon Galaxy / AR WORLD edition
+# KIDS SPACE — Neon Galaxy / AR WORLD + DRAW WORLD edition
 
 A private, static browser playground with six games and integrated learning. No account, application backend, database server, API keys or advertising. The supplied AR WORLD uses MediaPipe and downloads tracking models.
 
@@ -24,11 +24,12 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 - Set a child's age (3–12), difficulty, daily playtime, and allowed games. Up to four profiles can be created on each device.
 - English questions use pictures, vocabulary and sentence completion. Math questions progress from counting to percentages. All built-in interface labels and questions are in English. Parent-entered names and custom questions remain as entered.
 - Parents may add custom multiple-choice questions.
-- The timer counts game time while the tab is visible, including quiz time for the daily limit. The learning countdown pauses during a question, when leaving the game or when learning is disabled. Parent settings and the game launcher do not consume the daily game allowance.
-- Games: integrated AR WORLD, Diamond Quest, Memory Match, Bubble Pop, Pattern Magic and Creative Studio.
+- The timer counts game time while the tab is visible, including time in the AR World selector and quiz time for the daily limit. The learning countdown pauses during a question, when leaving the game or when learning is disabled. Parent settings and the game launcher do not consume the daily game allowance.
+- Games: integrated AR WORLD, Diamond Quest, Memory Match, Bubble Pop, Pattern Magic and Draw World.
 - All 363 supplied AR asset files are included unchanged, including the original Neon Galaxy background and world illustrations. No new image assets were created.
-- AR WORLD provides eight worlds, accessory tracking, animated avatars / available 2D and 3D modes, makeup effects and capture. It is contained in the Kids Space game view; the former independent AR challenge timer is removed and replaced by the common five-minute learning timer. The original standalone hunt riddles are not used in this integration.
-- When a quiz starts, the daily limit expires, the tab is hidden, or the player leaves AR, the embedded bridge stops camera and microphone streams and stops any active recording. After the quiz the child can restart the camera manually. Direct opening of integrated AR pages routes to Kids Space. These are household controls, not a security boundary.
+- AR WORLD provides eight worlds, accessory tracking, animated avatars / available 2D and 3D modes, makeup effects and capture. The original AR World opens by a regular link as a top-level page (no iframe). A slim Kids Space bar provides the remaining time and a return link; its former independent challenge timer is replaced by the common five-minute learning timer. The original standalone hunt riddles are not used in this integration.
+- When a quiz starts, the daily limit expires, the tab is hidden, or the player leaves AR, the standalone AR controller stops camera and microphone streams and stops any active recording. After the quiz the child can restart the camera manually. Direct opening of AR pages uses the active Kids Space profile and redirects to Kids Space when no valid profile or playtime is available. These are household controls, not a security boundary.
+- DRAW WORLD opens as its own page through a normal link, like AR WORLD. Choose Color by Number, Color by Letter (English A–F), or Free Drawing. Six original Canvas coloring templates are included: butterfly, rocket, flower, fish, castle and rainbow. The palette gives color names; matching the correct region fills it and awards stars on completion. Free Drawing supports brush widths, colors, eraser and undo. All modes support PNG download. Artwork and undo history remain in memory until leaving or refreshing the drawing page; download a picture to keep it. The original galaxy background is reused; no new image files are included. The same local daily time and learning counter apply, and parents control Draw World independently.
 - The AR model files and MediaPipe runtime are downloaded from jsDelivr and Google-hosted model endpoints, as in the supplied original project. They may require internet access and those hosts may receive ordinary request metadata. Frames are processed on the device. No application server is needed. Photos and recordings download to the device. The basic games and learning engine use no third-party runtime.
 - A service worker caches the static site after its first successful load. This release uses a new cache version to refresh the English interface.
 
@@ -38,9 +39,11 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 node tests/questions.cjs
 node tests/learning-timer.cjs
 node tests/ar-bridge.cjs
+# Optional development-only Canvas test (requires @napi-rs/canvas):
+node tests/draw-world.cjs
 ```
 
-The question generator, five-minute timer and AR media bridge are tested with Node.js and simulated browser objects. Static HTML file references and preservation of the supplied assets were verified. Full browser, model-loading and real-camera tests remain necessary.
+The question generator, five-minute timer, standalone AR/Draw World controllers and drawing-region matching are tested with Node.js and simulated browser objects. The Draw World development test uses a native Canvas package; the shipped website has no dependency on it. Static HTML file references and preservation of the supplied assets were verified. Full browser, model-loading and real-camera tests remain necessary.
 
 ## Privacy and limitations
 

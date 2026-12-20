@@ -1,0 +1,12 @@
+/* Keep the original AR worlds as full top-level pages, with a slim shared control bar. */
+.ks-ar-page{padding-top:44px!important;box-sizing:border-box}
+.ks-arbar{position:fixed;z-index:10002;top:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:5px max(12px,env(safe-area-inset-left));background:#10132ef5;border-bottom:1px solid #8668d8;box-shadow:0 0 12px #7554d64d;color:white;font:600 14px system-ui,sans-serif;direction:ltr}
+.ks-arbar a,.ks-learning-dialog a{color:#d9d2ff;text-decoration:none;font-weight:700;white-space:nowrap}
+.ks-clock{font-variant-numeric:tabular-nums;color:#ffeaa2;white-space:nowrap}
+.ks-arbar .ks-practice{padding:6px 12px;min-height:30px;border:1px solid #9475d3;background:#3c2d75;border-radius:10px;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
+.ks-arbar [hidden]{display:none!important}
+.ks-learning-dialog{box-sizing:border-box;width:min(520px,94vw);max-width:94vw;max-height:85dvh;padding:24px;border:1px solid #ad91ec88;color:white;background:#211d42;border-radius:24px;box-shadow:0 24px 70px #0009;font:16px system-ui,sans-serif;z-index:10003;overflow:auto}
+.ks-learning-dialog::backdrop{background:#09061fce;backdrop-filter:blur(4px)}
+.ks-learning-dialog h2{font-size:24px;margin:0 0 12px}.ks-learning-dialog p{line-height:1.5;color:#ebe4ff}.ks-question{font-size:clamp(22px,5vw,32px);text-align:center;font-weight:800;margin:20px 0}.ks-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ks-choices button,.ks-action{font:700 19px system-ui,sans-serif;padding:14px 12px;color:white;border:1px solid #a68adc60;border-radius:14px;background:#42386a;min-height:58px;cursor:pointer}.ks-choices button.correct{background:#247954}.ks-choices button.wrong{background:#8c385a}.ks-learning-dialog button:disabled{opacity:.6;cursor:not-allowed}.ks-feedback{min-height:25px;text-align:center}.ks-action{background:#227b63;margin-right:12px;min-height:44px;font-size:15px}.ks-learning-dialog .ks-back{display:inline-block;margin-top:15px;font-size:14px}
+@media(max-width:800px){body.ks-ar-page.ar-editor main,body.ks-ar-page.ks-ar-makeup main{height:calc(100dvh - 44px)!important;max-height:calc(100dvh - 44px)!important;min-height:0!important}}
+@media(min-width:801px){body.ks-ar-page.ar-editor main{min-height:calc(100dvh - 44px)}}

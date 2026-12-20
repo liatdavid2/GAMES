@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b26"><title>DRAW WORLD · Kids Space</title>
+<link rel="stylesheet" href="../ar_world/kids-space-controls.css"><link rel="stylesheet" href="draw.css">
+<script src="../learning.js"></script><script data-game="art" src="../ar_world/kids-space-bridge.js"></script><script defer src="templates.js"></script><script defer src="draw.js"></script>
+</head>
+<body><main class="draw-shell">
+<header class="draw-brand"><h1><span>DRAW</span> <b>WORLD</b></h1><p>Choose a way to create</p></header>
+<nav class="mode-tabs" aria-label="Drawing modes">
+<button data-mode="numbers" aria-pressed="true"><span class="mode-symbol">123</span><strong>Color by Number</strong></button>
+<button data-mode="letters" aria-pressed="false"><span class="mode-symbol">ABC</span><strong>Color by Letter</strong></button>
+<button data-mode="free" aria-pressed="false"><span class="mode-symbol">✎</span><strong>Free Drawing</strong></button>
+</nav>
+<section id="gallery" aria-label="Choose a coloring page"><div class="section-heading"><h2>Choose a picture</h2></div><div id="templates" class="template-grid"></div></section>
+<section id="workspace" class="workspace" hidden>
+<div class="work-head"><button id="backGallery" class="secondary">← Pictures</button><h2 id="artTitle"></h2><div id="progress" class="progress"><span id="progressText"></span><meter id="meter" min="0" max="1" value="0"></meter></div></div>
+<div class="studio-grid"><div class="paper"><canvas id="paper" width="800" height="600" aria-label="Drawing and coloring canvas"></canvas></div>
+<aside class="tools-panel"><h3 id="toolTitle">Choose a color</h3><p id="hint">Match the number on the picture with the same number in the palette.</p><div id="palette" class="palette"></div>
+<div id="brushTools" hidden><label for="brush">Brush size <output id="brushValue">12</output></label><input id="brush" type="range" min="2" max="70" value="12"><button id="eraser" class="secondary" aria-pressed="false">Eraser</button></div>
+<div id="feedback" role="status" aria-live="polite"></div><div class="tool-actions"><button id="undo" class="secondary">↶ Undo</button><button id="clear" class="secondary">Clear</button><button id="save" class="primary">↓ Save picture</button></div></aside></div></section>
+<footer>Play · Create · Learn</footer>
+</main></body></html>

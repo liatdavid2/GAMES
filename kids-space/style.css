@@ -36,10 +36,9 @@ body{background:#080b24 url("ar_world/assets/worlds/neon-galaxy.svg") center top
 .learnlabel{position:absolute;bottom:5px;left:0;right:0;z-index:1;text-align:center;margin:0;font-size:11px;color:#dfd4ff;text-shadow:0 1px 5px #000}
 .pill,.btn.secondary{background:#151838;border-color:#7765bc}.btn{background:linear-gradient(135deg,#433b91,#824ac8);box-shadow:0 0 12px #8f64ff55}
 .panel,dialog,.gamearea{background:#111432ef;border-color:#8e77d4;box-shadow:0 0 14px #6c46a23d}
-.gamearea.embedded-ar{padding:0;overflow:hidden;min-height:0;line-height:0;background:#080b24}
-.ar-frame{width:100%;height:calc(100dvh - 155px);min-height:470px;border:0;display:block}
-main:has(.embedded-ar){max-width:none;padding:4px 12px 15px}
-main:has(.embedded-ar) .gamehead{max-width:1220px;margin:0 auto 12px}
+
 footer{border-top:0;justify-content:center;text-align:center}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:14px 16px}.ar-frame{height:calc(100dvh - 145px);min-height:360px}.cardbody p{display:none}}
-@media(max-width:520px){.topbar{justify-content:center;padding:10px 10px 6px}.topactions{justify-content:center}.brand{font-size:clamp(33px,9vw,46px)}.hero{padding:6px 8px}.hero h1{font-size:23px}.hero p{font-size:12px}.gamecard{aspect-ratio:1.35}.cardbody{bottom:21px;padding:5px}.cardbody h3{font-size:clamp(15px,4vw,20px)}.learnlabel{font-size:10px}.ar-frame{height:calc(100dvh - 190px);min-height:340px}.gamehead h1{font-size:18px}.gamehead .sub{font-size:11px}.gamehead .actions .btn{font-size:11px;padding:7px 9px;min-height:35px}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:14px 16px}.cardbody p{display:none}}
+@media(max-width:520px){.topbar{justify-content:center;padding:10px 10px 6px}.topactions{justify-content:center}.brand{font-size:clamp(33px,9vw,46px)}.hero{padding:6px 8px}.hero h1{font-size:23px}.hero p{font-size:12px}.gamecard{aspect-ratio:1.35}.cardbody{bottom:21px;padding:5px}.cardbody h3{font-size:clamp(15px,4vw,20px)}.learnlabel{font-size:10px}.gamehead h1{font-size:18px}.gamehead .sub{font-size:11px}.gamehead .actions .btn{font-size:11px;padding:7px 9px;min-height:35px}}
+
+a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-visible{outline:3px solid #fff;outline-offset:3px}

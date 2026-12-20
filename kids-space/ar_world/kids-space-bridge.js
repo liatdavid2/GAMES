@@ -1,28 +1,73 @@
-/* Same-origin integration. Media streams remain in the local browser. */
+/* Top-level AR world controller. Same-origin local profile, timer and learning as Kids Space. */
 (()=>{'use strict';
- const root=new URL(document.currentScript.src.replace(/kids-space-bridge\.js(?:\?.*)?$/,''),location.href);
- let embedded=false;try{embedded=window.parent!==window&&typeof window.parent.KidsSpaceCanOpenAR==='function'&&window.parent.KidsSpaceCanOpenAR()}catch{}
- if(!embedded){location.replace(new URL('../',root).href);return}
- const streams=new Set();let suspended=false,generation=0;
+ const root=new URL('.',document.currentScript.src),home=new URL('../',root);
+ const gameId=document.currentScript.dataset?.game==='art'?'art':'ar',worldName=gameId==='art'?'Draw World':'AR World';
+ const KEY='kids-space-v1',LEASE='kids-space-active-v1',TAB=crypto.randomUUID?crypto.randomUUID():String(Math.random());
+ const EVERY=300,streams=new Set();let suspended=true,generation=0,profileId=null,quiz=null,leaseMine=false,active=false,lastTick=performance.now(),bar,clock,practice,dialog;
  const media=navigator.mediaDevices;
  if(media?.getUserMedia){
   const original=media.getUserMedia.bind(media);
   media.getUserMedia=async constraints=>{
    const mark=generation;
-   if(suspended)throw new DOMException('Learning break','NotAllowedError');
+   if(suspended)throw new DOMException('AR is paused','NotAllowedError');
    const stream=await original(constraints);
-   if(suspended||mark!==generation){stream.getTracks().forEach(t=>t.stop());throw new DOMException('Learning break','AbortError')}
+   if(suspended||mark!==generation){stream.getTracks().forEach(t=>t.stop());throw new DOMException('AR is paused','AbortError')}
    streams.add(stream);return stream;
   };
  }
  function pause(){
   suspended=true;generation++;
-  try{window.KidsSpaceStopAR?.()}catch{}
+  try{window.KidsSpaceStopAR?.();window.KidsSpaceStopDraw?.()}catch{}
   for(const stream of streams){stream.getTracks().forEach(t=>t.stop())}streams.clear();
   for(const v of document.querySelectorAll('video,audio'))try{v.pause();if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop())}catch{}
  }
  function resume(){suspended=false}
  window.KidsSpaceARBridge={pause,resume};
- window.addEventListener('pagehide',pause);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{try{if(window.parent.KidsSpaceCanPlayAR())resume()}catch{}}});
+ window.KidsSpaceWorld={active:()=>active&&!suspended&&!quiz, reward(n=1){if(!active||suspended||quiz)return;const d=read();if(d&&allowed(d.p)){d.p.stats.stars+=Math.min(10,Math.max(0,Number(n)||0));write(d.s)}}};
+ const day=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+ function read(){try{const s=JSON.parse(localStorage.getItem(KEY));const p=s?.profiles?.find(x=>x.id===s.active)||s?.profiles?.[0];if(!p)return null;if(p.stats.day!==day())p.stats={day:day(),seconds:0,since:0,stars:p.stats.stars||0,correct:0};return {s,p}}catch{return null}}
+ function write(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+ function subject(p){const mode=p.games?.[gameId]?.mode;return p.learningEnabled===false||mode==='off'?'off':mode==='math'||mode==='english'?mode:'mixed'}
+ function remaining(p){return Math.max(0,p.daily*60-p.stats.seconds)}
+ function allowed(p){return p?.games?.[gameId]?.enabled===true&&remaining(p)>0&&(!profileId||p.id===profileId)}
+ function acquire(){try{const l=JSON.parse(localStorage.getItem(LEASE)||'null');if(l&&l.tab!==TAB&&Date.now()-l.at<2500){leaseMine=false;return false}localStorage.setItem(LEASE,JSON.stringify({tab:TAB,at:Date.now()}));leaseMine=true;return true}catch{return false}}
+ function release(){if(leaseMine)try{const l=JSON.parse(localStorage.getItem(LEASE)||'null');if(l?.tab===TAB)localStorage.removeItem(LEASE)}catch{}leaseMine=false}
+ function exit(){active=false;pause();release();location.replace(home.href)}
+ function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+ function format(n){n=Math.ceil(n);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+ function update(p){if(clock)clock.textContent='◷ '+format(remaining(p));if(practice)practice.hidden=subject(p)==='off'}
+ function showQuiz(){
+  const d=read();if(!active||quiz||!d||!allowed(d.p)||subject(d.p)==='off')return;
+  pause();const mode=subject(d.p),kind=mode==='mixed'?(d.p.stats.correct%2?'english':'math'):mode,q=window.Learning.question(kind,d.p);quiz={q,answered:false};
+  dialog.replaceChildren();
+  const h=make('h2','',kind==='math'?'🔢 Math time!':'🔤 English time!'),desc=make('p','',gameId==='ar'?'Answer a quick question to continue. Restart the camera after your learning break.':'Answer a quick question to continue your artwork.'),question=make('div','ks-question',q.prompt),choices=make('div','ks-choices'),feedback=make('p','ks-feedback','');
+  feedback.setAttribute('aria-live','polite');
+  const next=make('button','ks-action','Back to '+worldName);next.disabled=true;
+  for(const choice of q.options){const b=make('button','',choice);b.onclick=()=>{if(!quiz||quiz.answered)return;if(choice!==q.answer){b.classList.add('wrong');b.disabled=true;feedback.textContent='Almost! Try again 😊';return}const data=read();if(!data||!allowed(data.p)){exit();return}quiz.answered=true;data.p.stats.correct++;data.p.stats.stars++;data.p.stats.since=0;if(!write(data.s)){exit();return}b.classList.add('correct');feedback.textContent='Great job! ⭐ You earned a star';for(const x of choices.children)x.disabled=true;next.disabled=false};choices.append(b)}
+  next.onclick=()=>{quiz=null;dialog.close();lastTick=performance.now();if(active&&document.visibilityState==='visible')resume()};
+  const back=make('a','ks-back','← Kids Space');back.href=home.href;
+  dialog.append(h,desc,question,choices,feedback,next,back);dialog.showModal();
+ }
+ function tick(progress=true){
+  const now=performance.now(),delta=Math.min(2,Math.max(0,(now-lastTick)/1000));lastTick=now;
+  if(!active||document.visibilityState!=='visible')return;
+  const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}
+  if(progress){d.p.stats.seconds+=delta;if(!quiz&&subject(d.p)!=='off')d.p.stats.since+=delta;if(!write(d.s)){exit();return}}
+  update(d.p);if(!allowed(d.p)){exit();return}
+  if(quiz&&subject(d.p)==='off'){quiz=null;dialog.close();resume()}
+  if(!quiz&&subject(d.p)!=='off'&&d.p.stats.since>=EVERY)showQuiz();
+ }
+ function init(){
+  const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}profileId=d.p.id;active=true;lastTick=performance.now();
+  document.body.classList.add('ks-ar-page');if(location.pathname.includes('/makeup/'))document.body.classList.add('ks-ar-makeup');
+  bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Kids Space');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=showQuiz;bar.append(back,clock,practice);document.body.prepend(bar);
+  dialog=make('dialog','ks-learning-dialog');dialog.addEventListener('cancel',e=>e.preventDefault());document.body.append(dialog);
+  update(d.p);if(subject(d.p)!=='off'&&d.p.stats.since>=EVERY)showQuiz();else resume();
+  setInterval(tick,1000);
+ }
+ document.addEventListener('DOMContentLoaded',init,{once:true});
+ window.addEventListener('pagehide',()=>{if(active&&document.visibilityState==='visible')tick();pause();release();active=false});
+ window.addEventListener('pageshow',e=>{if(e.persisted){const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}active=true;lastTick=performance.now();tick(false);if(!quiz)resume()}});
+ document.addEventListener('visibilitychange',()=>{lastTick=performance.now();if(document.hidden){pause();release()}else if(active){tick(false);if(!quiz)resume()}});
+ window.addEventListener('storage',e=>{if(active&&(e.key===KEY||e.key===null)){const d=read();if(!d||!allowed(d.p)){exit();return}update(d.p);if(quiz&&subject(d.p)==='off'){quiz=null;dialog.close();resume()}}});
 })();

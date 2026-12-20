@@ -5,7 +5,7 @@ const catalog=[
 {id:'memory',artwork:'ar_world/assets/worlds/animals.webp',name:'MEMORY MATCH',title:'Memory Match',desc:'Find matching animals',icon:'🦊',small:'🐼',tiny:'🐸',a:'#be6f51',b:'#743955'},
 {id:'bubbles',artwork:'ar_world/assets/worlds/ocean.webp',name:'BUBBLE POP',title:'Bubble Pop',desc:'Pop bubbles and collect stars',icon:'🫧',small:'🌈',tiny:'⭐',a:'#417ed2',b:'#39316c'},
 {id:'pattern',artwork:'ar_world/assets/worlds/space.webp',name:'PATTERN MAGIC',title:'Pattern Magic',desc:'Discover what comes next',icon:'🧩',small:'🌟',tiny:'🔮',a:'#399a83',b:'#224b68'},
-{id:'art',artwork:'ar_world/assets/worlds/pop.webp',name:'CREATIVE STUDIO',title:'Creative Studio',desc:'Draw and save your creations',icon:'🎨',small:'🖌️',tiny:'🌸',a:'#bc5c91',b:'#673b81'}];
+{id:'art',artwork:'ar_world/assets/worlds/pop.webp',name:'DRAW WORLD',title:'Draw World',desc:'Draw, color by number or letter',icon:'🎨',small:'🖌️',tiny:'🌸',a:'#bc5c91',b:'#673b81'}];
 const el=(tag,cls,txt)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 function button(txt,fn,cls='btn secondary'){let b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}
 function download(canvas,name){canvas.toBlob(blob=>{if(!blob)return;let url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png')}
@@ -26,20 +26,5 @@ function tick(){if(!api.active())return;let now=Date.now();for(const [b,t] of it
 return{destroy(){clearInterval(timer)}}}
 function pattern(root,api){let count=0,score=bar(root,'⭐ 0','Choose the next item in the pattern'),row=el('div','pattern'),choices=el('div','pattern');root.append(row,choices);let msg=el('p','feedback');root.append(msg);let timer;function generate(){row.replaceChildren();choices.replaceChildren();msg.textContent='';let parts=Learning.shuffle(['🔴','🔵','🟡','🟢','🟣','🦋','⭐','🌙','🌸']).slice(0,4),p=count<3?[parts[0],parts[1]]:count<7?[parts[0],parts[0],parts[1]]:[parts[0],parts[1],parts[2]],n=5+Math.floor(Math.random()*2),correct=p[n%p.length];for(let i=0;i<n;i++)row.append(el('span','',p[i%p.length]));row.append(el('span','','?'));for(const opt of Learning.shuffle(parts)){let b=button(opt,()=>{if(!api.active())return;if(opt===correct){msg.textContent='Correct! ✨';count++;api.reward(2);score.textContent='⭐ '+count;for(let k of choices.children)k.disabled=true;timer=setTimeout(generate,650)}else{msg.textContent='Try again!';b.disabled=true}},'btn secondary');choices.append(b)}}generate();return{destroy(){clearTimeout(timer)}}}
 function art(root,api){bar(root,'🎨 Art studio','Your artwork stays on this device');let toolbar=el('div','colors'),wrap=el('div','paintwrap'),c=el('canvas','gamecanvas');c.width=900;c.height=550;wrap.append(c);root.append(toolbar,wrap);let ctx=c.getContext('2d'),color='#8544d6',size=12,down=false,prev;function clear(){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}clear();for(let v of ['#8544d6','#f94a87','#f39040','#f7cf42','#1ba57d','#32a7e7','#323653','#ffffff']){let b=button('',()=>{color=v;for(const x of toolbar.querySelectorAll('.swatch'))x.classList.toggle('selected',x===b)},'swatch');b.style.background=v;b.setAttribute('aria-label','Color '+v);if(v===color)b.classList.add('selected');toolbar.append(b)}let sizeInput=el('input');sizeInput.type='range';sizeInput.min=3;sizeInput.max=45;sizeInput.value=size;sizeInput.setAttribute('aria-label','Brush size');sizeInput.oninput=()=>size=+sizeInput.value;toolbar.append(sizeInput);function pos(e){let r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}function stroke(p,q){ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke()}c.onpointerdown=e=>{if(!api.active())return;down=true;prev=pos(e);stroke(prev,[prev[0]+.1,prev[1]+.1]);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!down||!api.active())return;let p=pos(e);stroke(prev,p);prev=p};c.onpointerup=c.onpointercancel=()=>down=false;let controls=el('div','gamecontrols');controls.append(button('Save drawing',()=>{if(api.active())download(c,'kids-space-art.png')},'btn'),button('New canvas',()=>{if(api.active())clear()}));root.append(controls);return{pause(){down=false}}}
-function ar(root,api){
- const frame=el('iframe','ar-frame');
- frame.title='AR World — choose a world';
- frame.allow='camera; microphone; fullscreen';
- frame.setAttribute('allowfullscreen','');
- frame.src='ar_world/index.html';
- root.classList.add('embedded-ar');
- root.append(frame);
- let paused=false,disposed=false;
- function bridge(){try{return frame.contentWindow?.KidsSpaceARBridge}catch{return null}}
- function pause(){paused=true;bridge()?.pause()}
- function resume(){if(disposed)return;paused=false;bridge()?.resume()}
- frame.addEventListener('load',()=>{if(disposed)return;if(paused||!api.active())pause();else resume()});
- return{pause,resume,destroy(){disposed=true;pause();frame.remove()}};
-}
-const factories={diamonds,memory,bubbles,pattern,art,ar};window.Games={catalog,mount:(id,root,api)=>factories[id](root,api)};
+const factories={diamonds,memory,bubbles,pattern,art};window.Games={catalog,mount:(id,root,api)=>factories[id](root,api)};
 })();
