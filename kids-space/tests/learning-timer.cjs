@@ -35,3 +35,5 @@ let savedFamily=one.state();assert.equal(savedFamily.profiles[0].progress.games.
 let reload=harness(savedFamily);reload.openGame();assert.equal(reload.gameApi().getProgress().level,4);
 savedFamily.active='sibling-2';let two=harness(savedFamily);two.openGame();assert.equal(two.gameApi().getProgress().level,1);two.gameApi().progress({level:2});assert.equal(two.state().profiles[0].progress.games.memory.level,4);
 console.log('PASS: app profile storage, reopening saved progress, isolated sibling game state.');
+
+let old=harness().state();old.profiles[0].games.bubbles={enabled:false,mode:'english'};delete old.profiles[0].games.snake;let updated=harness(old).state();assert.equal(updated.profiles[0].games.snake.enabled,false);assert.equal(updated.profiles[0].games.snake.mode,'english');console.log('PASS: Bubble Pop parental settings migrate to Snake.');

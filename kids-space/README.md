@@ -25,7 +25,7 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 - Math questions are visual, with no instructions or narration: ages 3–4 count pictures or trace and recognize numbers; ages 5–6 add and subtract (to 10 or 20); ages 7–8 multiply and divide using exact whole-number answers (up to 5 or 10 tables); older children practice larger arithmetic and percentages. English progresses from finger/mouse letter tracing and recognition (ages 3–4), missing first letters and matching words to starting letters (ages 5–6), to picture vocabulary/definitions (ages 7–9) and sentence completion (ages 10–12). Tracing is optional practice; selecting the correct answer unlocks the game. No read-aloud or speech services. All built-in interface labels and questions are in English. Parent-entered names and custom questions remain as entered.
 - Parents may add custom multiple-choice questions.
 - The timer counts game time while the tab is visible, including time in the AR World selector and quiz time for the daily limit. The learning countdown pauses during a question, when leaving the game or when learning is disabled. Parent settings and the game launcher do not consume the daily game allowance.
-- Games: integrated AR WORLD, Diamond Quest, Memory Match, Bubble Pop, Pattern Magic, Draw World, Bubble World, Robot Jump, Adventure World and Monster Truck.
+- Games: integrated AR WORLD, Diamond Quest, Memory Match, Snake, Pattern Magic, Draw World, Bubble World, Robot Jump, Adventure World and Monster Truck.
 - All 363 supplied AR asset files are included unchanged, including the original Neon Galaxy background and world illustrations. No new image assets were created.
 - AR WORLD provides eight worlds, accessory tracking, animated avatars / available 2D and 3D modes, makeup effects and capture. The original AR World opens by a regular link as a top-level page (no iframe). A slim Kids Space bar provides the remaining time and a return link; its former independent challenge timer is replaced by the common five-minute learning timer. The original standalone hunt riddles are not used in this integration.
 - When a quiz starts, the daily limit expires, the tab is hidden, or the player leaves AR, the standalone AR controller stops camera and microphone streams and stops any active recording. After the quiz the child can restart the camera manually. Direct opening of AR pages uses the active Kids Space profile and redirects to Kids Space when no valid profile or playtime is available. These are household controls, not a security boundary.
@@ -37,8 +37,10 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 
 ## My Progress
 - My Progress on the home screen and game cards show the active child's saved progress. Parent Settings adds game progress and learning statistics (first-attempt correct answers and solved questions, grouped by topic).
-- Diamond Quest, Bubble World, Robot Jump, Adventure World and Monster Truck resume from the beginning of the highest unlocked level/track, including when the last level was completed but Next was not pressed. Partial positions and board states are not saved. Memory Match tracks completed rounds, Bubble Pop tracks the best score, and Pattern Magic continues its cumulative correct count and corresponding difficulty. AR World and Draw World have no numbered levels; visits and game stars are recorded, and drawing gallery editing works as before.
+- Diamond Quest, Bubble World, Robot Jump, Adventure World and Monster Truck resume from the beginning of the highest unlocked level/track, including when the last level was completed but Next was not pressed. Partial positions and board states are not saved. Memory Match tracks completed rounds, Snake tracks the best number of apples collected, and Pattern Magic continues its cumulative correct count and corresponding difficulty. AR World and Draw World have no numbered levels; visits and game stars are recorded, and drawing gallery editing works as before.
 - Data is stored in each local profile, not shared between siblings. Learning statistics are cumulative from this release onward; pre-existing stars and drawings are preserved. Resetting daily time does not clear cumulative progress. There is no remote parent control or cross-device synchronization in this release.
+
+- Snake replaces Bubble Pop; collect apples and avoid walls and your own tail with arrow keys, swipe, or the on-screen directional pad. The best apple score is saved per child. Existing Bubble Pop scores are not transferred to the new game; learning and allowed-game settings migrate. Home game cards are now compact, retaining level/score labels.
 
 ## Testing
 
@@ -51,6 +53,7 @@ node tests/draw-world.cjs
 node tests/adventure-games.cjs
 node tests/visual-learning.cjs
 node tests/progress.cjs
+node tests/snake.cjs
 ```
 
 The question generator, five-minute timer, standalone AR/Draw World controllers and drawing-region matching are tested with Node.js and simulated browser objects. The Draw World development test uses a native Canvas package; the shipped website has no dependency on it. Static HTML file references and preservation of the supplied assets were verified. Full browser, model-loading and real-camera tests remain necessary.

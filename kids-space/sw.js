@@ -1,4 +1,4 @@
-const CACHE='kids-space-static-v10';
+const CACHE='kids-space-static-v11';
 const ASSETS=['./','./index.html','./style.css','./app.js','./gallery-store.js','./games.js','./adventure-games.js','./learning.js','./manifest.webmanifest','./assets/icon.png','./assets/icon512.png','./ar_world/assets/worlds/neon-galaxy.svg','./ar_world/assets/worlds/heroes.webp','./ar_world/assets/worlds/forest.webp','./ar_world/assets/worlds/animals.webp','./ar_world/assets/worlds/ocean.webp','./ar_world/assets/worlds/space.webp','./ar_world/assets/worlds/pop.webp','./draw_world/index.html','./draw_world/draw.css','./draw_world/templates.js','./draw_world/draw.js','./ar_world/kids-space-bridge.js','./ar_world/kids-space-controls.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kids-space-static-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

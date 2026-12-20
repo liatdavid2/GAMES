@@ -46,3 +46,21 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
 @media(max-width:520px){.adventure-controls .btn{min-width:0;flex:1 1 42%;font-size:14px}}
 .question-objects{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));justify-content:center;gap:8px;max-width:330px;margin:0 auto 10px}.question-objects span{font-size:clamp(31px,7vw,51px);line-height:1.2}.question-mark{font-size:clamp(26px,7vw,45px);margin:8px 0}.visual-equation{font-size:clamp(30px,7vw,46px);font-weight:900;direction:ltr}.letter-trace{display:block;width:min(100%,240px);height:auto;border-radius:16px;margin:0 auto;touch-action:none;cursor:crosshair}.visual-choices button{font-size:clamp(26px,6vw,39px);min-height:68px}
 .saved-progress{display:block;margin:0 15px 12px;color:#c6f1e2;font-size:13px;font-weight:700}.progress-summary{color:#ffe59b;font-size:22px;font-weight:800;margin-bottom:12px}.progress-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:9px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}.progress-heading{margin-top:22px!important}.progress-row:last-child{border-bottom:0}
+
+/* Compact launcher: small game icons, readable titles and generous tap targets. */
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gamecard{aspect-ratio:auto;min-height:108px;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;align-items:center;gap:3px 10px;padding:10px;text-align:left;border-radius:15px;box-shadow:0 3px 12px #05051e77}
+.gamecard:after{display:none}
+.gamecard .cover{position:relative;inset:auto;grid-column:1;grid-row:1/4;width:56px;height:56px;display:grid;place-items:center;border-radius:11px;background:radial-gradient(circle,var(--a),var(--b));overflow:hidden}
+.gamecard .cover-image{width:100%;height:100%;object-fit:cover}
+.gamecard .cover .art{font-size:29px;transform:none;filter:none}
+.gamecard .cover .mini-art,.gamecard .cover .tiny-art{display:none}
+.gamecard .cardbody{position:static;grid-column:2;grid-row:1;padding:0;justify-content:flex-start;text-align:left;min-width:0}
+.gamecard .cardbody h3{font-size:15px;line-height:1.2;margin:0;text-shadow:none;overflow-wrap:anywhere}
+.gamecard .cardbody p{display:none}
+.gamecard .learnlabel{position:static;grid-column:2;grid-row:2;text-align:left;font-size:10px;margin:0;line-height:1.2}
+.gamecard .saved-progress{position:static;grid-column:2;grid-row:3;margin:0;color:#a8e9cc;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.snake-board{max-width:650px}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:590px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gamecard{grid-template-columns:41px minmax(0,1fr);padding:9px 7px;gap:3px 7px;min-height:91px}.gamecard .cover{width:41px;height:41px;border-radius:9px}.gamecard .cover .art{font-size:23px}.gamecard .cardbody h3{font-size:13px}.gamecard .learnlabel,.gamecard .saved-progress{font-size:9px}}
