@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17112e">
+<title>מערת היהלומים</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="game.js"></script>
+</head>
+<body>
+<main class="game">
+<header>
+  <div class="brand"><span class="logo">💎</span><div><h1>מערת היהלומים</h1><p>הרפתקת אוצרות קסומה</p></div></div>
+  <button id="sound" class="icon" aria-label="כיבוי צלילים" title="צלילים">🔊</button>
+  <button id="restart" class="icon" aria-label="משחק מחדש" title="משחק מחדש">↻</button>
+</header>
+<section class="hud" aria-label="מצב המשחק">
+  <div class="stat"><span>שלב</span><b id="level">1 / 3</b></div>
+  <div class="stat"><span>יהלומים</span><b id="count">0 / 5</b></div>
+  <div class="stat"><span>ניקוד</span><b id="score">0</b></div>
+  <div class="stat"><span>שיא</span><b id="best">0</b></div>
+</section>
+<div class="progress" role="progressbar" aria-label="התקדמות בשלב" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
+<section id="arena" class="arena" aria-label="מערת המשחק">
+  <div id="message" class="message" role="status" aria-live="polite">אספו את היהלומים, לא את האבנים!</div>
+  <div id="items" class="items"></div>
+  <div id="overlay" class="overlay">
+    <div class="panel">
+      <div id="hero" class="hero">💎</div>
+      <h2 id="heading">ציידי היהלומים!</h2>
+      <p id="description">גלו את כל היהלומים הנוצצים במערה. לחצו על היהלומים והיזהרו מהאבנים!</p>
+      <button id="action" class="primary">בואו נשחק!</button>
+    </div>
+  </div>
+</section>
+<footer>💎 לחצו על יהלום כדי לאסוף אותו. <span>🪨 אבנים אינן אוצר!</span></footer>
+</main>
+</body>
+</html>
