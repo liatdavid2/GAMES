@@ -104,5 +104,12 @@ function renderPrompt(q,className){
  return box;
 }
 function question(subject,profile){const custom=(profile.custom||[]).filter(q=>q.subject===subject);if(custom.length&&Math.random()<.45){const q=custom[rand(0,custom.length-1)];return {...q,options:shuffle(q.options)}}return subject==='english'?english(profile.age,profile.level):math(profile.age,profile.level)}
-window.Learning={question,math,english,shuffle,renderPrompt};
+/* Progress belongs to the local profile, never to the browser globally. */
+const progressNumber=(v,max=1000000000)=>Math.max(0,Math.min(max,Math.floor(Number(v)||0)));
+function progress(p){if(!p.progress||typeof p.progress!=='object'||Array.isArray(p.progress))p.progress={};const x=p.progress;for(const key of ['games','learning'])if(!x[key]||typeof x[key]!=='object'||Array.isArray(x[key]))x[key]={};return x}
+function gameProgress(p,id){const all=progress(p).games;let r=Object.hasOwn(all,id)?all[id]:null;if(!r||typeof r!=='object')r=all[id]={};r.level=Math.max(1,progressNumber(r.level,1000));for(const key of ['visits','stars','best','rounds','correct'])r[key]=progressNumber(r[key]);return r}
+function updateGame(p,id,change){const r=gameProgress(p,id);if(change.level!==undefined)r.level=Math.max(r.level,progressNumber(change.level,1000));if(change.best!==undefined)r.best=Math.max(r.best,progressNumber(change.best));for(const k of ['visits','stars','rounds','correct'])if(change[k]!==undefined)r[k]=progressNumber(r[k]+progressNumber(change[k]));if(r.visits===0)r.visits=1;return r}
+function topic(q){if(q.id)return 'Custom';if(q.subject==='math'){if(q.kind==='count')return 'Counting';if(q.kind==='trace-number')return 'Numbers';if(q.prompt.includes('%'))return 'Percentages';if(q.prompt.includes(' + '))return 'Addition';if(q.prompt.includes(' − '))return 'Subtraction';if(q.prompt.includes(' × '))return 'Multiplication';if(q.prompt.includes(' ÷ '))return 'Division';return 'Math'}return ({'trace-letter':'Letters','first-letter':'First letters','starts-with':'Starting letters','picture-word':'Vocabulary','definition':'Vocabulary','sentence':'Sentences'})[q.kind]||'English'}
+function recordAnswer(p,q,first,correct){const all=progress(p).learning;const subject=q.subject==='math'?'math':'english';const group=all[subject]||(all[subject]={});const key=topic(q),r=group[key]||(group[key]={attempted:0,firstCorrect:0,solved:0});if(first){r.attempted=progressNumber(r.attempted)+1;if(correct)r.firstCorrect=progressNumber(r.firstCorrect)+1}if(correct)r.solved=progressNumber(r.solved)+1;}
+window.Learning={question,math,english,shuffle,renderPrompt,progress,gameProgress,updateGame,recordAnswer,topic};
 })();

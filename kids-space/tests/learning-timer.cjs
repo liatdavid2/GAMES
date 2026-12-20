@@ -12,13 +12,13 @@ class Element {
 const files=['learning.js','app.js'].map(x=>fs.readFileSync(path.join(__dirname,'..',x),'utf8'));
 const walk=(e,p)=>{if(p(e))return e;for(const c of e.children||[]){const r=walk(c,p);if(r)return r}};
 function harness(initial){
- let ms=0,cb,storage=new Map();if(initial)storage.set('kids-space-v1',JSON.stringify(initial));
+ let ms=0,cb,gameApi,storage=new Map();if(initial)storage.set('kids-space-v1',JSON.stringify(initial));
  const nodes=Object.fromEntries(['#app','#modal','#modalBody','#profileBtn','#timer b','#timer','#toast','#homeBtn','#parentBtn'].map(x=>[x,new Element()]));
  const window={addEventListener(){}},games=[{id:'memory',title:'Memory Match',desc:'Find pairs',icon:'🦊',a:'blue',b:'red',small:'✦',tiny:'✦'},{id:'diamonds',title:'Diamond Quest',desc:'Find gems',icon:'💎'}];
  const document={querySelector:s=>nodes[s],createElement:t=>new Element(t),createTextNode:t=>new Element('#text'),addEventListener(){},visibilityState:'visible'};
- const context={window,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},crypto:require('node:crypto').webcrypto,performance:{now:()=>ms},navigator:{},location:{protocol:'https:'},Games:{catalog:games,mount(){return{destroy(){},pause(){}}}},setInterval:f=>{cb=f},setTimeout(){},clearTimeout(){},confirm:()=>true,console,Math,Date};
+ const context={window,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},crypto:require('node:crypto').webcrypto,performance:{now:()=>ms},navigator:{},location:{protocol:'https:'},Games:{catalog:games,mount(id,root,api){gameApi=api;return{destroy(){},pause(){}}}},setInterval:f=>{cb=f},setTimeout(){},clearTimeout(){},confirm:()=>true,console,Math,Date};
  vm.createContext(context);vm.runInContext(files[0],context);context.Learning=window.Learning;vm.runInContext(files[1],context);
- return {nodes,advance(seconds){for(let i=0;i<seconds;i++){ms+=1000;cb()}},state(){return JSON.parse(storage.get('kids-space-v1'))},openGame(){walk(nodes['#app'],e=>e.className==='gamecard').onclick()},findText(text){return walk(nodes['#modalBody'],e=>e.textContent===text)}};
+ return {nodes,gameApi:()=>gameApi,advance(seconds){for(let i=0;i<seconds;i++){ms+=1000;cb()}},state(){return JSON.parse(storage.get('kids-space-v1'))},openGame(){walk(nodes['#app'],e=>e.className==='gamecard').onclick()},findText(text){return walk(nodes['#modalBody'],e=>e.textContent===text)}};
 }
 function answer(t,label){const choices=walk(t.nodes['#modalBody'],e=>e.className==='quizchoices');assert(t.findText(label).disabled);for(const b of choices.children)b.onclick();assert(!t.findText(label).disabled);t.findText(label).onclick()}
 let t=harness();assert.equal(t.state().profiles[0].learningEnabled,true);assert.equal(t.state().profiles[0].games.memory.mode,'mixed');t.openGame();assert(t.nodes['#modal'].open);assert(t.findText('🔢 Math time!'));t.advance(30);assert.equal(t.state().profiles[0].stats.since,0);answer(t,'Start game');t.advance(299);assert.equal(t.nodes['#modal'].open,false);t.advance(1);assert(t.findText('🔤 English time!'));answer(t,'Back to game');t.advance(300);assert(t.findText('🔢 Math time!'));
@@ -28,3 +28,10 @@ s=harness().state();s.profiles[0].games.memory.mode='english';let en=harness(s);
 s=harness().state();s.profiles[0].games.memory.mode='choose';s.profiles[0].interval=15;delete s.profiles[0].learningEnabled;let migrated=harness(s);assert.equal(migrated.state().profiles[0].games.memory.mode,'mixed');migrated.openGame();assert(migrated.nodes['#modal'].open);
 let cross=harness();cross.openGame();answer(cross,'Start game');cross.advance(200);cross.nodes['#homeBtn'].onclick();cross.openGame();assert(cross.nodes['#modal'].open);answer(cross,'Start game');cross.advance(299);assert(!cross.nodes['#modal'].open);cross.advance(1);assert(cross.nodes['#modal'].open);
 console.log('PASS: entry exercise, correct answer gate, five-minute quiz, alternating subjects, global/per-game opt-out, English-only, migration and re-entry.');
+
+let family=harness().state();let child2=JSON.parse(JSON.stringify(family.profiles[0]));child2.id='sibling-2';child2.name='Sibling';family.profiles.push(child2);family.profiles.forEach(p=>p.learningEnabled=false);
+let one=harness(family);one.openGame();one.gameApi().progress({level:4,rounds:3});one.gameApi().reward(5);one.nodes['#homeBtn'].onclick();
+let savedFamily=one.state();assert.equal(savedFamily.profiles[0].progress.games.memory.level,4);assert.equal(savedFamily.profiles[0].stats.stars,5);
+let reload=harness(savedFamily);reload.openGame();assert.equal(reload.gameApi().getProgress().level,4);
+savedFamily.active='sibling-2';let two=harness(savedFamily);two.openGame();assert.equal(two.gameApi().getProgress().level,1);two.gameApi().progress({level:2});assert.equal(two.state().profiles[0].progress.games.memory.level,4);
+console.log('PASS: app profile storage, reopening saved progress, isolated sibling game state.');

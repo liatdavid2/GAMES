@@ -10,13 +10,13 @@ class El{
 }
 const src=fs.readFileSync(path.join(__dirname,'..','adventure-games.js'),'utf8');
 const gameSource=fs.readFileSync(path.join(__dirname,'..','games.js'),'utf8');
-function harness(id){
+function harness(id,stored={level:1}){
  let active=false,frames=new Map(),clock=0,serial=0,rewards=0;
  const root=new El('section'),document=new El('document'),window={};document.createElement=t=>new El(t);
  const sandbox={window,document,requestAnimationFrame:f=>{frames.set(++serial,f);return serial},cancelAnimationFrame:id=>frames.delete(id),Math,console};
  vm.createContext(sandbox);vm.runInContext(src,sandbox);vm.runInContext(gameSource,sandbox);
  assert.equal(window.Games.catalog.length,10);
- const game=window.Games.mount(id,root,{active:()=>active,reward:n=>rewards+=n,notify(){}});
+ const game=window.Games.mount(id,root,{active:()=>active,reward:n=>rewards+=n,getProgress:()=>({...stored}),progress:patch=>{stored.level=Math.max(stored.level,patch.level||1);stored.rounds=(stored.rounds||0)+(patch.rounds||0)},notify(){}});
  const canvas=root.children[1],controls=root.children[2],score=root.children[0].children[0];
  const advance=n=>{for(let i=0;i<n;i++){clock+=16.67;const current=[...frames.entries()];frames.clear();for(const [,f] of current)f(clock)}};
  const hash=()=>require('node:crypto').createHash('sha256').update(canvas.c.toBuffer('image/png')).digest('hex');
@@ -33,3 +33,10 @@ for(const id of ['bubble-world','robot-jump','adventure-world','monster-truck'])
  h.game.destroy();assert.equal(h.frames.size,0);assert.equal((h.document.events.keydown||[]).length,0);
 }
 console.log('PASS: four new games mounted, canvas rendered, touch controls, quiz freeze, restart and cleanup; ten games in catalog.');
+
+for(const id of ['bubble-world','robot-jump','adventure-world','monster-truck']){
+ const h=harness(id,{level:4});h.advance(1);assert.match(h.score.textContent,/(Level|Track) 4/);h.game.destroy()
+}
+const saved={level:1};let truck=harness('monster-truck',saved);truck.activate();truck.controls.children[1].emit('pointerdown');truck.advance(750);assert.equal(saved.level,2);assert.equal(saved.rounds,1);truck.game.destroy();
+truck=harness('monster-truck',saved);truck.advance(1);assert.match(truck.score.textContent,/Track 2/);truck.game.destroy();
+console.log('PASS: all adventure games restore saved levels; finishing a truck track unlocks the next track on reopen.');

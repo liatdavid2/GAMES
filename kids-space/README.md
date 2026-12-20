@@ -35,6 +35,11 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 
 - The four new games are original Canvas games with keyboard and on-screen touch controls, no image downloads, and stars awarded to the current profile. Bubble World is a match-three bubble shooter; Robot Jump is a platformer; Adventure World is a key-collecting platform adventure; Monster Truck is a hill-driving challenge. Each has multiple replayable levels.
 
+## My Progress
+- My Progress on the home screen and game cards show the active child's saved progress. Parent Settings adds game progress and learning statistics (first-attempt correct answers and solved questions, grouped by topic).
+- Diamond Quest, Bubble World, Robot Jump, Adventure World and Monster Truck resume from the beginning of the highest unlocked level/track, including when the last level was completed but Next was not pressed. Partial positions and board states are not saved. Memory Match tracks completed rounds, Bubble Pop tracks the best score, and Pattern Magic continues its cumulative correct count and corresponding difficulty. AR World and Draw World have no numbered levels; visits and game stars are recorded, and drawing gallery editing works as before.
+- Data is stored in each local profile, not shared between siblings. Learning statistics are cumulative from this release onward; pre-existing stars and drawings are preserved. Resetting daily time does not clear cumulative progress. There is no remote parent control or cross-device synchronization in this release.
+
 ## Testing
 
 ```cmd
@@ -45,6 +50,7 @@ node tests/ar-bridge.cjs
 node tests/draw-world.cjs
 node tests/adventure-games.cjs
 node tests/visual-learning.cjs
+node tests/progress.cjs
 ```
 
 The question generator, five-minute timer, standalone AR/Draw World controllers and drawing-region matching are tested with Node.js and simulated browser objects. The Draw World development test uses a native Canvas package; the shipped website has no dependency on it. Static HTML file references and preservation of the supplied assets were verified. Full browser, model-loading and real-camera tests remain necessary.

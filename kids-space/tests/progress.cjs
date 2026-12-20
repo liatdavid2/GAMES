@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const ctx={window:{},Math};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','learning.js'),'utf8'),ctx);const L=ctx.window.Learning;
+let a={id:'child1'},b={id:'child2'};
+L.updateGame(a,'robot-jump',{visits:1});L.updateGame(a,'robot-jump',{level:4,rounds:3,stars:15});
+L.updateGame(a,'robot-jump',{level:2});assert.equal(L.gameProgress(a,'robot-jump').level,4);assert.equal(L.gameProgress(b,'robot-jump').level,1);assert.equal(L.gameProgress(b,'robot-jump').visits,0);
+L.updateGame(b,'bubble-world',{level:2});assert.equal(L.gameProgress(a,'bubble-world').level,1);
+const q={subject:'math',prompt:'5 + 2 = ?',kind:'arithmetic'};L.recordAnswer(a,q,true,false);L.recordAnswer(a,q,false,false);L.recordAnswer(a,q,false,true);L.recordAnswer(a,q,true,true);
+assert.equal(a.progress.learning.math.Addition.attempted,2);assert.equal(a.progress.learning.math.Addition.firstCorrect,1);assert.equal(a.progress.learning.math.Addition.solved,2);assert.equal(b.progress.learning.math,undefined);
+a=JSON.parse(JSON.stringify(a));assert.equal(L.gameProgress(a,'robot-jump').level,4);assert.equal(a.progress.learning.math.Addition.solved,2);
+console.log('PASS: separate siblings, independent game levels, monotonically unlocked levels, saved first-try learning statistics and serialization.');
