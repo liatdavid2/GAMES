@@ -146,3 +146,42 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
 .cw-part{z-index:1;display:grid;place-items:center;background:#253350;border:2px solid #8295b2;border-radius:13px;width:64px;height:64px;font-size:38px;filter:grayscale(1);opacity:.7}.cw-part.connected{filter:none;opacity:1;border-color:#9af3df}.cw-part.lit{background:#fff4a5;box-shadow:0 0 30px #ffda5b;color:#111}
 @media(max-width:800px),(max-height:500px) and (pointer:coarse){.ks-game-mode .creative-area{gap:6px}.cw-stage{margin:0 auto}.cw-activity{gap:7px;justify-content:flex-start}.cw-palette{gap:5px}.cw-swatch{width:35px;height:35px}.cw-btn{min-height:40px;padding:6px 9px}.cw-dish{width:min(50vw,205px)}.cw-build{width:min(100%,380px)}.cw-hand{min-height:120px;padding:12px}.cw-beaker,.cw-magnet{height:125px}.cw-circuit{height:145px}}
 @media(max-height:500px) and (orientation:landscape){.cw-build{max-width:292px}.cw-dish{width:120px}.cw-food-base{font-size:90px}.cw-food-item{font-size:18px}.cw-hand{min-height:110px}.cw-nail,.cw-nail:nth-child(2),.cw-nail:nth-child(3),.cw-nail:nth-child(4){height:95px}}
+
+/* World launcher and Adventure sub-menu; compact cards remain touch-friendly. */
+.world-grid{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px}
+.adventure-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 18px;padding:14px;border:1px solid #927bd8;border-radius:16px;background:linear-gradient(120deg,#263d67,#27204c)}
+.adventure-heading h1{font-size:clamp(20px,4vw,32px);margin:0}
+.adventure-heading p{flex-basis:100%;margin:0}
+@media(max-width:520px){.world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.adventure-heading{padding:9px;gap:7px}.adventure-heading h1{font-size:20px}.adventure-heading .btn{padding:6px 10px;min-height:38px}.adventure-heading p{font-size:12px}}
+
+/* Build distinct modular objects on an original interactive blueprint. */
+.cw-blueprint{width:min(100%,480px);aspect-ratio:1.6;position:relative;border-radius:18px;border:2px solid #a4cfff;overflow:hidden;background:linear-gradient(0deg,#39467c 0 12%,#21375c 12%);box-shadow:inset 0 0 25px #142044,0 3px 18px #091e4660}
+.cw-blueprint::before{content:'';position:absolute;inset:0;background-size:20px 20px;background-image:linear-gradient(#a2c8ff15 1px,transparent 1px),linear-gradient(90deg,#a2c8ff15 1px,transparent 1px);pointer-events:none}
+.cw-blueprint.palace{background:linear-gradient(0deg,#397d66 0 13%,#273460 13%,#344771)}
+.cw-blueprint.car{background:linear-gradient(0deg,#344259 0 17%,#233357 17%,#244b79)}
+.cw-blueprint.robot{background:radial-gradient(ellipse,#3c4972,#1d2749)}
+.cw-slot{position:absolute;display:grid;place-items:center;min-width:0;padding:0;background:#b5d5ff25;border:2px dashed #afc8ec;border-radius:6px;font-size:clamp(9px,2.1vw,14px);font-weight:750;color:#e4f0ff;text-shadow:0 1px 3px #000;overflow:hidden;touch-action:manipulation}
+.cw-slot.matching{outline:2px solid #fce59a;outline-offset:-3px;background:#ffdc7138}
+.cw-slot.assembled{border:1px solid #fff7;box-shadow:inset -4px -5px 10px #0003,inset 4px 4px 7px #fff4;outline:0}
+.cw-slot.shape-roof{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;padding-top:9px}
+.cw-slot.shape-tower{border-radius:10px 10px 3px 3px}
+.cw-slot.shape-gate{border-radius:45% 45% 0 0}
+.cw-slot.shape-window{z-index:2;border-radius:5px}
+.cw-slot.shape-wheel{border-radius:50%;z-index:2}
+.cw-slot.shape-wheel.assembled::after{content:'';width:42%;aspect-ratio:1;background:#cbd7e2;border:2px solid #8297ac;border-radius:50%;box-shadow:inset 0 0 4px #ffffff}
+.cw-slot.shape-car-body{border-radius:30px 34px 12px 12px}
+.cw-slot.shape-cabin{border-radius:32px 36px 0 0}
+.cw-slot.shape-light,.cw-slot.shape-eye{z-index:3;border-radius:50%;font-size:9px}
+.cw-slot.shape-heart{z-index:3;border-radius:50%}
+.cw-slot.shape-head{border-radius:12px}
+.cw-slot.shape-robot-body{border-radius:12px 12px 22px 22px}
+.cw-slot.shape-arm,.cw-slot.shape-leg{border-radius:8px}
+.cw-slot.shape-gate{z-index:2}
+.cw-part-palette,.cw-color-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;width:100%}
+.cw-piece[aria-pressed=true]{outline:2px solid #ffe99d;outline-offset:1px}
+.cw-color-row .cw-palette{width:auto}
+.cw-doctor{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,330px);height:170px;border-radius:20px;border:1px solid #9ccfd8;background:linear-gradient(150deg,#304b76,#2b6e78)}
+.cw-patient{font-size:105px;filter:drop-shadow(0 5px 7px #101833)}
+.cw-doctor-tool{background:#1b2d51;border:2px solid #a3e5e9;border-radius:15px;padding:13px;font-size:40px}
+@media(max-width:520px){.cw-blueprint{width:min(100%,390px)}.cw-slot{font-size:10px}.cw-slot.shape-eye,.cw-slot.shape-light,.cw-slot.shape-heart{font-size:8px}.cw-doctor{height:132px}.cw-patient{font-size:82px}}
+@media(max-height:500px) and (orientation:landscape){.cw-blueprint{max-width:290px}}

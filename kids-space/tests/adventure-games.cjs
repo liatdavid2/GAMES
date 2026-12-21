@@ -15,7 +15,7 @@ function harness(id,stored={level:1}){
  const root=new El('section'),document=new El('document'),window={};document.createElement=t=>new El(t);
  const sandbox={window,document,requestAnimationFrame:f=>{frames.set(++serial,f);return serial},cancelAnimationFrame:id=>frames.delete(id),Math,console};
  vm.createContext(sandbox);vm.runInContext(src,sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','creative-worlds.js'),'utf8'),sandbox);vm.runInContext(gameSource,sandbox);
- assert.equal(window.Games.catalog.length,12);
+ assert.equal(window.Games.catalog.length,13);
  const game=window.Games.mount(id,root,{active:()=>active,reward:n=>rewards+=n,getProgress:()=>({...stored}),progress:patch=>{stored.level=Math.max(stored.level,patch.level||1);stored.rounds=(stored.rounds||0)+(patch.rounds||0)},notify(){}});
  const canvas=root.children[1],controls=root.children[2],score=root.children[0].children[0];
  const advance=n=>{for(let i=0;i<n;i++){clock+=16.67;const current=[...frames.entries()];frames.clear();for(const [,f] of current)f(clock)}};
@@ -32,7 +32,7 @@ for(const id of ['bubble-world','robot-jump','adventure-world','monster-truck'])
  h.activate();h.controls.children.at(-1).onclick();h.advance(1);assert.equal(h.score.textContent.includes('1'),true);
  h.game.destroy();assert.equal(h.frames.size,0);assert.equal((h.document.events.keydown||[]).length,0);
 }
-console.log('PASS: four new games mounted, canvas rendered, touch controls, quiz freeze, restart and cleanup; twelve games in catalog.');
+console.log('PASS: four new games mounted, canvas rendered, touch controls, quiz freeze, restart and cleanup; thirteen games in catalog.');
 
 for(const id of ['bubble-world','robot-jump','adventure-world','monster-truck']){
  const h=harness(id,{level:4});h.advance(1);assert.match(h.score.textContent,/(Level|Track) 4/);h.game.destroy()

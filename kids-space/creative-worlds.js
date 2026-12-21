@@ -2,7 +2,8 @@
 (()=>{
 'use strict';
 const catalog=[
-{id:'diy',title:'DIY World',desc:'Build, cook and design your nails',icon:'🧰',small:'🧁',tiny:'💅',a:'#e57383',b:'#704dc2'},
+{id:'diy',title:'Career World',desc:'Be a doctor, chef or nail artist',icon:'🩺',small:'🧁',tiny:'💅',a:'#e57383',b:'#704dc2'},
+{id:'building',title:'Building World',desc:'Assemble a palace, car and robot',icon:'🏗️',small:'🤖',tiny:'🚗',a:'#eea64d',b:'#5269ba'},
 {id:'science',title:'Science World',desc:'Explore colors, magnets and circuits',icon:'🔬',small:'🧲',tiny:'💡',a:'#0c9ca3',b:'#3655a4'}
 ];
 const el=(tag,cls='',txt)=>{const e=document.createElement(tag);e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
@@ -11,7 +12,7 @@ const paint=(e,c)=>{e.style.background=c};
 function button(txt,fn,cls='cw-btn'){const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}
 function palette(parent,onChange,initial=0){
  let active=initial;const row=el('div','cw-palette'),buttons=[];
- for(const [i,[name,c]] of colors.entries()){const b=button('',()=>{if(onChange(i)!==false){active=i;buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===active))) }},'cw-swatch');paint(b,c);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(i===active));buttons.push(b);row.append(b)}parent.append(row);
+ for(const [i,[name,c]] of colors.entries()){const b=button('',()=>{if(onChange(i)!==false){active=i;buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===active))) }},'cw-swatch');paint(b,c);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(i===active));buttons.push(b);row.append(b)}parent.append(row);return row;
 }
 function base(root,api,activities){
  let completed=api.getProgress?.().rounds||0,dead=false;
@@ -28,16 +29,61 @@ function base(root,api,activities){
  return{destroy(){dead=true}};
 }
 function intro(panel,title,desc){panel.append(el('h2','cw-title',title),el('p','cw-help',desc));const msg=el('p','cw-status');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');return msg}
-function build(panel,k){
- let chosen=0,erase=false,finished=false,tiles=Array(48).fill(null);
- const msg=intro(panel,'Block Builder','Build a house, castle or robot with colorful blocks. Tap squares to place a block.');
- const grid=el('div','cw-build'),cells=[],controls=el('div','cw-tools');panel.append(grid);
- function render(){tiles.forEach((v,i)=>{const b=cells[i];paint(b,v===null?'':colors[v][1]);b.classList.toggle('filled',v!==null);b.setAttribute('aria-label','Block '+(i+1)+(v===null?' empty':' '+colors[v][0]));});const n=tiles.filter(x=>x!==null).length;msg.textContent=finished?'Your creation is complete! ⭐':n+' blocks placed · Place at least 8 to finish';finish.disabled=finished||n<8;}
- for(let i=0;i<tiles.length;i++){const b=button('',k.guard(()=>{tiles[i]=erase?null:chosen;render()}),'cw-block');cells.push(b);grid.append(b)}
- palette(panel,i=>{if(!k.allowed())return false;chosen=i;erase=false;eraser.setAttribute('aria-pressed','false')});
- const eraser=button('⌫ Eraser',k.guard(()=>{erase=!erase;eraser.setAttribute('aria-pressed',String(erase))}));eraser.setAttribute('aria-pressed','false');
- const finish=button('✓ Finish build',k.guard(()=>{if(finished||tiles.filter(x=>x!==null).length<8)return;finished=true;k.complete();render()}),'cw-btn cw-primary');
- controls.append(eraser,button('New build',k.guard(()=>{tiles.fill(null);finished=false;render()})),finish);panel.append(controls,msg);render();
+// Original modular blueprint assembly: choose a part and place it in the matching outline.
+const blueprints={
+ palace:{title:'Build a Palace',bg:'palace',parts:[
+  ['Wall','wall',33,44,34,43,'#d5b0fa'],['Tower','tower',13,32,20,55,'#93c3ff'],['Tower','tower',67,32,20,55,'#93c3ff'],
+  ['Roof','roof',12,10,22,23,'#ec70bd'],['Roof','roof',66,10,22,23,'#ec70bd'],['Roof','roof',32,22,36,23,'#ec70bd'],
+  ['Gate','gate',43,62,14,25,'#76529a'],['Window','window',18,49,10,14,'#fed87c'],['Window','window',72,49,10,14,'#fed87c']
+ ]},
+ car:{title:'Build a Car',bg:'car',parts:[
+  ['Body','car-body',10,47,80,29,'#f16083'],['Cabin','cabin',27,20,49,27,'#59c9ef'],
+  ['Wheel','wheel',20,65,19,28,'#354676'],['Wheel','wheel',62,65,19,28,'#354676'],
+  ['Light','light',81,52,9,11,'#ffdc64'],['Window','window',36,26,16,15,'#def7ff'],['Window','window',55,26,14,15,'#def7ff']
+ ]},
+ robot:{title:'Build a Robot',bg:'robot',parts:[
+  ['Head','head',34,7,32,24,'#86c9ff'],['Body','robot-body',30,34,40,31,'#a58bff'],
+  ['Arm','arm',13,34,15,32,'#64d7c4'],['Arm','arm',72,34,15,32,'#64d7c4'],
+  ['Leg','leg',33,68,14,24,'#9bc4ff'],['Leg','leg',53,68,14,24,'#9bc4ff'],
+  ['Eye','eye',41,15,7,8,'#fff3a5'],['Eye','eye',52,15,7,8,'#fff3a5'],['Heart','heart',45,43,10,12,'#ff80aa']
+ ]}
+};
+function assembly(panel,k,kind){
+ const design=blueprints[kind],parts=design.parts,types=[...new Set(parts.map(p=>p[0]))];
+ let selected=types[0],color=null,placed=parts.map(()=>null),history=[],finished=false;
+ const msg=intro(panel,design.title,'Pick a part, choose a color if you like, then tap its matching outline.');
+ const stage=el('div','cw-blueprint '+design.bg),partBar=el('div','cw-part-palette'),controls=el('div','cw-tools'),slots=[],partButtons=[];
+ panel.append(stage,partBar);
+ function render(){
+  const n=placed.filter(v=>v!==null).length;
+  slots.forEach((b,i)=>{const [name,shape]=parts[i];b.className='cw-slot shape-'+shape+(placed[i]!==null?' assembled':'')+(placed[i]===null&&name===selected?' matching':'');b.style.background=placed[i]||'';b.setAttribute('aria-label',name+' '+(placed[i]!==null?'placed':'outline')+' '+(i+1));b.textContent=placed[i]!==null?'':name;});
+  partButtons.forEach((b,i)=>{const remaining=parts.filter((p,j)=>p[0]===types[i]&&placed[j]===null).length;b.textContent=types[i]+' '+remaining;b.setAttribute('aria-pressed',String(types[i]===selected));});
+  undo.disabled=finished||!history.length;
+  msg.textContent=finished?'Amazing! Your '+kind+' is complete! ⭐':n+'/'+parts.length+' parts placed';
+ }
+ parts.forEach(([name,shape,x,y,w,h,defaultColor],i)=>{
+  const b=button(name,k.guard(()=>{if(finished||placed[i]!==null)return;if(name!==selected){msg.textContent='Choose '+name+' to fill this outline.';return}
+   placed[i]=color||defaultColor;history.push(i);
+   if(placed.every(v=>v!==null)){finished=true;k.complete()}else if(!parts.some((p,j)=>p[0]===selected&&placed[j]===null)){selected=parts.find((p,j)=>placed[j]===null)[0]}
+   render();
+  }),'cw-slot');
+  Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});slots.push(b);stage.append(b)
+ });
+ types.forEach(name=>{const b=button(name,k.guard(()=>{if(!finished){selected=name;render()}}),'cw-btn cw-piece');partButtons.push(b);partBar.append(b)});
+ const colorRow=el('div','cw-color-row');const swatches=palette(colorRow,i=>{if(!k.allowed()||finished)return false;color=colors[i][1];return true},-1);
+ function original(){color=null;for(const b of swatches.children)b.setAttribute('aria-pressed','false')}
+ colorRow.append(button('Original colors',k.guard(()=>{if(!finished)original()}),'cw-btn'));panel.append(colorRow);
+ const undo=button('↶ Undo',k.guard(()=>{if(finished||!history.length)return;const i=history.pop();placed[i]=null;selected=parts[i][0];render()}));
+ controls.append(undo,button('New build',k.guard(()=>{placed.fill(null);history=[];selected=types[0];original();finished=false;render()}),'cw-btn cw-primary'));panel.append(controls,msg);render();
+}
+function doctor(panel,k){
+ const tasks=[['Listen to Teddy’s heartbeat','🩺','Stethoscope','That is the listening tool!'],['Check Teddy’s temperature','🌡️','Thermometer','That is the temperature tool!'],['Look inside Teddy’s ears','🔦','Exam light','That is the pretend examination light!'],['Cover Teddy’s pretend scrape','🩹','Bandage','Teddy is ready to play again!']];
+ const msg=intro(panel,'Doctor’s Office','Play a pretend checkup with a toy patient. Match the tool to each task.');
+ const scene=el('div','cw-doctor'),patient=el('span','cw-patient','🧸'),toolIcon=el('span','cw-doctor-tool','🩺'),question=el('p','cw-question'),tools=el('div','cw-tools');scene.append(patient,toolIcon);panel.append(scene,question,tools);
+ let index=0,finished=false;const buttons=[];
+ function render(){question.textContent=finished?'Teddy’s checkup is complete!':(index+1)+'/'+tasks.length+' · '+tasks[index][0];buttons.forEach(b=>b.disabled=finished)}
+ for(const [,icon,name] of tasks){const b=button(icon+' '+name,k.guard(()=>{if(finished)return;const task=tasks[index];if(name!==task[2]){msg.textContent='Try another tool.';return}toolIcon.textContent=icon;index++;if(index===tasks.length){finished=true;k.complete();msg.textContent=task[3]+' ⭐'}else msg.textContent=task[3];render()}));buttons.push(b);tools.append(b)}
+ panel.append(button('New checkup',k.guard(()=>{index=0;finished=false;toolIcon.textContent='🩺';msg.textContent='';render()}),'cw-btn cw-primary'),msg);render();
 }
 function cooking(panel,k){
  const recipes=[
@@ -97,6 +143,6 @@ function circuit(panel,k){
  function render(){const lit=battery&&bulb&&closed;cell.classList.toggle('connected',battery);lamp.classList.toggle('connected',bulb);lamp.classList.toggle('lit',lit);sw.classList.toggle('connected',closed);wire.classList.toggle('lit',lit);a.textContent=battery?'Battery ✓':'Connect battery';b.textContent=bulb?'Bulb ✓':'Connect bulb';c.textContent=closed?'Switch closed ✓':'Close switch';a.setAttribute('aria-pressed',String(battery));b.setAttribute('aria-pressed',String(bulb));c.setAttribute('aria-pressed',String(closed));msg.textContent=lit?'The bulb lights up! Current flows through the closed circuit. ⭐':'The bulb needs a complete closed circuit.';if(lit&&!finished){finished=true;k.complete()}}
  controls.append(a,b,c,button('Reset',k.guard(()=>{battery=bulb=closed=finished=false;render()})));render();
 }
-const factories={diy:(root,api)=>base(root,api,[['🧱 Build',build],['🍕 Cooking',cooking],['💅 Nails',nails]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
+const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',doctor],['🍕 Chef',cooking],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>assembly(p,k,'palace')],['🚗 Car',(p,k)=>assembly(p,k,'car')],['🤖 Robot',(p,k)=>assembly(p,k,'robot')]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
 window.CreativeWorlds={catalog,factories};
 })();

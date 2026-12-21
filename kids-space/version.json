@@ -1,11 +1,12 @@
 {
-  "version": "17",
+  "version": "19",
   "games": [
-    "DIY World",
+    "Career World",
+    "Building World",
     "Science World",
-    "Bubble World",
+    "Bubble Match",
     "Robot Jump",
-    "Adventure World",
+    "Island Quest",
     "Monster Truck",
     "AR World",
     "Diamond Quest",
@@ -13,5 +14,13 @@
     "Snake",
     "Pattern Magic",
     "Draw World"
+  ],
+  "worlds": [
+    "AR World",
+    "Draw World",
+    "Career World",
+    "Building World",
+    "Science World",
+    "Adventure World"
   ]
 }

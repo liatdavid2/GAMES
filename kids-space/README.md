@@ -43,8 +43,8 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 - Snake replaces Bubble Pop; collect apples and avoid walls and your own tail with arrow keys, swipe, or the on-screen directional pad. The best apple score is saved per child. Existing Bubble Pop scores are not transferred to the new game; learning and allowed-game settings migrate. Home game cards are now compact, retaining level/score labels.
 
 ## Updating an existing GitHub Pages deployment
-- Extract this ZIP over the existing published directory and commit/push all changed files. The footer now shows **v17 · Refresh**. Snake replaces Bubble Pop.
-- If an old game launcher remains visible, open the same site's `refresh.html?v=17`, click Refresh to v17, and then reopen the site. This unregisters only the service worker for this site and clears only its cached website files; local profiles, drawings and stage progress are untouched. Versioned JavaScript/CSS URLs and network-first fetching avoid stale files.
+- Extract this ZIP over the existing published directory and commit/push all changed files. The footer now shows **v19 · Refresh**. Snake replaces Bubble Pop.
+- If an old game launcher remains visible, open the same site's `refresh.html?v=19`, click Refresh to v19, and then reopen the site. This unregisters only the service worker for this site and clears only its cached website files; local profiles, drawings and stage progress are untouched. Versioned JavaScript/CSS URLs and network-first fetching avoid stale files.
 - If refresh.html returns 404, inspect the deployment branch/folder and wait for the successful GitHub Pages deployment. Do not clear all site data; that would erase local saves.
 
 ## Testing
@@ -90,3 +90,11 @@ In all games, including AR World and Draw World, a correct answer immediately cl
 - **Science World**: simplified paint-color mixing, magnetic material sorting, and a virtual closed circuit challenge.
 - The 12 launcher entries share the existing profile, daily play limit, learning preferences, entry and five-minute exercises. Completing activities earns stars and stores cumulative completion counts per profile. Creations themselves are session-only; no separate DIY gallery.
 - All new content is built using HTML/CSS and JavaScript, without new external images, libraries or services.
+
+## World launcher (v18)
+The home page now contains five worlds: AR World, Draw World, DIY World, Science World, and Adventure World. The Adventure World collection contains Bubble Match (formerly Bubble World), Robot Jump, Island Quest (formerly Adventure World), Monster Truck, Diamond Quest, Memory Match, Snake, and Pattern Magic. The collection does not count as active play. Entry exercises, parent controls, timers and progression remain per game, with original saved game IDs preserved.
+
+## Career and Building worlds (v19)
+- DIY World is renamed Career World (existing internal ID and saved progress retained). It now includes a pretend doctor checkup, cooking as a chef, and nail art.
+- Building World includes three separate modular assembly activities: palace, car and robot. Choose and match the parts, customize their colors, and earn stars upon completion. Creations are session-only, but cumulative completion counts and stars persist.
+- Older DIY learning and lock settings are copied to Building World on first migration. The six-world launcher and all eight Adventure games remain.

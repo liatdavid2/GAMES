@@ -2,9 +2,9 @@
 (()=>{
 'use strict';
 const catalog=[
-{id:'bubble-world',title:'Bubble World',desc:'Aim, match three bubbles and clear the board',icon:'🫧',small:'🎯',tiny:'✦',a:'#2e80ce',b:'#882c94'},
+{id:'bubble-world',title:'Bubble Match',desc:'Aim, match three bubbles and clear the board',icon:'🫧',small:'🎯',tiny:'✦',a:'#2e80ce',b:'#882c94'},
 {id:'robot-jump',title:'Robot Jump',desc:'Leap across platforms and reach the charging dock',icon:'🤖',small:'⚡',tiny:'⭐',a:'#227ea5',b:'#433a9a'},
-{id:'adventure-world',title:'Adventure World',desc:'Explore magical islands and collect the keys',icon:'🧭',small:'🗝️',tiny:'🌴',a:'#2b967d',b:'#27537b'},
+{id:'adventure-world',title:'Island Quest',desc:'Explore magical islands and collect the keys',icon:'🧭',small:'🗝️',tiny:'🌴',a:'#2b967d',b:'#27537b'},
 {id:'monster-truck',title:'Monster Truck',desc:'Drive over hills, ramps and collect stars',icon:'🛻',small:'🏁',tiny:'⭐',a:'#d56d49',b:'#613d9c'}
 ];
 const el=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
