@@ -43,7 +43,7 @@
   const h=make('h2','',kind==='math'?'🔢 Math time!':'🔤 English time!'),question=window.Learning.renderPrompt(q,'ks-question'),choices=make('div','ks-choices'),feedback=make('p','ks-feedback','');
   feedback.setAttribute('aria-live','polite');if(kind==='math'||['trace-letter','first-letter'].includes(q.kind))choices.classList.add('visual-choices');
   for(const choice of q.options){const b=make('button','',choice);b.onclick=()=>{if(quiz!==token||quiz.answered)return;const data=read();if(!data||!allowed(data.p)){exit();return}const correct=choice===q.answer;window.Learning.recordAnswer(data.p,q,!quiz.attempted,correct);quiz.attempted=true;if(!write(data.s)){exit();return}if(!correct){b.classList.add('wrong');b.disabled=true;feedback.textContent='Almost! Try again 😊';return}quiz.answered=true;data.p.stats.correct++;data.p.stats.stars++;data.p.stats.since=0;if(!write(data.s)){exit();return}b.classList.add('correct');feedback.textContent='Great job! ⭐ You earned a star';for(const x of choices.children)x.disabled=true;quiz=null;dialog.close();lastTick=performance.now();if(active&&document.visibilityState==='visible')resume()};choices.append(b)}
-  const back=make('a','ks-back','← Kids Space');back.href=home.href;
+  const back=make('a','ks-back','← Kids Space');back.href=home.href;back.setAttribute('data-v-icon','⌂');
   dialog.append(h,question,choices,feedback,back);dialog.showModal();
  }
  function tick(progress=true){
@@ -55,10 +55,27 @@
   if(quiz&&subject(d.p)==='off'){quiz=null;dialog.close();resume()}
   if(!quiz&&subject(d.p)!=='off'&&d.p.stats.since>=EVERY)showQuiz();
  }
+ // Icon-led gameplay; keep the original labels for accessibility and dynamic state.
+ function visualControls(){
+  const path=location.pathname;
+  const defs=gameId==='art'?{backGallery:'▣',saveGallery:'💾',undo:'↶',clear:'🗑️',save:'⬇️',eraser:'⌫'}:
+   path.includes('/makeup/')?{start:'📷',stop:'■',switchCam:'🔄',photoTop:'📸',mobileSave:'📸',recordTop:'🔴',recordVideo:'🔴',filtersToggle:'🎨',tattooReset:'↻',tattooEdit:'↔',undo:'↶',clear:'🗑️'}:
+   path.includes('body-filters')?{start:'📷',end:'■',save:'📸',record:'🔴',flipCamera:'🔄',editToggle:'↔',clearAll:'🗑️'}:
+   path.includes('studio.html')?{danceMode:'🕺',portraitMode:'🎤',style2D:'🎨',style3D:'✨',wideView:'⛶',bgToggle:'🎥',previewToggle:'📷',enable:'📷',disable:'■',record:'🔴',stop:'■',photo:'📸',download:'⬇️',erase:'🗑️',retryPose:'↻'}:{};
+  const install=(b,glyph)=>{
+   if(!b)return;
+   const refresh=()=>{const text=b.textContent?.trim()||b.title||glyph;const record=/^(record|recordTop|recordVideo)$/.test(b.id||'');let icon=record&&/stop/i.test(text)?'■':glyph;
+    if(b.getAttribute?.('aria-pressed')==='true'&&(b.id==='bgToggle'||b.id==='previewToggle'))icon+=' ✓';
+    b.setAttribute('data-v-icon',icon);b.setAttribute('aria-label',text);b.title=text;};
+   refresh();if(typeof MutationObserver!=='undefined'){const obs=new MutationObserver(refresh);obs.observe(b,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});}
+  };
+  for(const [id,icon] of Object.entries(defs))install(document.getElementById?.(id),icon);
+  if(path.includes('/makeup/'))for(const b of document.querySelectorAll('[data-tool]')){const type=b.dataset.tool,icon=({lip:'💋',blush:'🖌️',shadow:'🎨',lash:'👁️',liner:'✎',pencil:'✎',hair:'🌈',tattoo:'🦋'})[type];if(icon)install(b,icon)}
+ }
  function init(){
   const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}profileId=d.p.id;active=true;window.Learning.updateGame(d.p,gameId,{visits:1});if(!write(d.s)){exit();return}lastTick=performance.now();
-  document.body.classList.add('ks-ar-page');if(location.pathname.includes('/makeup/'))document.body.classList.add('ks-ar-makeup');
-  bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Home');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=()=>showQuiz();bar.append(back,clock,practice,window.Learning.fullscreenButton());document.body.prepend(bar);
+  document.body.classList.add('ks-ar-page');document.body.classList.add('ks-visual-game');if(d.p.age<=5)document.body.classList.add('ks-visual-young');visualControls();if(location.pathname.includes('/makeup/'))document.body.classList.add('ks-ar-makeup');
+  bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Home');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=()=>showQuiz();back.setAttribute('data-v-icon','⌂');practice.setAttribute('data-v-icon','✏️');bar.append(back,clock,practice,window.Learning.fullscreenButton());document.body.prepend(bar);
   dialog=make('dialog','ks-learning-dialog');dialog.addEventListener('cancel',e=>e.preventDefault());document.body.append(dialog);
   update(d.p);if(subject(d.p)!=='off')showQuiz(true);else resume();
   setInterval(tick,1000);

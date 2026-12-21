@@ -148,11 +148,11 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
 @media(max-height:500px) and (orientation:landscape){.cw-build{max-width:292px}.cw-dish{width:120px}.cw-food-base{font-size:90px}.cw-food-item{font-size:18px}.cw-hand{min-height:110px}.cw-nail,.cw-nail:nth-child(2),.cw-nail:nth-child(3),.cw-nail:nth-child(4){height:95px}}
 
 /* World launcher and Adventure sub-menu; compact cards remain touch-friendly. */
-.world-grid{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px}
+.world-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .adventure-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 18px;padding:14px;border:1px solid #927bd8;border-radius:16px;background:linear-gradient(120deg,#263d67,#27204c)}
 .adventure-heading h1{font-size:clamp(20px,4vw,32px);margin:0}
 .adventure-heading p{flex-basis:100%;margin:0}
-@media(max-width:520px){.world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.adventure-heading{padding:9px;gap:7px}.adventure-heading h1{font-size:20px}.adventure-heading .btn{padding:6px 10px;min-height:38px}.adventure-heading p{font-size:12px}}
+@media(max-width:520px){.world-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.adventure-heading{padding:9px;gap:7px}.adventure-heading h1{font-size:20px}.adventure-heading .btn{padding:6px 10px;min-height:38px}.adventure-heading p{font-size:12px}}
 
 /* Build distinct modular objects on an original interactive blueprint. */
 .cw-blueprint{width:min(100%,480px);aspect-ratio:1.6;position:relative;border-radius:18px;border:2px solid #a4cfff;overflow:hidden;background:linear-gradient(0deg,#39467c 0 12%,#21375c 12%);box-shadow:inset 0 0 25px #142044,0 3px 18px #091e4660}
@@ -185,3 +185,34 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
 .cw-doctor-tool{background:#1b2d51;border:2px solid #a3e5e9;border-radius:15px;padding:13px;font-size:40px}
 @media(max-width:520px){.cw-blueprint{width:min(100%,390px)}.cw-slot{font-size:10px}.cw-slot.shape-eye,.cw-slot.shape-light,.cw-slot.shape-heart{font-size:8px}.cw-doctor{height:132px}.cw-patient{font-size:82px}}
 @media(max-height:500px) and (orientation:landscape){.cw-blueprint{max-width:290px}}
+
+/* Six equal world tiles: fixed 3 by 2 arrangement; only world cards adapt to narrow screens. */
+@media(max-width:650px){
+.world-grid .gamecard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;justify-items:center;align-content:start;text-align:center;gap:5px;padding:10px 4px;min-height:124px}
+.world-grid .gamecard .cover{grid-column:1;grid-row:1;width:42px;height:42px}
+.world-grid .gamecard .cardbody{grid-column:1;grid-row:2;text-align:center;justify-content:center;width:100%}
+.world-grid .gamecard .cardbody h3{font-size:clamp(11px,2.8vw,14px);line-height:1.15}
+.world-grid .gamecard .learnlabel{grid-column:1;grid-row:3;text-align:center;overflow-wrap:anywhere;font-size:9px}
+.world-grid .gamecard .saved-progress{grid-column:1;grid-row:4;text-align:center;font-size:9px}
+}
+
+/* Icon-led game UI; original text stays available to assistive technologies. */
+.ks-game-mode button[data-v-icon],#modal button[data-v-icon],.ks-game-mode .cw-activity [data-v-icon],.ks-game-mode .cw-score[data-v-icon]{font-size:0!important}
+.ks-game-mode [data-v-icon]::before,#modal button[data-v-icon]::before{content:attr(data-v-icon);font-size:clamp(22px,4vw,30px);line-height:1.2;display:inline-block}
+.ks-game-mode .gamehead .actions button[data-v-icon]{min-width:42px;min-height:42px}
+.ks-game-mode .gamehead .sub,.ks-game-mode .game-instruction,.ks-game-mode .cw-help{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+.ks-game-mode .gamecontrols button[data-v-icon],.ks-game-mode .cw-btn[data-v-icon]{min-width:48px;min-height:46px;padding:5px 10px}
+.ks-game-mode .cw-tab[data-v-icon]{min-height:48px;font-size:0!important}
+.ks-game-mode .cw-tab[data-v-icon]::before{font-size:28px}
+.ks-game-mode .cw-title{font-size:clamp(16px,3vw,22px)}
+.ks-game-mode .cw-slot[data-v-icon]::before{font-size:clamp(12px,3.1vw,23px)}
+.ks-game-mode .cw-question[data-v-icon]::before,.ks-game-mode .cw-target [data-v-icon]::before,.ks-game-mode .cw-status[data-v-icon]::before,.ks-game-mode .cw-score[data-v-icon]::before{font-size:clamp(16px,3.5vw,24px)}
+.ks-game-mode .cw-score[data-v-icon]{min-height:24px}
+.ks-game-mode .cw-ingredients .cw-btn{min-width:54px}
+.ks-game-mode .cw-tab[aria-pressed=true],.ks-game-mode .cw-piece[aria-pressed=true]{outline:2px solid #fff4a1;outline-offset:-3px}
+.visual-arithmetic{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px auto}
+.visual-pile{display:grid;grid-template-columns:repeat(5,minmax(15px,1fr));gap:2px;color:#65e9d0;font-size:clamp(17px,5vw,29px)}
+.visual-pile .removed{color:#9292b2;text-decoration:line-through;text-decoration-color:#ff6e91;opacity:.65}
+.ks-game-mode .game-instruction[data-v-icon]{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;white-space:nowrap;font-size:0!important}
+.ks-game-mode .game-instruction[data-v-icon]::before{font-size:clamp(16px,3vw,23px)}
+.ks-game-mode .cw-drop{font-size:0}

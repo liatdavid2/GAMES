@@ -55,3 +55,8 @@ footer{text-align:center;color:#d7cffa;font-size:14px;margin:25px 0}
  .draw-shell:has(#workspace:not([hidden])) .paper canvas{width:auto;max-width:100%;max-height:max(130px,calc(100dvh - 155px));margin:auto}
  .palette{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+.ks-visual-game .draw-brand p,.ks-visual-game #hint,.ks-visual-game #toolTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ks-visual-game .mode-tabs .mode-symbol{font-size:clamp(22px,5vw,34px)}
+.ks-visual-game .mode-tabs strong{font-size:11px}
+.ks-visual-game .work-head .save-gallery[data-v-icon]::before{font-size:26px}
+.ks-visual-game .color-button .swatch{width:100%;height:34px}

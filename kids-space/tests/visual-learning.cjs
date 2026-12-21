@@ -14,4 +14,12 @@ for(const [kind,trace] of [['trace-letter','B'],['trace-number','3']]){
  assert.notDeepEqual(c.canvas.toBuffer('image/png'),before);
 }
 assert.equal(L.renderPrompt({subject:'math',prompt:'3 + 4 = ?',kind:'arithmetic'},'quizQ').textContent,'3 + 4 = ?');
+for(let i=0;i<100;i++){
+ const q=L.math(5);const {a,b,op}=q.visualOperands;
+ const box=L.renderPrompt(q,'quizQ'),row=box.children[0];
+ assert.equal(row.children[0].children.length,a);
+ if(op==='+')assert.equal(row.children[2].children.length,b);
+ else assert.equal(row.children[0].children.filter(e=>e.className==='removed').length,b);
+ assert.equal(box.children[1].textContent,q.prompt);
+}
 console.log('PASS: count objects, number/letter tracing with pointer, clear arithmetic');

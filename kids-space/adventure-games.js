@@ -8,12 +8,12 @@ const catalog=[
 {id:'monster-truck',title:'Monster Truck',desc:'Drive over hills, ramps and collect stars',icon:'🛻',small:'🏁',tiny:'⭐',a:'#d56d49',b:'#613d9c'}
 ];
 const el=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
-const btn=(txt,fn,cls='btn secondary')=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b};
+const icons={'◀ Aim left':'◀','Aim right ▶':'▶','◀ Left':'◀','Right ▶':'▶','↑ Jump':'⬆','Brake ◀':'◀','Drive ▶':'▶','Shoot':'🎯','Restart level':'↻','Restart track':'↻','Next level':'⏭','Next track':'⏭','Try again':'↻'};const label=(b,txt)=>{b.textContent=txt;if(icons[txt])b.setAttribute('data-v-icon',icons[txt]);};const btn=(txt,fn,cls='btn secondary')=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;label(b,txt);return b};
 const W=720,H=440,clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 function scene(root,api,hint){
- const row=el('div','gamebar'),score=el('span','score'),desc=el('span','muted small',hint),status=el('p','feedback'),canvas=el('canvas','gamecanvas adventure-canvas'),controls=el('div','gamecontrols adventure-controls');
+ const row=el('div','gamebar'),score=el('span','score'),desc=el('span','muted small game-instruction',hint),status=el('p','feedback'),canvas=el('canvas','gamecanvas adventure-canvas'),controls=el('div','gamecontrols adventure-controls');
  status.setAttribute('role','status');canvas.width=W;canvas.height=H;canvas.tabIndex=0;canvas.setAttribute('aria-label',hint);
- row.append(score,desc);root.append(row,canvas,controls,status);
+ desc.setAttribute('data-v-icon',hint.includes('shoot')?'🔴 🔴 + 🔴 = ✨':hint.includes('keys')?'🧭 → 🗝️':hint.includes('Drive')?'🛻 → 🏁':'🤖 ↑ ⚡');row.append(score,desc);root.append(row,canvas,controls,status);
  const g=canvas.getContext('2d'),held=new Set(),handlers=[];
  const set=(k,on)=>on?held.add(k):held.delete(k);
  function listen(target,event,fn){target.addEventListener(event,fn);handlers.push(()=>target.removeEventListener(event,fn))}
@@ -37,7 +37,7 @@ function bubbleWorld(root,api){
  function neighbor(r,c){return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>y>=0&&y<rows&&x>=0&&x<cols)}
  function pick(){const a=[...new Set(grid.flat().filter(v=>v!==null))];return a.length?a[Math.floor(Math.random()*a.length)]:0}
  function update(){s.score.textContent='Level '+level+' · ⭐ '+points}
- function reset(){grid=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>r<Math.min(4,2+level)?(Math.floor(c/2)+Math.floor(r/2)+level)%Math.min(5,3+level):null));shot=null;done=failed=false;angle=-Math.PI/2;next=pick();s.message('Match 3 or more bubbles of the same color.');update();again.textContent='Restart level'}
+ function reset(){grid=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>r<Math.min(4,2+level)?(Math.floor(c/2)+Math.floor(r/2)+level)%Math.min(5,3+level):null));shot=null;done=failed=false;angle=-Math.PI/2;next=pick();s.message('Match 3 or more bubbles of the same color.');update();label(again,'Restart level')}
  function shoot(){if(!api.active()||shot||done||failed)return;shot={x:W/2,y:397,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,color:next}}
  function flood(start,pred){let q=[start],seen=new Set([start.join(',')]);for(let i=0;i<q.length;i++)for(const n of neighbor(...q[i])){let k=n.join(',');if(!seen.has(k)&&pred(...n)){seen.add(k);q.push(n)}}return q}
  function attach(hit){
@@ -45,7 +45,7 @@ function bubbleWorld(root,api){
   if(hit)choices=neighbor(...hit).filter(([r,c])=>grid[r][c]===null);
   else for(let c=0;c<cols;c++)if(grid[0][c]===null)choices.push([0,c]);
   choices.sort((a,bp)=>Math.hypot(cx(a[1])-b.x,cy(a[0])-b.y)-Math.hypot(cx(bp[1])-b.x,cy(bp[0])-b.y));
-  if(!choices.length){failed=true;again.textContent='Try again';s.message('Try a fresh board!');return}
+  if(!choices.length){failed=true;label(again,'Try again');s.message('Try a fresh board!');return}
   const [r,c]=choices[0];grid[r][c]=b.color;
   const cluster=flood([r,c],(y,x)=>grid[y][x]===b.color);
   if(cluster.length>=3){
@@ -54,8 +54,8 @@ function bubbleWorld(root,api){
    let n=cluster.length;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(grid[y][x]!==null&&!connected.has(y+','+x)){grid[y][x]=null;n++}
    points+=n;api.reward(Math.min(10,n));s.message('Great match! +'+n+' stars');update();
   }
-  if(grid.flat().every(v=>v===null)){done=true;api.progress?.({level:level+1,rounds:1});again.textContent='Next level';s.message('Amazing! Board cleared.');api.reward(3)}
-  else if(grid[rows-1].some(v=>v!==null)){failed=true;again.textContent='Try again';s.message('The board is full. Try again!')}
+  if(grid.flat().every(v=>v===null)){done=true;api.progress?.({level:level+1,rounds:1});label(again,'Next level');s.message('Amazing! Board cleared.');api.reward(3)}
+  else if(grid[rows-1].some(v=>v!==null)){failed=true;label(again,'Try again');s.message('The board is full. Try again!')}
   next=pick();
  }
  function aim(p){angle=clamp(Math.atan2(p.y-397,p.x-W/2),-Math.PI+.12,-.12)}
@@ -73,7 +73,7 @@ function bubbleWorld(root,api){
 function platformWorld(root,api,adventure){
  const s=scene(root,api,adventure?'Move and jump to collect keys, then find the gate.':'Jump between platforms, collect energy and reach the dock.');const g=s.g;
  let level=api.getProgress?.().level||1,world=1880,platforms,items,p,cam=0,done=false,points=0,jumpLatch=false;
- function reset(){world=1880+Math.min(10,level-1)*140;platforms=[{x:0,y:372,w:260},{x:320,y:330,w:190},{x:555,y:283,w:170},{x:780,y:340,w:200},{x:1025,y:288,w:180},{x:1250,y:340,w:190},{x:1495,y:285,w:170},{x:1720,y:370,w:world-1720}];if(level>1){platforms[2].y=260;platforms[4].y=266}items=platforms.slice(1,-1).map((a,i)=>({x:a.x+a.w/2,y:a.y-45,got:false}));p={x:48,y:332,vx:0,vy:0,ground:true,checkpoint:0};done=false;cam=0;jumpLatch=false;again.textContent='Restart level';s.message(adventure?'Collect every key to open the gate.':'Collect every energy star to power the dock.');update()}
+ function reset(){world=1880+Math.min(10,level-1)*140;platforms=[{x:0,y:372,w:260},{x:320,y:330,w:190},{x:555,y:283,w:170},{x:780,y:340,w:200},{x:1025,y:288,w:180},{x:1250,y:340,w:190},{x:1495,y:285,w:170},{x:1720,y:370,w:world-1720}];if(level>1){platforms[2].y=260;platforms[4].y=266}items=platforms.slice(1,-1).map((a,i)=>({x:a.x+a.w/2,y:a.y-45,got:false}));p={x:48,y:332,vx:0,vy:0,ground:true,checkpoint:0};done=false;cam=0;jumpLatch=false;label(again,'Restart level');s.message(adventure?'Collect every key to open the gate.':'Collect every energy star to power the dock.');update()}
  function update(){s.score.textContent='Level '+level+' · '+(adventure?'🗝️':'⚡')+' '+items.filter(i=>i.got).length+' / '+items.length}
  function restartAt(){const a=platforms[p.checkpoint];p.x=a.x+28;p.y=a.y-36;p.vy=0;p.ground=true;s.message('Try that jump again!')}
  s.keyboard({ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump'});s.hold('◀ Left','left');s.hold('Right ▶','right');s.hold('↑ Jump','jump');const again=btn('Restart level',()=>{if(api.active()){if(done)level++;reset()}});s.controls.append(again);
@@ -81,7 +81,7 @@ function platformWorld(root,api,adventure){
   const before=p.y+36;p.x=clamp(p.x+p.vx*dt,0,world-34);p.vy+=1120*dt;p.y+=p.vy*dt;p.ground=false;
   for(let i=0;i<platforms.length;i++){const a=platforms[i];if(p.vy>=0&&before<=a.y+1&&p.y+36>=a.y&&p.x+29>a.x&&p.x+5<a.x+a.w){p.y=a.y-36;p.vy=0;p.ground=true;if(i>p.checkpoint)p.checkpoint=i;break}}
   if(p.y>H+70)restartAt();for(const i of items)if(!i.got&&Math.hypot(p.x+17-i.x,p.y+18-i.y)<38){i.got=true;points++;api.reward(1);update();s.message(adventure?'Key collected!':'Energy collected!')}
-  if(p.x>world-100&&p.ground){if(items.every(i=>i.got)){done=true;api.progress?.({level:level+1,rounds:1});again.textContent='Next level';s.message(adventure?'Gate unlocked! Great adventure!':'Dock powered up! Great job!');api.reward(5)}else s.message('Collect all '+(adventure?'keys':'energy stars')+' first.')}
+  if(p.x>world-100&&p.ground){if(items.every(i=>i.got)){done=true;api.progress?.({level:level+1,rounds:1});label(again,'Next level');s.message(adventure?'Gate unlocked! Great adventure!':'Dock powered up! Great job!');api.reward(5)}else s.message('Collect all '+(adventure?'keys':'energy stars')+' first.')}
   cam=clamp(p.x-220,0,world-W)
  }
  function draw(){sky(g,adventure?'#194c5e':'#171745',adventure?'#397c6c':'#3b3980');g.save();g.translate(-cam,0);for(let i=0;i<platforms.length;i++){const a=platforms[i];rect(g,a.x,a.y,a.w,28,adventure?'#8c625a':'#414d8d');rect(g,a.x,a.y,a.w,8,adventure?'#6be3a1':'#83cfff');if(adventure)glyph(g,i%2?'🌴':'🌿',a.x+25,a.y-17,28);else{for(let x=a.x+10;x<a.x+a.w-4;x+=32)rect(g,x,a.y+14,14,3,'#87a5df')}}for(const i of items)if(!i.got)(adventure?keyIcon:star)(g,i.x,i.y);rect(g,world-75,310,55,60,'#26324f');rect(g,world-69,315,43,51,adventure?'#99694e':'#80d8ea');rect(g,world-42,342,6,6,'#ffe275');hero(g,p.x,p.y,adventure);g.restore()}
@@ -91,12 +91,12 @@ function truckWorld(root,api){
  const s=scene(root,api,'Hold Drive to move, Brake to slow down. Jump on ramps and collect stars.');const g=s.g;
  let level=api.getProgress?.().level||1,x,y,vel,vy,ground,cam,done,items,jumpLatch=false,world;
  function road(t){return 337+40*Math.sin(t/135)+19*Math.sin(t/72+level)+12*Math.sin(t/38)}
- function reset(){world=2400+Math.min(12,level)*200;x=45;y=road(x)-23;vel=vy=0;ground=true;cam=0;done=false;items=Array.from({length:10},(_,i)=>({x:220+i*(world-420)/10,got:false}));again.textContent='Restart track';s.message('Reach the finish flag. Collect as many stars as you can!');update()}
+ function reset(){world=2400+Math.min(12,level)*200;x=45;y=road(x)-23;vel=vy=0;ground=true;cam=0;done=false;items=Array.from({length:10},(_,i)=>({x:220+i*(world-420)/10,got:false}));label(again,'Restart track');s.message('Reach the finish flag. Collect as many stars as you can!');update()}
  function update(){s.score.textContent='Track '+level+' · ⭐ '+items.filter(i=>i.got).length+' / '+items.length}
  s.keyboard({ArrowRight:'drive',d:'drive',ArrowLeft:'brake',a:'brake',ArrowUp:'jump',' ':'jump'});s.hold('Brake ◀','brake');s.hold('Drive ▶','drive');s.hold('↑ Jump','jump');const again=btn('Restart track',()=>{if(api.active()){if(done)level++;reset()}});s.controls.append(again);
  function step(dt){if(done)return;let drive=s.held.has('drive'),brake=s.held.has('brake');vel=clamp(vel+(brake?-480:drive?240:-115)*dt,0,340);const j=s.held.has('jump');if(j&&!jumpLatch&&ground){vy=-365;ground=false}jumpLatch=j;x=clamp(x+vel*dt,0,world);const target=road(x)-23;if(ground){y=target}else{vy+=850*dt;y+=vy*dt;if(y>=target&&vy>=0){y=target;ground=true;vy=0}}
   for(const i of items)if(!i.got&&Math.hypot(x-i.x,y-(road(i.x)-48))<50){i.got=true;api.reward(1);update()}
-  if(x>=world-55){done=true;api.progress?.({level:level+1,rounds:1});again.textContent='Next track';s.message('You finished! ⭐');api.reward(3)}cam=clamp(x-210,0,world-W)
+  if(x>=world-55){done=true;api.progress?.({level:level+1,rounds:1});label(again,'Next track');s.message('You finished! ⭐');api.reward(3)}cam=clamp(x-210,0,world-W)
  }
  function draw(){sky(g,'#372555','#d07d63');g.save();g.translate(-cam,0);g.beginPath();g.moveTo(cam,H);for(let t=cam;t<=cam+W+8;t+=8)g.lineTo(t,road(t));g.lineTo(cam+W+8,H);g.closePath();g.fillStyle='#654b71';g.fill();g.beginPath();for(let t=cam;t<=cam+W+8;t+=8){if(t===cam)g.moveTo(t,road(t));else g.lineTo(t,road(t))}g.strokeStyle='#ffd69c';g.lineWidth=5;g.stroke();
  for(const i of items)if(!i.got)star(g,i.x,road(i.x)-48,13);glyph(g,'🏁',world-45,road(world-45)-44,40);g.save();g.translate(x,y);g.rotate(ground?Math.atan2(road(x+10)-road(x-10),20):0);rect(g,-32,-18,65,22,'#f67562');rect(g,-6,-32,27,15,'#8de5f7');rect(g,-31,-15,20,10,'#ffb18b');for(const a of [-22,22]){g.beginPath();g.arc(a,10,14,0,Math.PI*2);g.fillStyle='#1d203a';g.fill();g.beginPath();g.arc(a,10,6,0,Math.PI*2);g.fillStyle='#c5c8dc';g.fill()}g.restore();g.restore()}

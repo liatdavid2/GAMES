@@ -1,5 +1,5 @@
 KIDS SPACE / AR WORLD — Third-party notices
-Release 19 | Updated 2026-12-21
+Release 21 | Updated 2026-12-21
 
 MediaPipe Tasks Vision (@mediapipe/tasks-vision 0.10.21)
 Copyright The MediaPipe Authors.

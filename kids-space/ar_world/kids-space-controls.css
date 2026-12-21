@@ -14,3 +14,16 @@
 .ks-arbar{box-sizing:border-box;gap:8px;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left))}
 .ks-arbar .fullscreen-btn{border:1px solid #927bd8;border-radius:9px;background:#25234e;color:#fff;font-size:22px;min-width:38px;min-height:36px;line-height:1;cursor:pointer}
 @media(max-width:800px){.ks-arbar{justify-content:space-between;font-size:12px}.ks-arbar .ks-practice{min-height:36px;padding:4px 10px}.ks-arbar .ks-back{display:flex;align-items:center;min-height:38px}}
+
+.ks-visual-game button[data-v-icon],.ks-visual-game a[data-v-icon]{font-size:0!important;min-width:40px}
+.ks-visual-game button[data-v-icon]::before,.ks-visual-game a[data-v-icon]::before{content:attr(data-v-icon);font-size:22px;line-height:1.2;display:inline-block}
+.ks-visual-game button[data-v-icon] > *{display:none!important}
+.ks-visual-game .cat-name,.ks-visual-game .color-button .label{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+.ks-visual-game .cat-icon{font-size:25px}
+.ks-visual-young .mode-tabs strong{font-size:10px}
+.visual-arithmetic{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.visual-pile{display:grid;grid-template-columns:repeat(5,minmax(15px,1fr));gap:2px;color:#65e9d0;font-size:clamp(17px,5vw,29px)}
+.visual-pile .removed{color:#9292b2;text-decoration:line-through;text-decoration-color:#ff6e91;opacity:.65}
+.visual-arithmetic{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px auto}
+.visual-pile{display:grid;grid-template-columns:repeat(5,minmax(15px,1fr));gap:2px;color:#65e9d0;font-size:clamp(17px,5vw,29px)}
+.visual-pile .removed{color:#9292b2;text-decoration:line-through;text-decoration-color:#ff6e91;opacity:.65}

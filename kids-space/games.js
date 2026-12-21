@@ -7,11 +7,11 @@ const catalog=[
 {id:'memory',artwork:'ar_world/assets/worlds/animals.webp',name:'MEMORY MATCH',title:'Memory Match',desc:'Find matching animals',icon:'🦊',small:'🐼',tiny:'🐸',a:'#be6f51',b:'#743955'},
 {id:'snake',name:'SNAKE',title:'Snake',desc:'Collect apples and grow your snake',icon:'🐍',small:'🍎',tiny:'⭐',a:'#2b997e',b:'#23546a'},
 {id:'pattern',artwork:'ar_world/assets/worlds/space.webp',name:'PATTERN MAGIC',title:'Pattern Magic',desc:'Discover what comes next',icon:'🧩',small:'🌟',tiny:'🔮',a:'#399a83',b:'#224b68'},
-{id:'art',artwork:'ar_world/assets/worlds/pop.webp',name:'DRAW WORLD',title:'Draw World',desc:'Draw, color by number or letter',icon:'🎨',small:'🖌️',tiny:'🌸',a:'#bc5c91',b:'#673b81'}];
+{id:'art',name:'DRAW WORLD',title:'Draw World',desc:'Draw, color by number or letter',icon:'🎨',small:'🖌️',tiny:'🌸',a:'#bc5c91',b:'#673b81'}];
 const el=(tag,cls,txt)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
-function button(txt,fn,cls='btn secondary'){let b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}
+const actionIcons={'Next level':'⏭','Shuffle again':'🔀','Restart':'↻','Play again':'↻','Save drawing':'💾','New canvas':'🗑️'};function button(txt,fn,cls='btn secondary'){let b=el('button',cls,txt);b.type='button';b.onclick=fn;if(actionIcons[txt])b.setAttribute('data-v-icon',actionIcons[txt]);return b}
 function download(canvas,name){canvas.toBlob(blob=>{if(!blob)return;let url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png')}
-function bar(root,score,desc){let b=el('div','gamebar');let s=el('span','score',score);b.append(s,el('span','muted small',desc));root.append(b);return s}
+function bar(root,score,desc){let b=el('div','gamebar');let s=el('span','score',score);const hint=el('span','muted small game-instruction',desc);const guide={'💎':'➡️ 💎','🦊':'🦊 + 🦊 = ✓','🍎':'🐍 → 🍎','⭐':'🔴 🔵 🔴 ❔','🎨':'🎨 ✎'};for(const [key,value] of Object.entries(guide))if(score.startsWith(key))hint.setAttribute('data-v-icon',value);b.append(s,hint);root.append(b);return s}
 function diamonds(root,api){
 const score=bar(root,'💎 0 / 7','Use arrow keys or swipe across the maze');let c=el('canvas','gamecanvas');c.width=600;c.height=420;root.append(c);let ctx=c.getContext('2d'),W=10,H=7,S=60,player={x:0,y:0},points=[],walls=new Set(),collected=0,level=api.getProgress?.().level||1;
 function reset(){player={x:0,y:0};points=[];walls=new Set(['2,0','2,1','2,2','4,2','5,2','6,2','7,2','5,4','5,5','1,4','2,4','3,4','8,4','8,5']);for(const [x,y] of [[1,2],[3,0],[6,0],[9,2],[4,4],[7,5],[1,6]])points.push({x,y});collected=0;draw()}

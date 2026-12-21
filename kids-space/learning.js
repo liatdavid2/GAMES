@@ -81,7 +81,7 @@ function math(age,level){
  const min=kind==='count'?1:0,max=kind==='count'?(tier===3?5:10):Math.max(10,answer+Math.max(5,Math.min(20,Math.ceil(answer*.2))));
  const span=kind==='count'?10:Math.max(5,Math.min(20,Math.ceil(answer*.2)));
  const candidates=Array.from({length:Math.min(max,answer+span)-Math.max(min,answer-span)+1},(_,i)=>String(Math.max(min,answer-span)+i));
- return {subject:'math',kind,prompt,objects,answer:String(answer),options:uniqueChoices(String(answer),candidates)};
+ const visualOperands=tier===5&&kind==='arithmetic'?{a,b,op:prompt.includes(' + ')?'+':'−'}:undefined;return {subject:'math',kind,prompt,objects,visualOperands,answer:String(answer),options:uniqueChoices(String(answer),candidates)};
 }
 /* Shared quiz visual for all games. Optional finger/mouse tracing is practice,
    independent of the multiple-choice answer. No text-to-speech or external assets. */
@@ -90,6 +90,11 @@ function renderPrompt(q,className){
  if(q.kind==='count'&&Array.isArray(q.objects)){
   const grid=document.createElement('div');grid.className='question-objects';grid.setAttribute('aria-label','Count the pictures');for(const icon of q.objects){const item=document.createElement('span');item.textContent=icon;grid.append(item)}
   const mark=document.createElement('div');mark.className='question-mark';mark.textContent='= ?';box.append(grid,mark);
+ }else if(q.visualOperands){
+  const {a,b,op}=q.visualOperands,row=document.createElement('div');row.className='visual-arithmetic';
+  const pile=(n,removed=0)=>{const e=document.createElement('div');e.className='visual-pile';for(let i=0;i<n;i++){const dot=document.createElement('span');dot.className=i>=n-removed?'removed':'';dot.textContent='●';e.append(dot)}return e};
+  row.append(pile(a,op==='−'?b:0));if(op==='+'){const plus=document.createElement('span');plus.textContent='+';row.append(plus,pile(b))}
+  const equation=document.createElement('div');equation.className='visual-equation';equation.textContent=q.prompt;box.append(row,equation);
  }else if(q.kind==='trace-letter'||q.kind==='trace-number'){
   const trace=document.createElement('canvas');trace.className='letter-trace';trace.width=240;trace.height=150;trace.setAttribute('aria-label','Trace '+q.trace);
   const g=trace.getContext?.('2d');

@@ -43,8 +43,8 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 - Snake replaces Bubble Pop; collect apples and avoid walls and your own tail with arrow keys, swipe, or the on-screen directional pad. The best apple score is saved per child. Existing Bubble Pop scores are not transferred to the new game; learning and allowed-game settings migrate. Home game cards are now compact, retaining level/score labels.
 
 ## Updating an existing GitHub Pages deployment
-- Extract this ZIP over the existing published directory and commit/push all changed files. The footer now shows **v19 · Refresh**. Snake replaces Bubble Pop.
-- If an old game launcher remains visible, open the same site's `refresh.html?v=19`, click Refresh to v19, and then reopen the site. This unregisters only the service worker for this site and clears only its cached website files; local profiles, drawings and stage progress are untouched. Versioned JavaScript/CSS URLs and network-first fetching avoid stale files.
+- Extract this ZIP over the existing published directory and commit/push all changed files. The footer now shows **v21 · Refresh**. Snake replaces Bubble Pop.
+- If an old game launcher remains visible, open the same site's `refresh.html?v=21`, click Refresh to v21, and then reopen the site. This unregisters only the service worker for this site and clears only its cached website files; local profiles, drawings and stage progress are untouched. Versioned JavaScript/CSS URLs and network-first fetching avoid stale files.
 - If refresh.html returns 404, inspect the deployment branch/folder and wait for the successful GitHub Pages deployment. Do not clear all site data; that would erase local saves.
 
 ## Testing
@@ -98,3 +98,9 @@ The home page now contains five worlds: AR World, Draw World, DIY World, Science
 - DIY World is renamed Career World (existing internal ID and saved progress retained). It now includes a pretend doctor checkup, cooking as a chef, and nail art.
 - Building World includes three separate modular assembly activities: palace, car and robot. Choose and match the parts, customize their colors, and earn stars upon completion. Creations are session-only, but cumulative completion counts and stars persist.
 - Older DIY learning and lock settings are copied to Building World on first migration. The six-world launcher and all eight Adventure games remain.
+
+## v20
+The six home world cards are arranged in two equal rows of three; small screens use compact centered tiles. Adventure game menus are unchanged.
+
+## v21 — Visual-first games
+Game interfaces use large pictogram controls, visual targets, symbolic objectives and compact feedback, including Draw and AR activity controls. Original labels remain available to assistive technology. Age-five addition and subtraction include visual counters; all language-learning letters and words remain available. Parent settings are unchanged. No new image assets or speech services were added.
