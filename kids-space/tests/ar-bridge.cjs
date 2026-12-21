@@ -21,7 +21,7 @@ function harness(store,filename='index.html',game='ar'){
 (async()=>{
  const store=new Map([['kids-space-v1',JSON.stringify(initial())]]);
  let a=harness(store);assert.equal(a.redirect(),undefined);assert.equal(a.dialog().open,true);assert(a.findText('🔢 Math time!'));assert.equal(a.window.KidsSpaceWorld.active(),false);await assert.rejects(a.mediaDevices.getUserMedia({video:true}),{name:'NotAllowedError'});
- const answer=(h,label)=>{const choices=walk(h.body,e=>e.className==='ks-choices');assert(h.findText(label).disabled);for(const btn of choices.children)btn.onclick();assert(!h.findText(label).disabled);h.findText(label).onclick()};
+ const answer=(h,label)=>{const choices=walk(h.body,e=>e.className==='ks-choices');assert(!h.findText(label));for(const btn of choices.children){btn.onclick();if(!h.dialog().open)break;assert(btn.disabled);assert(!h.window.KidsSpaceWorld.active())}assert(!h.dialog().open);assert(h.window.KidsSpaceWorld.active());};
  answer(a,'Start AR World');assert(a.window.KidsSpaceWorld.active());a.advance(200);a.leave();
  let b=harness(store,'ar-hunt/body-filters.html');assert(b.dialog().open);assert(b.findText('🔤 English time!'));answer(b,'Start AR World');b.advance(299);assert(!b.dialog().open);b.advance(1);assert(b.findText('🔢 Math time!'));answer(b,'Back to AR World');b.leave();
  const off=harness(new Map([['kids-space-v1',JSON.stringify(initial('mixed',false))]]));off.advance(650);assert.equal(off.dialog().open,false);
@@ -29,6 +29,6 @@ function harness(store,filename='index.html',game='ar'){
  request=off.mediaDevices.getUserMedia({video:true});off.window.KidsSpaceARBridge.pause();off.resolve(off.makeStream());await assert.rejects(request,{name:'AbortError'});assert.equal(off.stopped(),2);
  const missing=harness(new Map());assert.equal(missing.redirect(),'https://example.test/kids-space/');
  const locked=initial();locked.profiles[0].stats.seconds=2700;assert.equal(harness(new Map([['kids-space-v1',JSON.stringify(locked)]])).redirect(),'https://example.test/kids-space/');
- const ds=initial();ds.profiles[0].games.art={enabled:true,mode:'english'};const draw=harness(new Map([['kids-space-v1',JSON.stringify(ds)]]),'index.html','art');assert(draw.findText('🔤 English time!'));assert(draw.findText('Start Draw World'));answer(draw,'Start Draw World');draw.advance(300);assert(draw.findText('Back to Draw World'));
+ const ds=initial();ds.profiles[0].games.art={enabled:true,mode:'english'};const draw=harness(new Map([['kids-space-v1',JSON.stringify(ds)]]),'index.html','art');assert(draw.findText('🔤 English time!'));assert(!draw.findText('Start Draw World'));answer(draw,'Start Draw World');draw.advance(300);assert(draw.dialog().open);answer(draw,'Back to Draw World');
  console.log('PASS: standalone AR/Draw entry exercises, five-minute exercises, parent opt-out, camera pause, protection for missing or expired profile.');
 })().catch(e=>{console.error(e);process.exit(1)});

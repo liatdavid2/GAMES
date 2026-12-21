@@ -82,7 +82,7 @@ function preload(){
     for(const entry of meta.items){
       const [id] = entry.split(':');
       const im = new Image();
-      im.dataset.src = 'assets/accessories/' + kind + '-' + id + '.png?v=15';
+      im.dataset.src = 'assets/accessories/' + kind + '-' + id + '.png?v=16';
       imgs[kind + '-' + id] = im;
     }
   }
@@ -96,7 +96,7 @@ function syncViewportAspect(){
   viewport.style.aspectRatio = `${c.width} / ${c.height}`;
 }
 
-const captureIcons={record:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',save:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',processing:'<path d="M12 3a9 9 0 1 1-9 9"/>',photo:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>'};
+const captureIcons={record:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',save:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',processing:'<path d="M12 3a9 9 0 1 1-9 9"/>',photo:'<path d="M3 7h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/>'};
 function captureIcon(k){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+captureIcons[k]+'</svg>';}
 function setRecordButton(mode){
  recordMode=mode; const btn=$('record'); const labels={record:['●','Record video'],stop:['■','Stop recording'],processing:['…','Preparing video'],save:['⬇','Save video']}; const [symbol,label]=labels[mode];btn.innerHTML=captureIcon(mode)+'<span class="capture-label">'+label+'</span>';btn.setAttribute('aria-label',label);btn.title=mode==='record'?ARVideo.LIMIT_MESSAGE:label;btn.dataset.mode=mode;updateCameraButton();btn.disabled=mode==='processing'||(mode==='record'&&(!stream||!c.captureStream||!window.MediaRecorder));

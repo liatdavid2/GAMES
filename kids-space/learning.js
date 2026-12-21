@@ -111,5 +111,11 @@ function gameProgress(p,id){const all=progress(p).games;let r=Object.hasOwn(all,
 function updateGame(p,id,change){const r=gameProgress(p,id);if(change.level!==undefined)r.level=Math.max(r.level,progressNumber(change.level,1000));if(change.best!==undefined)r.best=Math.max(r.best,progressNumber(change.best));for(const k of ['visits','stars','rounds','correct'])if(change[k]!==undefined)r[k]=progressNumber(r[k]+progressNumber(change[k]));if(r.visits===0)r.visits=1;return r}
 function topic(q){if(q.id)return 'Custom';if(q.subject==='math'){if(q.kind==='count')return 'Counting';if(q.kind==='trace-number')return 'Numbers';if(q.prompt.includes('%'))return 'Percentages';if(q.prompt.includes(' + '))return 'Addition';if(q.prompt.includes(' − '))return 'Subtraction';if(q.prompt.includes(' × '))return 'Multiplication';if(q.prompt.includes(' ÷ '))return 'Division';return 'Math'}return ({'trace-letter':'Letters','first-letter':'First letters','starts-with':'Starting letters','picture-word':'Vocabulary','definition':'Vocabulary','sentence':'Sentences'})[q.kind]||'English'}
 function recordAnswer(p,q,first,correct){const all=progress(p).learning;const subject=q.subject==='math'?'math':'english';const group=all[subject]||(all[subject]={});const key=topic(q),r=group[key]||(group[key]={attempted:0,firstCorrect:0,solved:0});if(first){r.attempted=progressNumber(r.attempted)+1;if(correct)r.firstCorrect=progressNumber(r.firstCorrect)+1}if(correct)r.solved=progressNumber(r.solved)+1;}
-window.Learning={question,math,english,shuffle,renderPrompt,progress,gameProgress,updateGame,recordAnswer,topic};
+function fullscreenButton(){
+ const b=document.createElement('button');b.type='button';b.className='fullscreen-btn';b.textContent='⛶';b.setAttribute('aria-label','Full screen');b.title='Full screen';
+ b.hidden=!(document.fullscreenEnabled&&document.documentElement?.requestFullscreen);
+ b.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{} b.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen');b.title=document.fullscreenElement?'Exit full screen':'Full screen';};
+ return b;
+}
+window.Learning={fullscreenButton,question,math,english,shuffle,renderPrompt,progress,gameProgress,updateGame,recordAnswer,topic};
 })();

@@ -22,3 +22,36 @@ footer{text-align:center;color:#d7cffa;font-size:14px;margin:25px 0}
 #save{grid-column:1/-1}
 #galleryOwner,#galleryStatus{color:#ddd4f8}
 @media(max-width:520px){.mode-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.saved-actions button{flex:1;min-width:70px}}
+
+/* Save is always above the canvas, not buried below the palette. */
+.work-head .save-gallery{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;background:linear-gradient(135deg,#236f7a,#4d4299);border:1px solid #8df7ef;box-shadow:0 0 10px #49d9f34d}
+.work-head .save-gallery span{font-size:20px;line-height:1}
+.work-head #saveStatus{flex-basis:100%;min-height:0;font-size:12px}
+.work-head #saveStatus:empty{display:none}
+@media(max-width:800px),(max-height:500px) and (pointer:coarse){
+ .draw-shell{padding:7px max(6px,env(safe-area-inset-right)) 10px max(6px,env(safe-area-inset-left));width:100%;max-width:none}
+ .draw-brand{margin:3px 0 8px}.draw-brand h1{font-size:29px}.draw-brand p{display:none}
+ .mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 10px;max-width:none}
+ .mode-tabs button{padding:5px 2px;border-radius:9px;gap:3px;min-height:47px}
+ .mode-tabs .mode-symbol{font-size:15px}.mode-tabs strong{font-size:10px;line-height:1.05}
+ .work-head{position:sticky;top:44px;z-index:5;margin:0 0 5px;padding:5px;background:#131533f5;gap:4px;border-radius:8px;justify-content:flex-start}
+ .work-head h2{font-size:14px;flex:1;min-width:70px;overflow-wrap:anywhere}
+ .work-head .secondary,.work-head .save-gallery{min-height:40px;padding:6px 8px;font-size:12px}
+ .work-head .progress{order:3;flex:1 0 100%;min-width:0;font-size:11px;flex-direction:row;align-items:center}
+ .work-head .progress meter{flex:1;width:auto}
+ .work-head #saveStatus{order:4}
+ .studio-grid{gap:6px;grid-template-columns:minmax(0,1fr)}
+ .paper{padding:3px;border-radius:10px}.paper canvas{border-radius:6px}
+ .tools-panel{padding:8px;border-radius:10px}.tools-panel h3{font-size:14px}.tools-panel p{margin-bottom:5px}
+ .palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ .color-button{padding:3px 1px;min-height:40px}.swatch{width:28px;height:28px}
+ #feedback{min-height:0;margin:5px 0;font-size:12px}.tool-actions{margin-top:6px;gap:5px}
+ #brushTools{margin-top:7px}#brushTools input{margin:4px 0}
+ .draw-shell footer{display:none}
+}
+@media(max-height:500px) and (pointer:coarse) and (orientation:landscape){
+ .draw-shell:has(#workspace:not([hidden])) .draw-brand{display:none}
+ .draw-shell:has(#workspace:not([hidden])) .studio-grid{grid-template-columns:minmax(0,1fr) minmax(160px,32%)}
+ .draw-shell:has(#workspace:not([hidden])) .paper canvas{width:auto;max-width:100%;max-height:max(130px,calc(100dvh - 155px));margin:auto}
+ .palette{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

@@ -11,3 +11,6 @@
 @media(max-width:800px){body.ks-ar-page.ar-editor main,body.ks-ar-page.ks-ar-makeup main{height:calc(100dvh - 44px)!important;max-height:calc(100dvh - 44px)!important;min-height:0!important}}
 @media(min-width:801px){body.ks-ar-page.ar-editor main{min-height:calc(100dvh - 44px)}}
 .question-objects{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));justify-content:center;gap:8px;max-width:330px;margin:0 auto 10px}.question-objects span{font-size:clamp(31px,7vw,51px);line-height:1.2}.question-mark{font-size:clamp(26px,7vw,45px);margin:8px 0}.visual-equation{font-size:clamp(30px,7vw,46px);font-weight:900;direction:ltr}.letter-trace{display:block;width:min(100%,240px);height:auto;border-radius:16px;margin:0 auto;touch-action:none;cursor:crosshair}.visual-choices button{font-size:clamp(26px,6vw,39px);min-height:68px}
+.ks-arbar{box-sizing:border-box;gap:8px;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left))}
+.ks-arbar .fullscreen-btn{border:1px solid #927bd8;border-radius:9px;background:#25234e;color:#fff;font-size:22px;min-width:38px;min-height:36px;line-height:1;cursor:pointer}
+@media(max-width:800px){.ks-arbar{justify-content:space-between;font-size:12px}.ks-arbar .ks-practice{min-height:36px;padding:4px 10px}.ks-arbar .ks-back{display:flex;align-items:center;min-height:38px}}

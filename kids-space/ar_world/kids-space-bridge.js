@@ -1,7 +1,7 @@
 /* Top-level AR world controller. Same-origin local profile, timer and learning as Kids Space. */
 (()=>{'use strict';
  const root=new URL('.',document.currentScript.src),home=new URL('../',root);
- const gameId=document.currentScript.dataset?.game==='art'?'art':'ar',worldName=gameId==='art'?'Draw World':'AR World';
+ const gameId=document.currentScript.dataset?.game==='art'?'art':'ar';
  const KEY='kids-space-v1',LEASE='kids-space-active-v1',TAB=crypto.randomUUID?crypto.randomUUID():String(Math.random());
  const EVERY=300,streams=new Set();let suspended=true,generation=0,profileId=null,quiz=null,leaseMine=false,active=false,lastTick=performance.now(),bar,clock,practice,dialog;
  const media=navigator.mediaDevices;
@@ -38,15 +38,13 @@
  function update(p){if(clock)clock.textContent='◷ '+format(remaining(p));if(practice)practice.hidden=subject(p)==='off'}
  function showQuiz(entry=false){
   const d=read();if(!active||quiz||!d||!allowed(d.p)||subject(d.p)==='off')return;
-  pause();const mode=subject(d.p),kind=mode==='mixed'?(d.p.stats.correct%2?'english':'math'):mode,q=window.Learning.question(kind,d.p);quiz={q,answered:false,attempted:false};
+  pause();const mode=subject(d.p),kind=mode==='mixed'?(d.p.stats.correct%2?'english':'math'):mode,q=window.Learning.question(kind,d.p);quiz={q,answered:false,attempted:false};const token=quiz;
   dialog.replaceChildren();
   const h=make('h2','',kind==='math'?'🔢 Math time!':'🔤 English time!'),question=window.Learning.renderPrompt(q,'ks-question'),choices=make('div','ks-choices'),feedback=make('p','ks-feedback','');
   feedback.setAttribute('aria-live','polite');if(kind==='math'||['trace-letter','first-letter'].includes(q.kind))choices.classList.add('visual-choices');
-  const next=make('button','ks-action',(entry?'Start ':'Back to ')+worldName);next.disabled=true;
-  for(const choice of q.options){const b=make('button','',choice);b.onclick=()=>{if(!quiz||quiz.answered)return;const data=read();if(!data||!allowed(data.p)){exit();return}const correct=choice===q.answer;window.Learning.recordAnswer(data.p,q,!quiz.attempted,correct);quiz.attempted=true;if(!write(data.s)){exit();return}if(!correct){b.classList.add('wrong');b.disabled=true;feedback.textContent='Almost! Try again 😊';return}quiz.answered=true;data.p.stats.correct++;data.p.stats.stars++;data.p.stats.since=0;if(!write(data.s)){exit();return}b.classList.add('correct');feedback.textContent='Great job! ⭐ You earned a star';for(const x of choices.children)x.disabled=true;next.disabled=false};choices.append(b)}
-  next.onclick=()=>{quiz=null;dialog.close();lastTick=performance.now();if(active&&document.visibilityState==='visible')resume()};
+  for(const choice of q.options){const b=make('button','',choice);b.onclick=()=>{if(quiz!==token||quiz.answered)return;const data=read();if(!data||!allowed(data.p)){exit();return}const correct=choice===q.answer;window.Learning.recordAnswer(data.p,q,!quiz.attempted,correct);quiz.attempted=true;if(!write(data.s)){exit();return}if(!correct){b.classList.add('wrong');b.disabled=true;feedback.textContent='Almost! Try again 😊';return}quiz.answered=true;data.p.stats.correct++;data.p.stats.stars++;data.p.stats.since=0;if(!write(data.s)){exit();return}b.classList.add('correct');feedback.textContent='Great job! ⭐ You earned a star';for(const x of choices.children)x.disabled=true;quiz=null;dialog.close();lastTick=performance.now();if(active&&document.visibilityState==='visible')resume()};choices.append(b)}
   const back=make('a','ks-back','← Kids Space');back.href=home.href;
-  dialog.append(h,question,choices,feedback,next,back);dialog.showModal();
+  dialog.append(h,question,choices,feedback,back);dialog.showModal();
  }
  function tick(progress=true){
   const now=performance.now(),delta=Math.min(2,Math.max(0,(now-lastTick)/1000));lastTick=now;
@@ -60,7 +58,7 @@
  function init(){
   const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}profileId=d.p.id;active=true;window.Learning.updateGame(d.p,gameId,{visits:1});if(!write(d.s)){exit();return}lastTick=performance.now();
   document.body.classList.add('ks-ar-page');if(location.pathname.includes('/makeup/'))document.body.classList.add('ks-ar-makeup');
-  bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Kids Space');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=()=>showQuiz();bar.append(back,clock,practice);document.body.prepend(bar);
+  bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Home');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=()=>showQuiz();bar.append(back,clock,practice,window.Learning.fullscreenButton());document.body.prepend(bar);
   dialog=make('dialog','ks-learning-dialog');dialog.addEventListener('cancel',e=>e.preventDefault());document.body.append(dialog);
   update(d.p);if(subject(d.p)!=='off')showQuiz(true);else resume();
   setInterval(tick,1000);

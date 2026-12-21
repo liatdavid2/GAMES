@@ -64,3 +64,44 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
 @media(min-width:1200px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:590px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gamecard{grid-template-columns:41px minmax(0,1fr);padding:9px 7px;gap:3px 7px;min-height:91px}.gamecard .cover{width:41px;height:41px;border-radius:9px}.gamecard .cover .art{font-size:23px}.gamecard .cardbody h3{font-size:13px}.gamecard .learnlabel,.gamecard .saved-progress{font-size:9px}}
+/* Child-friendly player chooser; parent settings remain separately locked. */
+.player-list{gap:10px;margin:16px 0}.player-choice{width:100%;text-align:left;gap:12px;padding:12px 14px;min-height:72px;color:#f9f6ff;cursor:pointer}.player-choice:hover{border-color:#d3b7ff;background:#463668}.player-choice.current{background:#453970;border-color:#a9e7d3}.player-avatar{font-size:34px;line-height:1;flex:none;width:44px;text-align:center}.player-details{display:flex;flex-direction:column;flex:1;gap:4px;min-width:0;overflow-wrap:anywhere}.player-select-label{color:#aadbc6;font-size:13px;flex:none}.profileBtn,.profile{white-space:nowrap}.profile .player-name{display:inline-block;max-width:100px;text-overflow:ellipsis;overflow:hidden;vertical-align:middle}.profile .player-chevron{display:inline-block;margin-left:5px;color:#d1c2f5}
+@media(max-width:520px){.profile .player-name{display:inline-block;max-width:64px}.profile .player-chevron{display:inline-block}.player-choice{min-height:64px}}
+
+/* A single narrow game menu and the largest usable play area on phones. */
+.game-time{display:none;font-variant-numeric:tabular-nums;color:#ffe59b;white-space:nowrap}
+.game-time.low{color:#ff9ba8}
+.fullscreen-btn{background:#25234e;border:1px solid #927bd8;border-radius:9px;color:#fff;font-size:23px;min-width:40px;min-height:38px;padding:0 6px;line-height:1}
+.fullscreen-btn[hidden]{display:none!important}
+@media(max-width:800px),(max-height:500px) and (pointer:coarse){
+ body.ks-game-mode{min-height:100dvh}
+ .ks-game-mode>.topbar,.ks-game-mode>footer{display:none}
+ .ks-game-mode #app{max-width:none;width:100%;padding:0;display:flex;flex-direction:column;min-height:100dvh}
+ .ks-game-mode .gamehead{position:sticky;top:0;z-index:5;flex-shrink:0;background:#10132ef8;border-bottom:1px solid #8769d9;margin:0;min-height:44px;padding:3px max(7px,env(safe-area-inset-right)) 3px max(7px,env(safe-area-inset-left));gap:5px}
+ .ks-game-mode .gamehead>div:first-child{min-width:0;flex:1}
+ .ks-game-mode .gamehead h1{font-size:clamp(11px,3.4vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ks-game-mode .gamehead .sub{display:none}
+ .ks-game-mode .gamehead .actions{flex-wrap:nowrap;gap:5px;flex-shrink:0}
+ .ks-game-mode .gamehead .actions .btn{min-height:38px;font-size:12px;padding:5px 8px;white-space:nowrap}
+ .ks-game-mode .game-time{display:inline;font-size:12px}
+ .ks-game-mode .fullscreen-btn{min-width:35px;min-height:38px;font-size:21px}
+ .ks-game-mode .gamearea{flex:1;display:flex;flex-direction:column;min-height:0;border:0;border-radius:0;box-shadow:none;padding:8px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:visible;gap:6px}
+ .ks-game-mode .gamebar{margin:0;gap:5px;font-size:13px}
+ .ks-game-mode .gamebar .small{font-size:11px}
+ .ks-game-mode .gamearea .gamecanvas{width:auto;height:auto;max-width:100%;max-height:max(150px,calc(100dvh - 225px));margin:auto;flex-shrink:0;border-radius:10px}
+ .ks-game-mode .gamecontrols{margin:4px 0;gap:6px}
+ .ks-game-mode .gamecontrols .btn{min-height:40px;padding:7px 13px}
+ .ks-game-mode .dpad{grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,43px);gap:4px;margin:0 auto}
+ .ks-game-mode .gamearea .feedback{margin:2px 0;min-height:1.2em;font-size:13px}
+ .ks-game-mode .memorygrid,.ks-game-mode .pattern{margin:auto;max-width:100%}
+ .ks-game-mode .memorygrid{width:min(100%,480px);grid-template-columns:repeat(4,minmax(0,1fr))}
+ .ks-game-mode .memorygrid button{min-width:0}
+}
+@media(max-height:500px) and (pointer:coarse) and (orientation:landscape){
+ .ks-game-mode .gamearea .gamecanvas{max-height:max(155px,calc(100dvh - 125px))}
+ .ks-game-mode .gamearea:has(.dpad){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .ks-game-mode .gamearea:has(.dpad) .gamebar{grid-column:1/-1}
+ .ks-game-mode .gamearea:has(.dpad) .gamecanvas{grid-column:1;grid-row:2/5}
+ .ks-game-mode .gamearea:has(.dpad) .dpad{grid-column:2;grid-row:2}
+ .ks-game-mode .gamearea:has(.dpad) .gamecontrols,.ks-game-mode .gamearea:has(.dpad) .feedback{grid-column:2}
+}
