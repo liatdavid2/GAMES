@@ -9,10 +9,10 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'sw.js'),'u
 (async()=>{
  let install;handlers.install({waitUntil:p=>install=p});await install;
  assert(installRequests.every(r=>r.cache==='reload'));
- assert(installRequests.some(r=>r.url===scope+'games.js?v=16'));
- const request=new Request(scope+'games.js?v=16');let response;handlers.fetch({request,respondWith:p=>response=p});assert.match(await (await response).text(),/^fresh:/);assert.equal(lastOptions.cache,'no-store');
+ assert(installRequests.some(r=>r.url===scope+'games.js?v=17'));
+ const request=new Request(scope+'games.js?v=17');let response;handlers.fetch({request,respondWith:p=>response=p});assert.match(await (await response).text(),/^fresh:/);assert.equal(lastOptions.cache,'no-store');
  network=false;handlers.fetch({request,respondWith:p=>response=p});assert.match(await (await response).text(),/^fresh:/);
- const index=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(index.includes('games.js?v=16'));assert(index.includes('v16 · Refresh'));
+ const index=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(index.includes('games.js?v=17'));assert(index.includes('v17 · Refresh'));
  const refresh=fs.readFileSync(path.join(root,'refresh.html'),'utf8');assert(!/localStorage|indexedDB|deleteDatabase/.test(refresh));assert(refresh.includes('r.scope===scope'));
  assert(JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8')).games.includes('Snake'));
  console.log('PASS: network-first versioned game scripts, cache reload/fallback, version marker and refresh preserving saved profiles.');

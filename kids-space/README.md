@@ -43,8 +43,8 @@ Copy all extracted files into the published directory (for example, GAMES/kids-s
 - Snake replaces Bubble Pop; collect apples and avoid walls and your own tail with arrow keys, swipe, or the on-screen directional pad. The best apple score is saved per child. Existing Bubble Pop scores are not transferred to the new game; learning and allowed-game settings migrate. Home game cards are now compact, retaining level/score labels.
 
 ## Updating an existing GitHub Pages deployment
-- Extract this ZIP over the existing published directory and commit/push all changed files. The footer now shows **v16 · Refresh**. Snake replaces Bubble Pop.
-- If an old game launcher remains visible, open the same site's `refresh.html?v=16`, click Refresh to v16, and then reopen the site. This unregisters only the service worker for this site and clears only its cached website files; local profiles, drawings and stage progress are untouched. Versioned JavaScript/CSS URLs and network-first fetching avoid stale files.
+- Extract this ZIP over the existing published directory and commit/push all changed files. The footer now shows **v17 · Refresh**. Snake replaces Bubble Pop.
+- If an old game launcher remains visible, open the same site's `refresh.html?v=17`, click Refresh to v17, and then reopen the site. This unregisters only the service worker for this site and clears only its cached website files; local profiles, drawings and stage progress are untouched. Versioned JavaScript/CSS URLs and network-first fetching avoid stale files.
 - If refresh.html returns 404, inspect the deployment branch/folder and wait for the successful GitHub Pages deployment. Do not clear all site data; that would erase local saves.
 
 ## Testing
@@ -84,3 +84,9 @@ In all games, including AR World and Draw World, a correct answer immediately cl
 - All bundled images are confirmed by the project owner to have been generated with ChatGPT for this project. `ASSET_INVENTORY.csv` records their paths and SHA-256 hashes. The unused video with no confirmed origin was removed, along with unused legacy branded earring identifiers. No new images were generated.
 - Before a commercial launch, visually review artwork for recognizable protected characters, logos, likenesses, and any applicable usage rights. AI generation alone is not a clearance guarantee.
 - Review Google's current MediaPipe privacy notice and verify network behavior of the exact pinned SDK on target devices. Google's documentation describes performance/usage metrics; confirm applicable parental consent and children's privacy requirements before launch. This notice page does not implement a consent flow or constitute legal clearance.
+
+## Creative Worlds (v17)
+- **DIY World**: interactive block builder, recipe-based pizza/cupcake/ice-cream cooking, and a nail polish/sticker design studio.
+- **Science World**: simplified paint-color mixing, magnetic material sorting, and a virtual closed circuit challenge.
+- The 12 launcher entries share the existing profile, daily play limit, learning preferences, entry and five-minute exercises. Completing activities earns stars and stores cumulative completion counts per profile. Creations themselves are session-only; no separate DIY gallery.
+- All new content is built using HTML/CSS and JavaScript, without new external images, libraries or services.

@@ -105,3 +105,44 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
  .ks-game-mode .gamearea:has(.dpad) .dpad{grid-column:2;grid-row:2}
  .ks-game-mode .gamearea:has(.dpad) .gamecontrols,.ks-game-mode .gamearea:has(.dpad) .feedback{grid-column:2}
 }
+
+/* DIY and Science worlds — vivid, large touch targets and compact mobile navigation. */
+.creative-area{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.cw-tabs{display:flex;gap:7px;max-width:760px;width:100%;margin:0 auto}
+.cw-tab{flex:1;min-width:0;min-height:43px;padding:8px 4px;background:#292a57;border:1px solid #9078d2;border-radius:12px;color:#fff;font-weight:750;font-size:clamp(12px,2.5vw,16px)}
+.cw-tab[aria-pressed=true]{background:linear-gradient(135deg,#7854bd,#4b8cbf);border-color:#ece2ff;box-shadow:0 0 10px #8675cf70}
+.cw-score{font-weight:700;text-align:center;color:#ffe2a4;font-size:13px}
+.cw-stage{width:min(100%,760px);margin:auto;flex:1;display:flex;align-items:stretch}
+.cw-activity{width:100%;display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center;justify-content:center;min-width:0}
+.cw-activity[hidden]{display:none!important}
+.cw-title{margin:0;font-size:clamp(19px,4vw,30px);color:#fff}
+.cw-help{margin:0;color:#d6cdec;font-size:clamp(12px,2.4vw,15px);line-height:1.35;max-width:580px}
+.cw-tools,.cw-palette,.cw-ingredients{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;width:100%}
+.cw-btn{border:1px solid #a891e0;background:#2d2c56;color:#fff;border-radius:11px;padding:9px 13px;min-height:43px;font-weight:650;font-size:13px;touch-action:manipulation}
+.cw-btn[aria-pressed=true]{border-color:#8ef3df;background:#315d78}.cw-btn:disabled{opacity:.4}
+.cw-primary{background:linear-gradient(125deg,#2d957f,#516fc3);border-color:#a2f7df}
+.cw-status{margin:0;color:#bdf5da;font-size:13px;min-height:18px;font-weight:650;text-align:center}
+.cw-swatch{width:40px;height:40px;border:2px solid #ffffff60;border-radius:12px;touch-action:manipulation;}
+.cw-swatch[aria-pressed=true]{outline:3px solid white;outline-offset:2px}
+.cw-build{width:min(100%,500px);display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:8px;background:linear-gradient(#234d87,#617aa1 78%,#428773 78%);border:2px solid #a7d2ff;border-radius:12px;box-shadow:0 0 18px #4488bf50}
+.cw-block{aspect-ratio:1;border:1px solid #ffffff4a;border-radius:4px;background:#ffffff10;padding:0;touch-action:manipulation}
+.cw-block.filled{border:2px solid #fff5;box-shadow:inset 0 4px #ffffff35,inset 0 -4px #09112b40}
+.cw-dish{width:min(64vw,245px);aspect-ratio:1;background:radial-gradient(circle,#f6eaff 0 60%,#d5e7ff 61% 70%,#8aacef 71%);border-radius:50%;position:relative;display:grid;place-items:center;box-shadow:0 6px 24px #0006;margin:4px 0}
+.cw-food-base{font-size:clamp(90px,32vw,170px);line-height:1}
+.cw-food-item{position:absolute;transform:translate(-50%,-50%);font-size:clamp(18px,5vw,30px)}
+.cw-recipe{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff}
+.cw-count{background:#32345d;padding:5px 8px;border-radius:9px;border:1px solid #807eb3}.cw-count.done{background:#1f6359;border-color:#87e7ba}
+.cw-hand{width:min(100%,420px);background:radial-gradient(ellipse at center,#b575a5,#2e2255);border:1px solid #bd89e8;border-radius:28px;display:flex;align-items:end;justify-content:center;gap:5%;padding:20px 14px 24px;min-height:155px;box-shadow:0 0 18px #e085bd40}
+.cw-nail{width:15%;height:clamp(75px,25vw,130px);border-radius:48% 48% 32% 32% / 35% 35% 20% 20%;border:2px solid #fff9;background:#f2ccd1;box-shadow:inset 5px 0 8px #fff6,0 6px 0 #d4a4a7,0 9px 14px #170e2c70;font-size:clamp(18px,6vw,32px);padding:0}
+.cw-nail:nth-child(2),.cw-nail:nth-child(4){height:clamp(90px,28vw,150px)}
+.cw-nail:nth-child(3){height:clamp(100px,32vw,170px)}
+.cw-target{display:flex;gap:10px;align-items:center;font-weight:750}.cw-target-swatch{width:36px;height:30px;border:2px solid #fff9;border-radius:8px}
+.cw-beaker{width:min(100%,290px);height:145px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;border:3px solid #a6e7f4;border-top:0;border-radius:0 0 45px 45px;background:linear-gradient(120deg,#d8faff20,#0e507170);overflow:hidden;font-size:14px;color:#d6f5ff}
+.cw-drop{height:60px;width:60px;border-radius:50%;display:grid;place-items:center;color:white;font-weight:bold;box-shadow:0 0 10px #ffffff40}.cw-result{height:100%;width:100%;display:grid;place-items:center;font-size:25px;font-weight:bold;color:#172239}
+.cw-magnet{display:flex;justify-content:center;align-items:center;gap:32px;width:min(100%,380px);height:150px;background:radial-gradient(#335a82,#232b51);border:1px solid #7cbfcf;border-radius:18px}.cw-magnet-icon,.cw-object{font-size:clamp(48px,18vw,83px)}
+.cw-question{margin:0;font-size:18px;font-weight:700}
+.cw-circuit{width:min(100%,320px);height:180px;position:relative;display:flex;justify-content:space-around;align-items:center;background:#171f3c;border:1px solid #6c91bd;border-radius:16px;padding:12px}
+.cw-wire{position:absolute;inset:24px;border:5px dashed #687b9e;border-radius:18px}.cw-wire.lit{border:5px solid #ffe77a;box-shadow:0 0 16px #f4ce58}
+.cw-part{z-index:1;display:grid;place-items:center;background:#253350;border:2px solid #8295b2;border-radius:13px;width:64px;height:64px;font-size:38px;filter:grayscale(1);opacity:.7}.cw-part.connected{filter:none;opacity:1;border-color:#9af3df}.cw-part.lit{background:#fff4a5;box-shadow:0 0 30px #ffda5b;color:#111}
+@media(max-width:800px),(max-height:500px) and (pointer:coarse){.ks-game-mode .creative-area{gap:6px}.cw-stage{margin:0 auto}.cw-activity{gap:7px;justify-content:flex-start}.cw-palette{gap:5px}.cw-swatch{width:35px;height:35px}.cw-btn{min-height:40px;padding:6px 9px}.cw-dish{width:min(50vw,205px)}.cw-build{width:min(100%,380px)}.cw-hand{min-height:120px;padding:12px}.cw-beaker,.cw-magnet{height:125px}.cw-circuit{height:145px}}
+@media(max-height:500px) and (orientation:landscape){.cw-build{max-width:292px}.cw-dish{width:120px}.cw-food-base{font-size:90px}.cw-food-item{font-size:18px}.cw-hand{min-height:110px}.cw-nail,.cw-nail:nth-child(2),.cw-nail:nth-child(3),.cw-nail:nth-child(4){height:95px}}

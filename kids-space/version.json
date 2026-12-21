@@ -1,6 +1,8 @@
 {
-  "version": "16",
+  "version": "17",
   "games": [
+    "DIY World",
+    "Science World",
     "Bubble World",
     "Robot Jump",
     "Adventure World",
