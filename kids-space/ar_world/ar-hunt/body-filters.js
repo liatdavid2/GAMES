@@ -82,7 +82,7 @@ function preload(){
     for(const entry of meta.items){
       const [id] = entry.split(':');
       const im = new Image();
-      im.dataset.src = 'assets/accessories/' + kind + '-' + id + '.png?v=22';
+      im.dataset.src = 'assets/accessories/' + kind + '-' + id + '.png?v=23';
       imgs[kind + '-' + id] = im;
     }
   }

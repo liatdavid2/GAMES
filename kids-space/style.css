@@ -231,3 +231,19 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
 .world-grid .gamecard:nth-child(2){--rim:#ff7de8}.world-grid .gamecard:nth-child(3){--rim:#68dfff}.world-grid .gamecard:nth-child(6){--rim:#6affc8}
 @media(max-width:650px){.world-grid .gamecard{aspect-ratio:1.12}.world-grid .gamecard .cardbody{bottom:4px;padding:5px 2px}.world-grid .gamecard .cardbody h3{font-size:clamp(10px,2.8vw,15px)}.world-grid .gamecard .cover-image{object-position:center}}
 @media(prefers-reduced-motion:reduce){.world-grid .gamecard{transition:none!important}}
+
+/* V23: fit the six home portals to the available viewport, without clipping. */
+body:has(#app > .world-grid) .topbar{margin:0 auto;padding-top:clamp(8px,2vh,20px);padding-bottom:6px}
+#app:has(> .world-grid){padding-top:4px;padding-bottom:10px;flex:1;display:flex;flex-direction:column;justify-content:center}
+#app:has(> .world-grid) .hero{padding:4px 8px;flex-shrink:0}
+#app:has(> .world-grid) .hero h1{font-size:clamp(22px,4.5vh,36px);margin:3px 0}
+#app:has(> .world-grid) .hero p{font-size:clamp(11px,1.8vh,15px);line-height:1.3}
+#app:has(> .world-grid) .sectionhead{margin:clamp(5px,1.5vh,14px) 0 9px;flex-shrink:0}
+#app:has(> .world-grid) .sectionhead .btn{min-height:34px;padding:7px 12px}
+body:has(#app > .world-grid) footer{margin:0 auto;padding:8px 12px 12px;flex-shrink:0}
+@media(min-width:651px){
+#app > .world-grid{width:min(100%,calc(max(150px,min(250px,(100dvh - 250px)/2))*5.55 + 36px));margin-inline:auto;gap:clamp(8px,1.5vh,16px)}
+#app > .world-grid .gamecard{aspect-ratio:1.85;min-height:0}
+#app:has(> .world-grid) .sectionhead{width:min(100%,calc(max(150px,min(250px,(100dvh - 250px)/2))*5.55 + 36px));margin-inline:auto}
+}
+@media(max-height:600px) and (min-width:651px){#app:has(> .world-grid) .hero p{display:none}#app:has(> .world-grid) .hero h1{font-size:23px}body:has(#app > .world-grid) .brand{font-size:30px}}
