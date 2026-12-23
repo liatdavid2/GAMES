@@ -3,7 +3,7 @@
 window.ARMagic=(()=>{
  const TAU=Math.PI*2;
  const themes={rainbow:['#ff63b9','#ffbb52','#fff077','#65f6b7','#50cfff','#b493ff'],pop:['#f647ff','#9b72ff','#55dcff','#ff9bd9'],ice:['#b5ebff','#75cfff','#e6d5ff','#ffffff'],sport:['#52e9ff','#aaff59','#ffd75e','#e2ffff'],gold:['#fff5bd','#ffd76b','#ff9cf1','#ffffff']};
- const hash=s=>{let v=2166136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619);}return v>>>0;};
+ const hash=s=>{let v=2266136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619);}return v>>>0;};
  const cache=new Map();
  function sprite(color){if(cache.has(color))return cache.get(color);const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,31);r.addColorStop(0,'#fff');r.addColorStop(.12,color);r.addColorStop(.42,color+'77');r.addColorStop(1,color+'00');g.fillStyle=r;g.fillRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();g.moveTo(32,6);g.quadraticCurveTo(35,29,58,32);g.quadraticCurveTo(35,35,32,58);g.quadraticCurveTo(29,35,6,32);g.quadraticCurveTo(29,29,32,6);g.fill();cache.set(color,c);return c;}
  function theme(id){if(/soccer|hero|adventure|rescue|fire|dragon|bat|iron/.test(id))return 'sport';if(/kpop|stage|music|headphone|neon/.test(id))return 'pop';if(/ice|frost|crystal|snow|space/.test(id))return 'ice';if(/rainbow|unicorn|butterfly|magic-heart|magic-buckle|peacock|sunset/.test(id))return 'rainbow';return 'gold';}

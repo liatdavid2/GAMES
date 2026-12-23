@@ -216,3 +216,18 @@ a.gamecard{text-decoration:none;color:inherit;cursor:pointer}a.gamecard:focus-vi
 .ks-game-mode .game-instruction[data-v-icon]{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;white-space:nowrap;font-size:0!important}
 .ks-game-mode .game-instruction[data-v-icon]::before{font-size:clamp(16px,3vw,23px)}
 .ks-game-mode .cw-drop{font-size:0}
+
+/* V22 illustrated world portals — home only. */
+.world-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.5vw,18px)}
+.world-grid .gamecard{display:block;position:relative;aspect-ratio:1.85;min-height:0;padding:0;border:2px solid var(--rim);border-radius:clamp(12px,2vw,25px);box-shadow:0 0 13px color-mix(in srgb,var(--rim) 65%,transparent),0 8px 24px #020318aa;overflow:hidden;text-align:center;background:#19183e}
+.world-grid .gamecard .cover{position:absolute;inset:0;width:100%;height:100%;border-radius:0;display:block}
+.world-grid .gamecard .cover-image{width:100%;height:100%;object-fit:cover;object-position:center top;filter:none}
+.world-grid .gamecard:after{display:block;background:linear-gradient(180deg,transparent 45%,#09052b44 65%,#10082be8 100%)}
+.world-grid .gamecard .cardbody{position:absolute;z-index:2;bottom:7px;left:5%;right:5%;width:90%;padding:7px 3px;justify-content:center;text-align:center;border:1px solid var(--rim);border-radius:999px;background:linear-gradient(110deg,#25135ce8,#10184ee8);box-shadow:0 0 10px color-mix(in srgb,var(--rim) 55%,transparent)}
+.world-grid .gamecard .cardbody h3{font-size:clamp(12px,2vw,23px);font-weight:900;color:white;line-height:1.1;text-shadow:0 2px 4px #000;margin:0}
+.world-grid .gamecard .learnlabel,.world-grid .gamecard .saved-progress{display:none}
+.world-grid .gamecard:disabled .learnlabel{display:block;position:absolute;z-index:3;top:5px;left:5px;right:5px;background:#100b30e8;border-radius:8px;padding:4px;text-align:center;color:white}
+.world-grid .gamecard:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 0 24px var(--rim)}
+.world-grid .gamecard:nth-child(2){--rim:#ff7de8}.world-grid .gamecard:nth-child(3){--rim:#68dfff}.world-grid .gamecard:nth-child(6){--rim:#6affc8}
+@media(max-width:650px){.world-grid .gamecard{aspect-ratio:1.12}.world-grid .gamecard .cardbody{bottom:4px;padding:5px 2px}.world-grid .gamecard .cardbody h3{font-size:clamp(10px,2.8vw,15px)}.world-grid .gamecard .cover-image{object-position:center}}
+@media(prefers-reduced-motion:reduce){.world-grid .gamecard{transition:none!important}}
