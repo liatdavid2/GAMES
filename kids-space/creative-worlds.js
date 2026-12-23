@@ -24,7 +24,7 @@ function base(root,api,activities){
  const allowed=()=>!dead&&api.active();
  const guard=fn=>()=>{if(allowed())fn()};
  const complete=()=>{if(!allowed())return;api.reward(3);api.progress?.({rounds:1});score.textContent='⭐ '+(++completed)+' activities completed';picture(score,'⭐ '+completed)};
- const kit={guard,allowed,complete};
+ const kit={guard,allowed,complete,owner:api.owner};
  activities.forEach(([label,create],i)=>{
   const panel=el('section','cw-activity');panel.hidden=i!==0;panels.push(panel);stage.append(panel);
   const tab=button(label,guard(()=>{panels.forEach((p,j)=>p.hidden=j!==i);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);create(panel,kit);
@@ -147,6 +147,6 @@ function circuit(panel,k){
  function render(){const lit=battery&&bulb&&closed;cell.classList.toggle('connected',battery);lamp.classList.toggle('connected',bulb);lamp.classList.toggle('lit',lit);sw.classList.toggle('connected',closed);wire.classList.toggle('lit',lit);label(a,battery?'Battery ✓':'Connect battery');label(b,bulb?'Bulb ✓':'Connect bulb');label(c,closed?'Switch closed ✓':'Close switch');a.setAttribute('aria-pressed',String(battery));b.setAttribute('aria-pressed',String(bulb));c.setAttribute('aria-pressed',String(closed));msg.textContent=lit?'The bulb lights up! Current flows through the closed circuit. ⭐':'The bulb needs a complete closed circuit.';if(lit&&!finished){finished=true;k.complete()}}
  controls.append(a,b,c,button('Reset',k.guard(()=>{battery=bulb=closed=finished=false;render()})));render();
 }
-const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',doctor],['🍕 Chef',cooking],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>assembly(p,k,'palace')],['🚗 Car',(p,k)=>assembly(p,k,'car')],['🤖 Robot',(p,k)=>assembly(p,k,'robot')]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
+const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',doctor],['🍕 Chef',cooking],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>assembly(p,k,'palace')],['🚗 Car',(p,k)=>assembly(p,k,'car')],['🤖 Robot',(p,k)=>window.RobotWorkshop(p,k)]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
 window.CreativeWorlds={catalog,factories};
 })();
