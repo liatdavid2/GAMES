@@ -68,7 +68,7 @@ function bubbleWorld(root,api){
  }
  function bubble(x,y,color){g.beginPath();g.arc(x,y,R-2,0,Math.PI*2);g.fillStyle=colors[color];g.fill();g.strokeStyle='#ffffffb0';g.lineWidth=2;g.stroke();g.beginPath();g.arc(x-7,y-8,5,0,Math.PI*2);g.fillStyle='#ffffffb5';g.fill()}
  function draw(){sky(g,'#171643','#21375e');rect(g,ox-R,10,(cols-1)*dx+2*R,352,'#100f3066');for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(grid[r][c]!==null)bubble(cx(c),cy(r),grid[r][c]);if(shot)bubble(shot.x,shot.y,shot.color);else{g.beginPath();g.moveTo(W/2,397);g.lineTo(W/2+Math.cos(angle)*70,397+Math.sin(angle)*70);g.strokeStyle='#ffffffbb';g.lineWidth=4;g.stroke();bubble(W/2,397,next)}}
- reset();return s.loop(step,draw)
+ reset();let run=s.loop(step,draw);let lastShot=0;run.finger=p=>{if(!p)return;aim(p);if(performance.now()-lastShot>650){shoot();lastShot=performance.now()}};return run
 }
 function platformWorld(root,api,adventure){
  const s=scene(root,api,adventure?'Move and jump to collect keys, then find the gate.':'Jump between platforms, collect energy and reach the dock.');const g=s.g;
@@ -85,7 +85,7 @@ function platformWorld(root,api,adventure){
   cam=clamp(p.x-220,0,world-W)
  }
  function draw(){sky(g,adventure?'#194c5e':'#171745',adventure?'#397c6c':'#3b3980');g.save();g.translate(-cam,0);for(let i=0;i<platforms.length;i++){const a=platforms[i];rect(g,a.x,a.y,a.w,28,adventure?'#8c625a':'#414d8d');rect(g,a.x,a.y,a.w,8,adventure?'#6be3a1':'#83cfff');if(adventure)glyph(g,i%2?'🌴':'🌿',a.x+25,a.y-17,28);else{for(let x=a.x+10;x<a.x+a.w-4;x+=32)rect(g,x,a.y+14,14,3,'#87a5df')}}for(const i of items)if(!i.got)(adventure?keyIcon:star)(g,i.x,i.y);rect(g,world-75,310,55,60,'#26324f');rect(g,world-69,315,43,51,adventure?'#99694e':'#80d8ea');rect(g,world-42,342,6,6,'#ffe275');hero(g,p.x,p.y,adventure);g.restore()}
- reset();return s.loop(step,draw)
+ reset();let run=s.loop(step,draw);run.finger=q=>{s.set('left',!!q&&q.x<p.x-cam-25);s.set('right',!!q&&q.x>p.x-cam+55);s.set('jump',!!q&&q.y<p.y-25)};return run
 }
 function truckWorld(root,api){
  const s=scene(root,api,'Hold Drive to move, Brake to slow down. Jump on ramps and collect stars.');const g=s.g;
@@ -100,7 +100,7 @@ function truckWorld(root,api){
  }
  function draw(){sky(g,'#372555','#d07d63');g.save();g.translate(-cam,0);g.beginPath();g.moveTo(cam,H);for(let t=cam;t<=cam+W+8;t+=8)g.lineTo(t,road(t));g.lineTo(cam+W+8,H);g.closePath();g.fillStyle='#654b71';g.fill();g.beginPath();for(let t=cam;t<=cam+W+8;t+=8){if(t===cam)g.moveTo(t,road(t));else g.lineTo(t,road(t))}g.strokeStyle='#ffd69c';g.lineWidth=5;g.stroke();
  for(const i of items)if(!i.got)star(g,i.x,road(i.x)-48,13);glyph(g,'🏁',world-45,road(world-45)-44,40);g.save();g.translate(x,y);g.rotate(ground?Math.atan2(road(x+10)-road(x-10),20):0);rect(g,-32,-18,65,22,'#f67562');rect(g,-6,-32,27,15,'#8de5f7');rect(g,-31,-15,20,10,'#ffb18b');for(const a of [-22,22]){g.beginPath();g.arc(a,10,14,0,Math.PI*2);g.fillStyle='#1d203a';g.fill();g.beginPath();g.arc(a,10,6,0,Math.PI*2);g.fillStyle='#c5c8dc';g.fill()}g.restore();g.restore()}
- reset();return s.loop(step,draw)
+ reset();let run=s.loop(step,draw);run.finger=q=>{s.set('drive',!!q&&q.x>x-cam+25);s.set('brake',!!q&&q.x<x-cam-25);s.set('jump',!!q&&q.y<y-65)};return run
 }
 window.AdventureGames={catalog,factories:{'bubble-world':bubbleWorld,'robot-jump':(r,a)=>platformWorld(r,a,false),'adventure-world':(r,a)=>platformWorld(r,a,true),'monster-truck':truckWorld}};
 })();
