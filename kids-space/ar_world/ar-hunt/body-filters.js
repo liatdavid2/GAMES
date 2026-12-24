@@ -90,6 +90,10 @@ function preload(){
 
 function assetImage(kind,id){const im=imgs[kind+'-'+id];if(im&&!im.getAttribute('src')) im.src=im.dataset.src;return im;}
 let activeKind='crown', activeSlot='crown', editing=false, openKind=null, drag=null;
+const defaultOrder=['wing','ear','hat','crown','mask',...BODY_KINDS];
+let layerOrder=[...defaultOrder];
+function moveLayer(delta){const active=layerOrder.filter(k=>picked[k]!=='none');const i=active.indexOf(activeKind),j=i+delta;if(i<0||j<0||j>=active.length)return;const a=layerOrder.indexOf(active[i]),b=layerOrder.indexOf(active[j]);[layerOrder[a],layerOrder[b]]=[layerOrder[b],layerOrder[a]];createPicker();}
+$('layerForward').onclick=()=>moveLayer(1);$('layerBackward').onclick=()=>moveLayer(-1);
 const overlay=$('editOverlay'), og=overlay.getContext('2d'), boxes={};
 function syncViewportAspect(){
   if(!viewport || !c.width || !c.height) return;
@@ -104,6 +108,7 @@ function setRecordButton(mode){
 
 function createPicker(){
  const host=$('filters'); host.replaceChildren();
+ const active=layerOrder.filter(k=>picked[k]!=='none');if(!active.includes(activeKind)&&active.length){activeKind=active[active.length-1];activeSlot=slots(activeKind)[0];}const i=active.indexOf(activeKind);$('layerTools').hidden=!active.length;$('layerForward').disabled=i<0||i===active.length-1;$('layerBackward').disabled=i<=0;$('layerName').textContent=i<0?'':META[activeKind].label;
  host.parentElement.hidden=!openKind;
  $('editToggle').hidden=!Object.values(picked).some(x=>x!=='none');
  $('editToggle').setAttribute('aria-pressed',String(editing));
@@ -204,7 +209,7 @@ overlay.addEventListener('pointerdown',e=>{
  if(drag)return;
  const p=pointer(e),tol=24/displayScale();
  const hit=(k,allowCorner)=>{const b=boxes[k];if(!b)return false;const q=local(b,p);return Math.abs(q.x)<=b.w/2+(allowCorner?tol:0)&&Math.abs(q.y)<=b.h/2+(allowCorner?tol:0);};
- let slot=editing&&hit(activeSlot,true)?activeSlot:['mask','crown','hat','ear',...BODY_KINDS.flatMap(slots),'wing'].find(k=>hit(k,false));
+ let slot=editing&&hit(activeSlot,true)?activeSlot:[...layerOrder].reverse().flatMap(slots).find(k=>hit(k,false));
  if(!slot){editing=false;openKind=null;createPicker();return;}
  const kind=kindOf(slot);activeKind=kind;activeSlot=slot;editing=true;openKind=null;createPicker();
  const b=boxes[slot],q=local(b,p);
@@ -221,7 +226,7 @@ function renderFrame(ts){
     for(const k of Object.keys(boxes))delete boxes[k];
     syncViewportAspect();
     g.fillStyle='#272449';g.fillRect(0,0,c.width,c.height);
-    for(const k of ['wing','ear','hat','crown','mask']) drawAsset(g,k,previewAnchor(k));
+    for(const k of layerOrder) if(!BODY_KINDS.includes(k)) drawAsset(g,k,previewAnchor(k));
     drawEditor();return;
   }
   for(const k of Object.keys(boxes))delete boxes[k];
@@ -257,6 +262,8 @@ function renderFrame(ts){
     } catch(err){ console.warn(err); }
   }
 
+  for(const k of layerOrder){
+  if(k==='wing'){
   if(maskReady && anchors.wing && picked.wing !== 'none'){
     layer.width = c.width; layer.height = c.height; lg.clearRect(0,0,layer.width,layer.height);
     drawAsset(lg, 'wing', anchors.wing);
@@ -265,13 +272,8 @@ function renderFrame(ts){
     lg.globalCompositeOperation = 'source-over';
     g.drawImage(layer, 0, 0);
   }
-  if(picked.wing !== 'none' && !maskReady){
-    // Preview only on editor overlay; never burn unoccluded wings into saved media.
+  }else if(picked[k]!=='none'){for(const slot of slots(k)){const a=visibleAnchor(slot,ts);if(a)drawAsset(g,k,a,slot);}}
   }
-  for(const k of ['ear','hat']) if(picked[k]!=='none'&&anchors[k]) drawAsset(g,k,anchors[k]);
-  if(picked.crown !== 'none'&&anchors.crown) drawAsset(g, 'crown', anchors.crown);
-  if(picked.mask !== 'none'&&anchors.mask) drawAsset(g, 'mask', anchors.mask);
-  for(const k of BODY_KINDS)if(picked[k]!=='none')for(const slot of slots(k)){const a=visibleAnchor(slot,ts);if(a)drawAsset(g,k,a,slot);}
   const pendingBody=BODY_KINDS.some(k=>picked[k]!=='none'&&!slots(k).some(slot=>visibleAnchor(slot,ts)));
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
   const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
@@ -379,7 +381,7 @@ function stop(){
   g.clearRect(0,0,c.width,c.height); $('message').textContent = 'Camera off.';
 }
 $('editToggle').onclick=()=>{if(picked[activeKind]==='none')activeKind=Object.keys(picked).find(k=>picked[k]!=='none')||'crown';activeSlot=slots(activeKind).find(k=>boxes[k])||slots(activeKind)[0];editing=!editing;openKind=null;createPicker();};
-$('clearAll').onclick=()=>{editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
+$('clearAll').onclick=()=>{layerOrder=[...defaultOrder];editing=false;openKind=null;for(const k of Object.keys(picked)){picked[k]='none';settings[k]={size:1,x:0,y:0};}createPicker();};
 $('end').onclick = stop; window.addEventListener('pagehide', stop);
 function updatePhotoButton(){const b=$('save'),label=stream?'Save photo':'Open camera';b.disabled=!stream&&$('start').disabled;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=captureIcon('photo')+'<span class="capture-label">'+label+'</span>';}
 $('save').onclick = () => { if(!stream){toggleCamera();return;} const a = document.createElement('a'); a.download = 'ar-accessory-'+Date.now()+'.png'; a.href = c.toDataURL('image/png'); document.body.append(a);a.click();a.remove();notifyDownload(a.download); };
