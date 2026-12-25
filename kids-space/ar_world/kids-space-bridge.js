@@ -25,17 +25,17 @@
  window.KidsSpaceARBridge={pause,resume};
  window.KidsSpaceWorld={profileId:()=>profileId,active:()=>active&&!suspended&&!quiz, reward(n=1){if(!active||suspended||quiz)return;const d=read();if(d&&allowed(d.p)){const reward=Math.min(10,Math.max(0,Number(n)||0));d.p.stats.stars+=reward;window.Learning.updateGame(d.p,gameId,{stars:reward});write(d.s)}}};
  const day=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
- function read(){try{const s=JSON.parse(localStorage.getItem(KEY));const p=s?.profiles?.find(x=>x.id===s.active)||s?.profiles?.[0];if(!p)return null;if(p.stats.day!==day())p.stats={day:day(),seconds:0,since:0,stars:p.stats.stars||0,correct:0};return {s,p}}catch{return null}}
+ function read(){try{const s=JSON.parse(localStorage.getItem(KEY));const p=s?.profiles?.find(x=>x.id===s.active)||s?.profiles?.[0];if(!p)return null;if(p.stats.day!==day())p.stats={day:day(),seconds:0,since:0,stars:p.stats.stars||0,correct:0};p.devMode=!!s.developer;return {s,p}}catch{return null}}
  function write(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
- function subject(p){const mode=p.games?.[gameId]?.mode;return p.learningEnabled===false||mode==='off'?'off':mode==='math'||mode==='english'?mode:'mixed'}
- function remaining(p){return Math.max(0,p.daily*60-p.stats.seconds)}
- function allowed(p){return p?.games?.[gameId]?.enabled===true&&remaining(p)>0&&(!profileId||p.id===profileId)}
+ function subject(p){const mode=p.games?.[gameId]?.mode;return p.devMode||p.learningEnabled===false||mode==='off'?'off':mode==='math'||mode==='english'?mode:'mixed'}
+ function remaining(p){return p.devMode?359999:Math.max(0,p.daily*60-p.stats.seconds)}
+ function allowed(p){return (p?.devMode||p?.games?.[gameId]?.enabled===true)&&remaining(p)>0&&(!profileId||p.id===profileId)}
  function acquire(){try{const l=JSON.parse(localStorage.getItem(LEASE)||'null');if(l&&l.tab!==TAB&&Date.now()-l.at<2500){leaseMine=false;return false}localStorage.setItem(LEASE,JSON.stringify({tab:TAB,at:Date.now()}));leaseMine=true;return true}catch{return false}}
  function release(){if(leaseMine)try{const l=JSON.parse(localStorage.getItem(LEASE)||'null');if(l?.tab===TAB)localStorage.removeItem(LEASE)}catch{}leaseMine=false}
  function exit(){active=false;pause();release();location.replace(home.href)}
  function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
  function format(n){n=Math.ceil(n);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
- function update(p){if(clock)clock.textContent='◷ '+format(remaining(p));if(practice)practice.hidden=subject(p)==='off'}
+ function update(p){if(clock)clock.textContent='◷ '+(p.devMode?'DEV ∞':format(remaining(p)));if(practice)practice.hidden=subject(p)==='off'}
  function showQuiz(entry=false){
   const d=read();if(!active||quiz||!d||!allowed(d.p)||subject(d.p)==='off')return;
   pause();const mode=subject(d.p),kind=mode==='mixed'?(d.p.stats.correct%2?'english':'math'):mode,q=window.Learning.question(kind,d.p);quiz={q,answered:false,attempted:false};const token=quiz;
@@ -50,7 +50,7 @@
   const now=performance.now(),delta=Math.min(2,Math.max(0,(now-lastTick)/1000));lastTick=now;
   if(!active||document.visibilityState!=='visible')return;
   const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}
-  if(progress){d.p.stats.seconds+=delta;if(!quiz&&subject(d.p)!=='off')d.p.stats.since+=delta;if(!write(d.s)){exit();return}}
+  if(progress){if(!d.p.devMode)d.p.stats.seconds+=delta;if(!quiz&&subject(d.p)!=='off')d.p.stats.since+=delta;if(!write(d.s)){exit();return}}
   update(d.p);if(!allowed(d.p)){exit();return}
   if(quiz&&subject(d.p)==='off'){quiz=null;dialog.close();resume()}
   if(!quiz&&subject(d.p)!=='off'&&d.p.stats.since>=EVERY)showQuiz();

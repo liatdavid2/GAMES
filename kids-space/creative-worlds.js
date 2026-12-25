@@ -25,11 +25,13 @@ function base(root,api,activities){
  const guard=fn=>()=>{if(allowed())fn()};
  const complete=()=>{if(!allowed())return;api.reward(3);api.progress?.({rounds:1});score.textContent='⭐ '+(++completed)+' activities completed';picture(score,'⭐ '+completed)};
  const kit={guard,allowed,complete,owner:api.owner};
+ const slugs=activities.map(([label])=>label.replace(/^[^A-Za-z]+/,'').toLowerCase().replace(/\s+/g,'-'));
+ const selectActivity=slug=>{const i=Math.max(0,slugs.indexOf(slug));panels.forEach((p,j)=>p.hidden=j!==i);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))};
  activities.forEach(([label,create],i)=>{
   const panel=el('section','cw-activity');panel.hidden=i!==0;panels.push(panel);stage.append(panel);
-  const tab=button(label,guard(()=>{panels.forEach((p,j)=>p.hidden=j!==i);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);create(panel,kit);
+  const tab=button(label,guard(()=>{selectActivity(slugs[i]);api.onActivity?.(slugs[i])}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);create(panel,kit);
  });
- return{destroy(){dead=true}};
+ selectActivity(api.initialActivity);return{selectActivity,destroy(){dead=true}};
 }
 function intro(panel,title,desc){panel.append(el('h2','cw-title',title),el('p','cw-help',desc));const msg=el('p','cw-status');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');return msg}
 // Original modular blueprint assembly: choose a part and place it in the matching outline.
