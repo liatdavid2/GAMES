@@ -1,6 +1,6 @@
 /* Top-level AR world controller. Same-origin local profile, timer and learning as Kids Space. */
 (()=>{'use strict';
- const root=new URL('.',document.currentScript.src),home=new URL('../',root);
+ const root=new URL('.',document.currentScript.src),home=new URL('../index.html#/',root);
  const gameId=document.currentScript.dataset?.game==='art'?'art':'ar';
  const KEY='kids-space-v1',LEASE='kids-space-active-v1',TAB=crypto.randomUUID?crypto.randomUUID():String(Math.random());
  const EVERY=300,streams=new Set();let suspended=true,generation=0,profileId=null,quiz=null,leaseMine=false,active=false,lastTick=performance.now(),bar,clock,practice,dialog;
@@ -53,7 +53,7 @@
   if(progress){if(!d.p.devMode)d.p.stats.seconds+=delta;if(!quiz&&subject(d.p)!=='off')d.p.stats.since+=delta;if(!write(d.s)){exit();return}}
   update(d.p);if(!allowed(d.p)){exit();return}
   if(quiz&&subject(d.p)==='off'){quiz=null;dialog.close();resume()}
-  if(!quiz&&subject(d.p)!=='off'&&d.p.stats.since>=EVERY)showQuiz();
+  if(!quiz&&subject(d.p)!=='off'&&d.p.stats.since>=([3,5,10].includes(Number(d.p.interval))?Number(d.p.interval):5)*60)showQuiz();
  }
  // Icon-led gameplay; keep the original labels for accessibility and dynamic state.
  function visualControls(){
@@ -77,12 +77,12 @@
   document.body.classList.add('ks-ar-page');document.body.classList.add('ks-visual-game');if(d.p.age<=5)document.body.classList.add('ks-visual-young');visualControls();if(location.pathname.includes('/makeup/'))document.body.classList.add('ks-ar-makeup');
   bar=make('nav','ks-arbar');bar.setAttribute('aria-label','Kids Space controls');const back=make('a','ks-back','← Home');back.href=home.href;clock=make('span','ks-clock');practice=make('button','ks-practice','Practice');practice.onclick=()=>showQuiz();back.setAttribute('data-v-icon','⌂');practice.setAttribute('data-v-icon','✏️');bar.append(back,clock,practice,window.Learning.fullscreenButton());document.body.prepend(bar);
   dialog=make('dialog','ks-learning-dialog');dialog.addEventListener('cancel',e=>e.preventDefault());document.body.append(dialog);
-  update(d.p);if(subject(d.p)!=='off')showQuiz(true);else resume();
+  update(d.p);if(subject(d.p)!=='off'&&d.p.stats.since>=([3,5,10].includes(Number(d.p.interval))?Number(d.p.interval):5)*60)showQuiz();else resume();
   setInterval(tick,1000);
  }
  document.addEventListener('DOMContentLoaded',init,{once:true});
  window.addEventListener('pagehide',()=>{if(active&&document.visibilityState==='visible')tick();pause();release();active=false});
- window.addEventListener('pageshow',e=>{if(e.persisted){const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}active=true;lastTick=performance.now();tick(false);if(!quiz){if(subject(d.p)!=='off')showQuiz(true);else resume()}}});
+ window.addEventListener('pageshow',e=>{if(e.persisted){const d=read();if(!d||!allowed(d.p)||!acquire()){exit();return}active=true;lastTick=performance.now();tick(false);if(!quiz){if(subject(d.p)!=='off'&&d.p.stats.since>=([3,5,10].includes(Number(d.p.interval))?Number(d.p.interval):5)*60)showQuiz();else resume()}}});
  document.addEventListener('visibilitychange',()=>{lastTick=performance.now();if(document.hidden){pause();release()}else if(active){tick(false);if(!quiz)resume()}});
  window.addEventListener('storage',e=>{if(active&&(e.key===KEY||e.key===null)){const d=read();if(!d||!allowed(d.p)){exit();return}update(d.p);if(quiz&&subject(d.p)==='off'){quiz=null;dialog.close();resume()}}});
 })();
