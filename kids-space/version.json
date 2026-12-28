@@ -1,5 +1,5 @@
 {
-  "version": "48",
+  "version": "49",
   "games": [
     "Career World",
     "Building World",
@@ -21,7 +21,6 @@
     "Career World",
     "Building World",
     "Science World",
-    "Adventure World",
-    "Motion World"
+    "Adventure World"
   ]
 }

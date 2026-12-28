@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const catalog=[
-{id:'diy',title:'Career World',desc:'Be a doctor, chef or nail artist',icon:'🩺',small:'🧁',tiny:'💅',a:'#e57383',b:'#704dc2'},
+{id:'diy',title:'Career World',desc:'Be a doctor, chef, vet or nail artist',icon:'🩺',small:'🧁',tiny:'💅',a:'#e57383',b:'#704dc2'},
 {id:'building',title:'Building World',desc:'Assemble a palace, car and robot',icon:'🏗️',small:'🤖',tiny:'🚗',a:'#eea64d',b:'#5269ba'},
 {id:'science',title:'Science World',desc:'Explore colors, magnets and circuits',icon:'🔬',small:'🧲',tiny:'💡',a:'#0c9ca3',b:'#3655a4'}
 ];
@@ -26,7 +26,7 @@ function base(root,api,activities){
  const complete=()=>{if(!allowed())return;api.reward(3);api.progress?.({rounds:1});score.textContent='⭐ '+(++completed)+' activities completed';picture(score,'⭐ '+completed)};
  const kit={guard,allowed,complete,owner:api.owner};
  const slugs=activities.map(([label])=>label.replace(/^[^A-Za-z]+/,'').toLowerCase().replace(/\s+/g,'-'));
- const building=activities.length===4; if(building)root.classList.add('building-menu'); const selectActivity=slug=>{const i=building?slugs.indexOf(slug):Math.max(0,slugs.indexOf(slug));panels.forEach((p,j)=>{if(j!==i)p._leave?.();p.hidden=j!==i});tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));if(building){nav.hidden=i>=0;stage.hidden=i<0;}}; kit.back=()=>{selectActivity('');api.onActivity?.('')};
+ const building=root.classList.contains("never-building")||activities[0][0].includes("Palace"); if(building)root.classList.add('building-menu'); const selectActivity=slug=>{const i=building?slugs.indexOf(slug):Math.max(0,slugs.indexOf(slug));panels.forEach((p,j)=>{if(j!==i)p._leave?.();p.hidden=j!==i});tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));if(building){nav.hidden=i>=0;stage.hidden=i<0;}}; kit.back=()=>{selectActivity('');api.onActivity?.('')};
  activities.forEach(([label,create],i)=>{
   const panel=el('section','cw-activity');panel.hidden=i!==0;panels.push(panel);stage.append(panel);
   const tab=button(label,guard(()=>{selectActivity(slugs[i]);api.onActivity?.(slugs[i])}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);if(building){const im=el('img');im.src=['assets/build39/palace-0.webp','assets/build39/car-0.webp','assets/robot26/bot1.webp','assets/build39/spaceship.webp'][i];im.alt='';tab.removeAttribute('data-v-icon');tab.replaceChildren(el('span','building-title',['Build a Castle','Build a Car','Build a Robot','Build a Spaceship'][i]),im);}else{const im=el('img','activity48');im.src=GameArt.covers[slugs[i]];im.alt='';tab.prepend(im);}create(panel,kit);
@@ -149,6 +149,6 @@ function circuit(panel,k){
  function render(){const lit=battery&&bulb&&closed;cell.classList.toggle('connected',battery);lamp.classList.toggle('connected',bulb);lamp.classList.toggle('lit',lit);sw.classList.toggle('connected',closed);wire.classList.toggle('lit',lit);label(a,battery?'Battery ✓':'Connect battery');label(b,bulb?'Bulb ✓':'Connect bulb');label(c,closed?'Switch closed ✓':'Close switch');a.setAttribute('aria-pressed',String(battery));b.setAttribute('aria-pressed',String(bulb));c.setAttribute('aria-pressed',String(closed));msg.textContent=lit?'The bulb lights up! Current flows through the closed circuit. ⭐':'The bulb needs a complete closed circuit.';if(lit&&!finished){finished=true;k.complete()}}
  controls.append(a,b,c,button('Reset',k.guard(()=>{battery=bulb=closed=finished=false;render()})));render();
 }
-const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',doctor],['🍕 Chef',cooking],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>window.RobotWorkshop(p,k,'palace')],['🚗 Car',(p,k)=>window.RobotWorkshop(p,k,'car')],['🤖 Robot',(p,k)=>window.RobotWorkshop(p,k)],['🚀 Spaceship',(p,k)=>window.RobotWorkshop(p,k,'space')]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
+const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',(p,k)=>Career49(p,k,'doctor')],['🍕 Chef',(p,k)=>Career49(p,k,'chef')],['🐾 Vet',(p,k)=>Career49(p,k,'vet')],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>window.RobotWorkshop(p,k,'palace')],['🚗 Car',(p,k)=>window.RobotWorkshop(p,k,'car')],['🤖 Robot',(p,k)=>window.RobotWorkshop(p,k)],['🚀 Spaceship',(p,k)=>window.RobotWorkshop(p,k,'space')]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
 window.CreativeWorlds={catalog,factories};
 })();
