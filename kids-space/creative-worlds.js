@@ -26,12 +26,12 @@ function base(root,api,activities){
  const complete=()=>{if(!allowed())return;api.reward(3);api.progress?.({rounds:1});score.textContent='⭐ '+(++completed)+' activities completed';picture(score,'⭐ '+completed)};
  const kit={guard,allowed,complete,owner:api.owner};
  const slugs=activities.map(([label])=>label.replace(/^[^A-Za-z]+/,'').toLowerCase().replace(/\s+/g,'-'));
- const selectActivity=slug=>{const i=Math.max(0,slugs.indexOf(slug));panels.forEach((p,j)=>p.hidden=j!==i);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))};
+ const building=activities.length===4; if(building)root.classList.add('building-menu'); const selectActivity=slug=>{const i=building?slugs.indexOf(slug):Math.max(0,slugs.indexOf(slug));panels.forEach((p,j)=>{if(j!==i)p._leave?.();p.hidden=j!==i});tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));if(building){nav.hidden=i>=0;stage.hidden=i<0;}}; kit.back=()=>{selectActivity('');api.onActivity?.('')};
  activities.forEach(([label,create],i)=>{
   const panel=el('section','cw-activity');panel.hidden=i!==0;panels.push(panel);stage.append(panel);
-  const tab=button(label,guard(()=>{selectActivity(slugs[i]);api.onActivity?.(slugs[i])}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);create(panel,kit);
+  const tab=button(label,guard(()=>{selectActivity(slugs[i]);api.onActivity?.(slugs[i])}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);if(building){const im=el('img');im.src=['assets/build39/palace-0.webp','assets/build39/car-0.webp','assets/robot26/bot1.webp','assets/build39/spaceship.webp'][i];im.alt='';tab.prepend(im);}create(panel,kit);
  });
- selectActivity(api.initialActivity);return{selectActivity,destroy(){dead=true}};
+ selectActivity(api.initialActivity);return{selectActivity,destroy(){dead=true;panels.forEach(p=>p._leave?.())}};
 }
 function intro(panel,title,desc){panel.append(el('h2','cw-title',title),el('p','cw-help',desc));const msg=el('p','cw-status');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');return msg}
 // Original modular blueprint assembly: choose a part and place it in the matching outline.
@@ -149,6 +149,6 @@ function circuit(panel,k){
  function render(){const lit=battery&&bulb&&closed;cell.classList.toggle('connected',battery);lamp.classList.toggle('connected',bulb);lamp.classList.toggle('lit',lit);sw.classList.toggle('connected',closed);wire.classList.toggle('lit',lit);label(a,battery?'Battery ✓':'Connect battery');label(b,bulb?'Bulb ✓':'Connect bulb');label(c,closed?'Switch closed ✓':'Close switch');a.setAttribute('aria-pressed',String(battery));b.setAttribute('aria-pressed',String(bulb));c.setAttribute('aria-pressed',String(closed));msg.textContent=lit?'The bulb lights up! Current flows through the closed circuit. ⭐':'The bulb needs a complete closed circuit.';if(lit&&!finished){finished=true;k.complete()}}
  controls.append(a,b,c,button('Reset',k.guard(()=>{battery=bulb=closed=finished=false;render()})));render();
 }
-const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',doctor],['🍕 Chef',cooking],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>assembly(p,k,'palace')],['🚗 Car',(p,k)=>assembly(p,k,'car')],['🤖 Robot',(p,k)=>window.RobotWorkshop(p,k)]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
+const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',doctor],['🍕 Chef',cooking],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>window.RobotWorkshop(p,k,'palace')],['🚗 Car',(p,k)=>window.RobotWorkshop(p,k,'car')],['🤖 Robot',(p,k)=>window.RobotWorkshop(p,k)],['🚀 Spaceship',(p,k)=>window.RobotWorkshop(p,k,'space')]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
 window.CreativeWorlds={catalog,factories};
 })();
