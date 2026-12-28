@@ -50,21 +50,19 @@ META.wing.items.push(...["new-rose:Rose", "new-frost:Frost", "new-white:White", 
 META.hat={label:'🎩 Hats',width:1.35,offset:.10,vertical:.95,maxSize:220,items:['fire:Fire','pilot:Pilot','wizard:Wizard','party:Party','space:Space','cat:Cat','rabbit:Rabbit','chef:Chef','winter:Winter','pirate:Pirate','safari:Safari','stars:Stars'].map(x=>'new-'+x)};
 META.ear={label:'🐾 Animal ears',width:1.45,offset:.13,vertical:.78,maxSize:220,items:['dog:Dog','cat:Cat','rabbit:Rabbit','fox:Fox','panda:Panda','deer:Deer']};
 
-const BODY_KINDS=['chest','belt','wrist','knee','shoulder','shoe'];
-const paired=new Set(['wrist','knee','shoulder','shoe']);
+const BODY_KINDS=['chest','shoulder'];
+const paired=new Set(['shoulder']);
 const kindOf=k=>k.split(':')[0];
 const slots=k=>paired.has(k)?[k+':L',k+':R']:[k];
-const bodyItems={"chest":["butterfly:Butterfly","heart:Heart","star:Star","rainbow:Rainbow","unicorn:Unicorn"],"belt":["heart:Heart","butterfly:Butterfly","star:Star","flower:Flower","ice:Ice"],"wrist":["gem:Gem","rainbow:Rainbow","ice:Ice","flower:Flower","star:Star"],"knee":["star:Star","heart:Heart","ice:Ice","rainbow:Rainbow","butterfly:Butterfly"],"shoulder":["flower:Flower","butterfly:Butterfly","gold:Gold","ice:Ice","rainbow:Rainbow"],"shoe":["butterfly:Butterfly","heart:Heart","rainbow:Rainbow","ice:Ice","star:Star"]};
-for(const [k,label,width] of [['chest','👕 Chest badges',.92],['belt','🎀 Belts',1.15],['wrist','💎 Bracelets',.34],['knee','⭐ Knee accessories',.40],['shoulder','🌸 Shoulder accessories',.43],['shoe','👟 Shoes',.64]]) META[k]={label,width,offset:0,vertical:.5,maxSize:250,items:bodyItems[k]};
-const COLLECTIONS={"chest":["rainbow-1:Rainbow 1","rainbow-2:Rainbow 2","rainbow-3:Rainbow 3","kpop-1:Kpop 1","kpop-2:Kpop 2","kpop-3:Kpop 3","crystal-1:Crystal 1","crystal-2:Crystal 2","crystal-3:Crystal 3","hero-1:Hero 1","hero-2:Hero 2","hero-3:Hero 3","soccer-1:Soccer 1","soccer-2:Soccer 2","soccer-3:Soccer 3","stage-1:Stage 1","stage-2:Stage 2","stage-3:Stage 3","adventure-1:Adventure 1","adventure-2:Adventure 2","adventure-3:Adventure 3"],"belt":["rainbow-1:Rainbow 1","rainbow-2:Rainbow 2","rainbow-3:Rainbow 3","kpop-1:Kpop 1","kpop-2:Kpop 2","kpop-3:Kpop 3","crystal-1:Crystal 1","crystal-2:Crystal 2","crystal-3:Crystal 3","hero-1:Hero 1","hero-2:Hero 2","hero-3:Hero 3","soccer-1:Soccer 1","soccer-2:Soccer 2","soccer-3:Soccer 3","stage-1:Stage 1","stage-2:Stage 2","stage-3:Stage 3","adventure-1:Adventure 1","adventure-2:Adventure 2","adventure-3:Adventure 3"],"wrist":["rainbow-1:Rainbow 1","rainbow-2:Rainbow 2","rainbow-3:Rainbow 3","kpop-1:Kpop 1","kpop-2:Kpop 2","kpop-3:Kpop 3","crystal-1:Crystal 1","crystal-2:Crystal 2","crystal-3:Crystal 3","hero-1:Hero 1","hero-2:Hero 2","hero-3:Hero 3","soccer-1:Soccer 1","soccer-2:Soccer 2","soccer-3:Soccer 3","stage-1:Stage 1","stage-2:Stage 2","stage-3:Stage 3","adventure-1:Adventure 1","adventure-2:Adventure 2","adventure-3:Adventure 3"],"knee":["rainbow-1:Rainbow 1","rainbow-2:Rainbow 2","rainbow-3:Rainbow 3","kpop-1:Kpop 1","kpop-2:Kpop 2","kpop-3:Kpop 3","crystal-1:Crystal 1","crystal-2:Crystal 2","crystal-3:Crystal 3","hero-1:Hero 1","hero-2:Hero 2","hero-3:Hero 3","soccer-1:Soccer 1","soccer-2:Soccer 2","soccer-3:Soccer 3","stage-1:Stage 1","stage-2:Stage 2","stage-3:Stage 3","adventure-1:Adventure 1","adventure-2:Adventure 2","adventure-3:Adventure 3"],"shoulder":["rainbow-1:Rainbow 1","rainbow-2:Rainbow 2","rainbow-3:Rainbow 3","kpop-1:Kpop 1","kpop-2:Kpop 2","kpop-3:Kpop 3","crystal-1:Crystal 1","crystal-2:Crystal 2","crystal-3:Crystal 3","hero-1:Hero 1","hero-2:Hero 2","hero-3:Hero 3","soccer-1:Soccer 1","soccer-2:Soccer 2","soccer-3:Soccer 3","stage-1:Stage 1","stage-2:Stage 2","stage-3:Stage 3","adventure-1:Adventure 1","adventure-2:Adventure 2","adventure-3:Adventure 3"],"shoe":["rainbow-1:Rainbow 1","rainbow-2:Rainbow 2","rainbow-3:Rainbow 3","kpop-1:Kpop 1","kpop-2:Kpop 2","kpop-3:Kpop 3","crystal-1:Crystal 1","crystal-2:Crystal 2","crystal-3:Crystal 3","hero-1:Hero 1","hero-2:Hero 2","hero-3:Hero 3","soccer-1:Soccer 1","soccer-2:Soccer 2","soccer-3:Soccer 3","stage-1:Stage 1","stage-2:Stage 2","stage-3:Stage 3","adventure-1:Adventure 1","adventure-2:Adventure 2","adventure-3:Adventure 3"]};
+const bodyItems={"chest": ["butterfly:Butterfly", "heart:Heart", "star:Star", "rainbow:Rainbow", "unicorn:Unicorn"], "shoulder": ["flower:Flower", "butterfly:Butterfly", "gold:Gold", "ice:Ice", "rainbow:Rainbow"]};
+for(const [k,label,width] of [['chest','👕 Chest badges',.92],['shoulder','🌸 Shoulder accessories',.43]]) META[k]={label,width,offset:0,vertical:.5,maxSize:250,items:bodyItems[k]};
+const COLLECTIONS={"chest": ["rainbow-1:Rainbow 1", "rainbow-2:Rainbow 2", "rainbow-3:Rainbow 3", "kpop-1:Kpop 1", "kpop-2:Kpop 2", "kpop-3:Kpop 3", "crystal-1:Crystal 1", "crystal-2:Crystal 2", "crystal-3:Crystal 3", "hero-1:Hero 1", "hero-2:Hero 2", "hero-3:Hero 3", "soccer-1:Soccer 1", "soccer-2:Soccer 2", "soccer-3:Soccer 3", "stage-1:Stage 1", "stage-2:Stage 2", "stage-3:Stage 3", "adventure-1:Adventure 1", "adventure-2:Adventure 2", "adventure-3:Adventure 3"], "shoulder": ["rainbow-1:Rainbow 1", "rainbow-2:Rainbow 2", "rainbow-3:Rainbow 3", "kpop-1:Kpop 1", "kpop-2:Kpop 2", "kpop-3:Kpop 3", "crystal-1:Crystal 1", "crystal-2:Crystal 2", "crystal-3:Crystal 3", "hero-1:Hero 1", "hero-2:Hero 2", "hero-3:Hero 3", "soccer-1:Soccer 1", "soccer-2:Soccer 2", "soccer-3:Soccer 3", "stage-1:Stage 1", "stage-2:Stage 2", "stage-3:Stage 3", "adventure-1:Adventure 1", "adventure-2:Adventure 2", "adventure-3:Adventure 3"]};
 for(const k of BODY_KINDS) META[k].items.push(...COLLECTIONS[k]);
 // New generated artwork, with fixed silhouettes and live lighting effects.
 META.wing.items.push('magic-rainbow:Magic Rainbow');
 META.crown.items.push('magic-tiara:Magic Tiara');
 META.mask.items.push('magic-fairy:Magic Fairy');
 META.chest.items.push('magic-heart:Magic Heart','magic-soccer:Magic Soccer','magic-headphones:Magic Headphones');
-META.wrist.items.push('magic-cuff:Magic Cuff');
-META.belt.items.push('magic-buckle:Magic Buckle');
 META.shoulder.items.push('magic-crystal:Magic Crystal');
 const STYLES=[["all","All"],["rainbow","🌈 Rainbow"],["kpop","🎤 K-pop"],["crystal","💎 Crystal"],["hero","⚡ Neon heroes"],["soccer","⚽ Soccer"],["stage","🎧 Stage stars"],["adventure","🚀 Adventures"],["classic","✨ Classic"]];
 let styleFilter="all";
@@ -174,12 +172,8 @@ function trackBody(p,ts){
  if(!bodyScale||ts-bodySeen>650)return;
  const set=(slot,pos,angle=0,w=bodyScale)=>{if(!Number.isFinite(angle)||w<2)return;seen[slot]=ts;smooth(slot,{...pos,w,angle});};
  if(shoulders){const h=hips||{x:shoulders.x,y:shoulders.y+bodyScale*1.25};set('chest',mid(shoulders,h,.38),shoulders.angle);}
- if(hips)set('belt',hips,hips.angle,Math.max(hips.w,bodyScale*.72));
- for(const [side,sh,el,wr,hp,kn,an,heel,toe] of [['L',11,13,15,23,25,27,29,31],['R',12,14,16,24,26,28,30,32]]){
+ for(const [side,sh] of [['L',11],['R',12]]){
   if(ok(sh))set('shoulder:'+side,q(sh),shoulders?.angle||0);
-  if(ok(wr)&&ok(el)){const a=q(el),b=q(wr);let angle=Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2;angle=Math.atan2(Math.sin(angle),Math.cos(angle));if(angle>Math.PI/2)angle-=Math.PI;if(angle< -Math.PI/2)angle+=Math.PI;set('wrist:'+side,mid(b,a,.12),angle);}
-  if(ok(kn)){const a=ok(hp)?q(hp):q(kn),b=q(kn);let angle=Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2;set('knee:'+side,b,angle);}
-  if(ok(an)){const a=q(an),b=ok(toe)?q(toe):{x:a.x,y:a.y+bodyScale*.15};const heelP=ok(heel)?q(heel):a;let angle=Math.atan2(b.y-heelP.y,b.x-heelP.x);const flip=b.x<heelP.x;if(flip)angle+=Math.PI;angle=Math.atan2(Math.sin(angle),Math.cos(angle));const slot='shoe:'+side;set(slot,mid(a,b,.56),angle,Math.max(bodyScale*.7,Math.min(bodyScale*1.25,len(heelP,b)*2)));if(anchors[slot])anchors[slot].flip=flip;}
  }
 }
 function visibleAnchor(slot,ts=performance.now()){return anchors[slot]&&(!BODY_KINDS.includes(kindOf(slot))||ts-(seen[slot]??-Infinity)<450)?anchors[slot]:null;}

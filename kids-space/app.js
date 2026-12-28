@@ -40,7 +40,6 @@ function gameCard(g,p){
  if(external&&available){b.href=g.id==='ar'?'ar_world/index.html':'draw_world/index.html';b.setAttribute('aria-label','Open '+g.title)}else b.disabled=!available;
  decorateCard(b,g);
  b.append(el('span','learnlabel',!cfg.enabled?'🔒 Locked':remaining()<=0?'⏳ Time is up':'✦ '+modes[p.learningEnabled?cfg.mode:'off']));
- const r=Learning.gameProgress(p,g.id);if(r.visits)b.append(el('span','saved-progress',progressLabel(g,r)));
  return b;
 }
 function decorateCard(b,g){
