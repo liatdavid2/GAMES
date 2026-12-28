@@ -29,9 +29,9 @@ function base(root,api,activities){
  const building=activities.length===4; if(building)root.classList.add('building-menu'); const selectActivity=slug=>{const i=building?slugs.indexOf(slug):Math.max(0,slugs.indexOf(slug));panels.forEach((p,j)=>{if(j!==i)p._leave?.();p.hidden=j!==i});tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));if(building){nav.hidden=i>=0;stage.hidden=i<0;}}; kit.back=()=>{selectActivity('');api.onActivity?.('')};
  activities.forEach(([label,create],i)=>{
   const panel=el('section','cw-activity');panel.hidden=i!==0;panels.push(panel);stage.append(panel);
-  const tab=button(label,guard(()=>{selectActivity(slugs[i]);api.onActivity?.(slugs[i])}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);if(building){const im=el('img');im.src=['assets/build39/palace-0.webp','assets/build39/car-0.webp','assets/robot26/bot1.webp','assets/build39/spaceship.webp'][i];im.alt='';tab.removeAttribute('data-v-icon');tab.replaceChildren(el('span','building-title',['Build a Castle','Build a Car','Build a Robot','Build a Spaceship'][i]),im);}create(panel,kit);
+  const tab=button(label,guard(()=>{selectActivity(slugs[i]);api.onActivity?.(slugs[i])}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);if(building){const im=el('img');im.src=['assets/build39/palace-0.webp','assets/build39/car-0.webp','assets/robot26/bot1.webp','assets/build39/spaceship.webp'][i];im.alt='';tab.removeAttribute('data-v-icon');tab.replaceChildren(el('span','building-title',['Build a Castle','Build a Car','Build a Robot','Build a Spaceship'][i]),im);}else{const im=el('img','activity48');im.src=GameArt.covers[slugs[i]];im.alt='';tab.prepend(im);}create(panel,kit);
  });
- selectActivity(api.initialActivity);return{selectActivity,destroy(){dead=true;panels.forEach(p=>p._leave?.())}};
+ selectActivity(api.initialActivity);const observer=building?null:GameArt.observe(root);return{selectActivity,destroy(){observer?.disconnect();dead=true;panels.forEach(p=>p._leave?.())}};
 }
 function intro(panel,title,desc){panel.append(el('h2','cw-title',title),el('p','cw-help',desc));const msg=el('p','cw-status');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');return msg}
 // Original modular blueprint assembly: choose a part and place it in the matching outline.
