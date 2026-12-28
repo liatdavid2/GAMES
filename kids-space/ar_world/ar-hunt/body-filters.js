@@ -67,9 +67,7 @@ META.wrist.items.push('magic-cuff:Magic Cuff');
 META.belt.items.push('magic-buckle:Magic Buckle');
 META.shoulder.items.push('magic-crystal:Magic Crystal');
 const STYLES=[["all","All"],["rainbow","🌈 Rainbow"],["kpop","🎤 K-pop"],["crystal","💎 Crystal"],["hero","⚡ Neon heroes"],["soccer","⚽ Soccer"],["stage","🎧 Stage stars"],["adventure","🚀 Adventures"],["classic","✨ Classic"]];
-META.crown.items.push('sports-headband-1:Sports Headband 1','sports-headband-2:Sports Headband 2','sports-headband-3:Sports Headband 3');
 let styleFilter="all";
-if(window.ARWorld?.id==='sports'){Object.assign(META.crown,{label:'🏅 Headbands',width:1.07,offset:.22,vertical:.5});}
 
 if(window.ARWorld)for(const [kind,meta] of Object.entries(META))meta.items=meta.items.filter(entry=>window.ARWorld.match(kind,entry));
 

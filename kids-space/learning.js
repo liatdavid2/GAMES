@@ -124,3 +124,6 @@ function fullscreenButton(){
 }
 window.Learning={fullscreenButton,question,math,english,shuffle,renderPrompt,progress,gameProgress,updateGame,recordAnswer,topic};
 })();
+
+/* Shared wall-clock learning deadline, independent of progress writes. */
+window.LearningClock=(()=>{const prefix='kids-space-learning-deadline-v42:';const memory={};const minutes=p=>[2,3,5,10].includes(Number(p.interval))?Number(p.interval):2;const key=p=>prefix+p.id;function read(p){try{return JSON.parse(localStorage.getItem(key(p)))||memory[key(p)]}catch{return memory[key(p)]}}function reset(p){const r={interval:minutes(p),due:Date.now()+minutes(p)*60000};memory[key(p)]=r;try{localStorage.setItem(key(p),JSON.stringify(r))}catch{}return r.due}function deadline(p){const r=read(p);return r&&r.interval===minutes(p)&&Number.isFinite(r.due)?r.due:reset(p)}return {deadline,reset,due:p=>Date.now()>=deadline(p),prefix};})();
