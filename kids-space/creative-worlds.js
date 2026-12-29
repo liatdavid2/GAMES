@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const catalog=[
-{id:'diy',title:'Career World',desc:'Be a doctor, chef, vet or nail artist',icon:'🩺',small:'🧁',tiny:'💅',a:'#e57383',b:'#704dc2'},
+{id:'diy',title:'Sports World',desc:'Football, basketball, bowling and mini golf',icon:'⚽',small:'🏀',tiny:'🏆',a:'#e57383',b:'#704dc2'},
 {id:'building',title:'Building World',desc:'Assemble a palace, car and robot',icon:'🏗️',small:'🤖',tiny:'🚗',a:'#eea64d',b:'#5269ba'},
 {id:'science',title:'Science World',desc:'Explore colors, magnets and circuits',icon:'🔬',small:'🧲',tiny:'💡',a:'#0c9ca3',b:'#3655a4'}
 ];
@@ -31,7 +31,7 @@ function base(root,api,activities){
   const panel=el('section','cw-activity');panel.hidden=i!==0;panels.push(panel);stage.append(panel);
   const tab=button(label,guard(()=>{selectActivity(slugs[i]);api.onActivity?.(slugs[i])}),'cw-tab');tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);nav.append(tab);if(building){const im=el('img');im.src=['assets/build39/palace-0.webp','assets/build39/car-0.webp','assets/robot26/bot1.webp','assets/build39/spaceship.webp'][i];im.alt='';tab.removeAttribute('data-v-icon');tab.replaceChildren(el('span','building-title',['Build a Castle','Build a Car','Build a Robot','Build a Spaceship'][i]),im);}else{const im=el('img','activity48');im.src=GameArt.covers[slugs[i]];im.alt='';tab.prepend(im);}create(panel,kit);
  });
- selectActivity(api.initialActivity);const observer=building?null:GameArt.observe(root);return{selectActivity,destroy(){observer?.disconnect();dead=true;panels.forEach(p=>p._leave?.())}};
+ selectActivity(api.initialActivity);const observer=building?null:GameArt.observe(root);return{selectActivity,destroy(){observer?.disconnect();dead=true;panels.forEach(p=>{p._leave?.();p._dispose?.()})}};
 }
 function intro(panel,title,desc){panel.append(el('h2','cw-title',title),el('p','cw-help',desc));const msg=el('p','cw-status');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');return msg}
 // Original modular blueprint assembly: choose a part and place it in the matching outline.
@@ -149,6 +149,6 @@ function circuit(panel,k){
  function render(){const lit=battery&&bulb&&closed;cell.classList.toggle('connected',battery);lamp.classList.toggle('connected',bulb);lamp.classList.toggle('lit',lit);sw.classList.toggle('connected',closed);wire.classList.toggle('lit',lit);label(a,battery?'Battery ✓':'Connect battery');label(b,bulb?'Bulb ✓':'Connect bulb');label(c,closed?'Switch closed ✓':'Close switch');a.setAttribute('aria-pressed',String(battery));b.setAttribute('aria-pressed',String(bulb));c.setAttribute('aria-pressed',String(closed));msg.textContent=lit?'The bulb lights up! Current flows through the closed circuit. ⭐':'The bulb needs a complete closed circuit.';if(lit&&!finished){finished=true;k.complete()}}
  controls.append(a,b,c,button('Reset',k.guard(()=>{battery=bulb=closed=finished=false;render()})));render();
 }
-const factories={diy:(root,api)=>base(root,api,[['🩺 Doctor',(p,k)=>Career49(p,k,'doctor')],['🍕 Chef',(p,k)=>Career49(p,k,'chef')],['🐾 Vet',(p,k)=>Career49(p,k,'vet')],['💅 Nail Artist',nails]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>window.RobotWorkshop(p,k,'palace')],['🚗 Car',(p,k)=>window.RobotWorkshop(p,k,'car')],['🤖 Robot',(p,k)=>window.RobotWorkshop(p,k)],['🚀 Spaceship',(p,k)=>window.RobotWorkshop(p,k,'space')]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
+const factories={diy:(root,api)=>base(root,api,[['⚽ Football Challenge',(p,k)=>Sports51(p,k,'football')],['🏀 Basketball Stars',(p,k)=>Sports51(p,k,'basketball')],['🎳 Bowling Champion',(p,k)=>Sports51(p,k,'bowling')],['⛳ Mini Golf',(p,k)=>Sports51(p,k,'golf')]]),building:(root,api)=>base(root,api,[['🏰 Palace',(p,k)=>window.RobotWorkshop(p,k,'palace')],['🚗 Car',(p,k)=>window.RobotWorkshop(p,k,'car')],['🤖 Robot',(p,k)=>window.RobotWorkshop(p,k)],['🚀 Spaceship',(p,k)=>window.RobotWorkshop(p,k,'space')]]),science:(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]])};
 window.CreativeWorlds={catalog,factories};
 })();

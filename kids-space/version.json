@@ -1,7 +1,7 @@
 {
-  "version": "50",
+  "version": "51",
   "games": [
-    "Career World",
+    "Sports World",
     "Building World",
     "Science World",
     "Bubble Match",
@@ -18,7 +18,7 @@
   "worlds": [
     "AR World",
     "Draw World",
-    "Career World",
+    "Sports World",
     "Building World",
     "Science World",
     "Adventure World"

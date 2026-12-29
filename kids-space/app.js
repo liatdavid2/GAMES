@@ -74,12 +74,12 @@ function goMotion(){setRoute("/motion");cleanup();parentOpen=false;view="motion"
 function goAdventure(){setRoute("/adventure");cleanup();parentOpen=false;renderAdventure()}
 let restoring=false;
 function setRoute(path){const hash='#'+path;if(location.hash!==hash&&!restoring)history.pushState(null,'',hash)}
-const worldSlug=id=>id==='diy'?'career':id;
+const worldSlug=id=>id==='diy'?'sports':id;
 const gamePath=id=>id.startsWith('motion-')?'/motion/'+id.slice(7):isAdventure(id)?'/adventure/'+id:'/'+worldSlug(id);
 function restoreRoute(){
  const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);restoring=true;
  try{if(!parts.length){goHome();return}if(parts[0]==='adventure'&&parts.length===1){goAdventure();return}
- if(parts[0]==='motion'){goHome();return}const id=parts[0]==='motion'?'motion-'+parts[1]:parts[0]==='adventure'?parts[1]:parts[0]==='career'?'diy':parts[0];const g=Games.catalog.find(x=>x.id===id);
+ if(parts[0]==='motion'){goHome();return}const id=parts[0]==='motion'?'motion-'+parts[1]:parts[0]==='adventure'?parts[1]:['career','sports'].includes(parts[0])?'diy':parts[0];const g=Games.catalog.find(x=>x.id===id);
  if(!g|| (parts[0]==='adventure')!==isAdventure(id)){goHome();history.replaceState(null,'','#/');return}
  if(current?.id===id&&instance?.selectActivity){instance.selectActivity(parts[1]||'');return}
  chooseGame(g);
