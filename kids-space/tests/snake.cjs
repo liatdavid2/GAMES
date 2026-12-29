@@ -9,7 +9,7 @@ let timer,cleared=false,keys,removed=false,active=true,stars=0,best=0,randomCall
 const document={createElement:t=>new El(t),addEventListener:(e,f)=>{if(e==='keydown')keys=f},removeEventListener:(e,f)=>{if(e==='keydown'&&f===keys)removed=true}};
 const math=Object.create(Math);math.random=()=>randomCalls++===0?147.5/277:0;
 const window={},ctx={window,document,Math:math,setInterval:f=>{timer=f;return 1},clearInterval:()=>{cleared=true}};
-vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','games.js'),'utf8'),ctx);
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','core/games.js'),'utf8'),ctx);
 assert(window.Games.catalog.some(g=>g.id==='snake'));assert(!window.Games.catalog.some(g=>g.id==='bubbles'));
 const root=new El('section'),game=window.Games.mount('snake',root,{active:()=>active,reward:n=>stars+=n,progress:p=>best=Math.max(best,p.best||0),getProgress:()=>({best:6})});
 const score=root.children[0].children[0],canvas=root.children[1],dpad=root.children[2],status=root.children[3],restart=root.children[4].children[0];

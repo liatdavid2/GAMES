@@ -7,7 +7,7 @@ class E{
  click(){if(!this.disabled)this.onclick?.()}
 }
 const rootPath=path.join(__dirname,'..'),window={},document={createElement:t=>new E(t)},ctx={window,document,Math};vm.createContext(ctx);
-for(const x of ['adventure-games.js','creative-worlds.js','games.js'])vm.runInContext(fs.readFileSync(path.join(rootPath,x),'utf8'),ctx);
+for(const x of ['worlds/adventure/index.js','shared/creative-worlds.js','core/games.js'])vm.runInContext(fs.readFileSync(path.join(rootPath,x),'utf8'),ctx);
 assert.equal(window.Games.catalog.length,13);
 const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
 const cls=(n,c)=>find(n,x=>x.className.split(' ').includes(c));

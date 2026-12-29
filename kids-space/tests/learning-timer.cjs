@@ -9,7 +9,7 @@ class Element {
  showModal(){this.open=true}
  close(){this.open=false}
 }
-const files=['learning.js','app.js'].map(x=>fs.readFileSync(path.join(__dirname,'..',x),'utf8'));
+const files=['learning/index.js','core/app.js'].map(x=>fs.readFileSync(path.join(__dirname,'..',x),'utf8'));
 const walk=(e,p)=>{if(p(e))return e;for(const c of e.children||[]){const r=walk(c,p);if(r)return r}};
 function harness(initial,realCatalog=false){
  let ms=0,cb,gameApi,storage=new Map();if(initial)storage.set('kids-space-v1',JSON.stringify(initial));
@@ -17,7 +17,7 @@ function harness(initial,realCatalog=false){
  const window={addEventListener(){}},games=[{id:'memory',title:'Memory Match',desc:'Find pairs',icon:'🦊',a:'blue',b:'red',small:'✦',tiny:'✦'},{id:'diamonds',title:'Diamond Quest',desc:'Find gems',icon:'💎'}];
  const document={querySelector:s=>nodes[s],createElement:t=>new Element(t),createTextNode:t=>new Element('#text'),addEventListener(){},visibilityState:'visible'};
  const context={window,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},crypto:require('node:crypto').webcrypto,performance:{now:()=>ms},navigator:{},location:{protocol:'https:'},Games:{catalog:games,mount(id,root,api){gameApi=api;return{destroy(){},pause(){}}}},setInterval:f=>{cb=f},setTimeout(){},clearTimeout(){},confirm:()=>true,console,Math,Date};
- vm.createContext(context);vm.runInContext(files[0],context);context.Learning=window.Learning;if(realCatalog){for(const f of ['adventure-games.js','creative-worlds.js','games.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),context);context.Games.catalog=context.window.Games.catalog;}vm.runInContext(files[1],context);
+ vm.createContext(context);vm.runInContext(files[0],context);context.Learning=window.Learning;if(realCatalog){for(const f of ['worlds/adventure/index.js','shared/creative-worlds.js','core/games.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),context);context.Games.catalog=context.window.Games.catalog;}vm.runInContext(files[1],context);
  return {nodes,gameApi:()=>gameApi,advance(seconds){for(let i=0;i<seconds;i++){ms+=1000;cb()}},state(){return JSON.parse(storage.get('kids-space-v1'))},openGame(name='Memory Match'){const hub=walk(nodes['#app'],e=>e.className==='gamecard'&&walk(e,x=>x.textContent==='Adventure World'));if(hub)hub.onclick();const game=walk(nodes['#app'],e=>e.className==='gamecard'&&walk(e,x=>x.textContent===name));game.onclick()},findText(text){return walk(nodes['#modalBody'],e=>e.textContent===text)}};
 }
 function answer(t,label){const choices=walk(t.nodes['#modalBody'],e=>e.className==='quizchoices');assert(!t.findText(label));const before=t.state().profiles[0].stats.correct;for(const b of choices.children){b.onclick();if(!t.nodes['#modal'].open)break;assert(b.disabled);assert(t.gameApi().active()===false)}assert(!t.nodes['#modal'].open);assert(t.gameApi().active());assert.equal(t.state().profiles[0].stats.correct,before+1);for(const b of choices.children)b.onclick();assert.equal(t.state().profiles[0].stats.correct,before+1)}

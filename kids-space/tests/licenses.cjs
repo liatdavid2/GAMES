@@ -7,7 +7,7 @@ for(const x of ['Face Landmarker','Pose Landmarker Lite','Hand Landmarker','Hair
 assert(read('licenses/Apache-2.0.txt').includes('END OF TERMS AND CONDITIONS'));
 assert(page.includes('href="licenses/Apache-2.0.txt"')&&page.includes('href="THIRD_PARTY_NOTICES.txt"'));
 assert(!fs.existsSync(path.join(root,'ar_world/ar-hunt/assets/demo.mp4')));
-assert(!/"(mickey|minnie|stitch|rumi)"/.test(read('ar_world/makeup/app.js')));
+assert(!/"(mickey|minnie|stitch|rumi)"/.test(read('ar_world/makeup/core/app.js')));
 const inv=read('ASSET_INVENTORY.csv').trim().split(/\r?\n/).slice(1);
 const imagePaths=fs.readdirSync(root,{recursive:true}).filter(f=>/\.(png|webp|svg|jpg|jpeg|gif)$/i.test(f));
 assert.equal(inv.length,imagePaths.length);

@@ -8,13 +8,13 @@ class El{
  addEventListener(e,f){(this.events[e]??=[]).push(f)}removeEventListener(e,f){this.events[e]=(this.events[e]||[]).filter(x=>x!==f)}
  emit(e,data={}){for(const f of this.events[e]||[])f({preventDefault(){},pointerId:1,...data})}
 }
-const src=fs.readFileSync(path.join(__dirname,'..','adventure-games.js'),'utf8');
-const gameSource=fs.readFileSync(path.join(__dirname,'..','games.js'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'..','worlds/adventure/index.js'),'utf8');
+const gameSource=fs.readFileSync(path.join(__dirname,'..','core/games.js'),'utf8');
 function harness(id,stored={level:1}){
  let active=false,frames=new Map(),clock=0,serial=0,rewards=0;
  const root=new El('section'),document=new El('document'),window={};document.createElement=t=>new El(t);
  const sandbox={window,document,requestAnimationFrame:f=>{frames.set(++serial,f);return serial},cancelAnimationFrame:id=>frames.delete(id),Math,console};
- vm.createContext(sandbox);vm.runInContext(src,sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','creative-worlds.js'),'utf8'),sandbox);vm.runInContext(gameSource,sandbox);
+ vm.createContext(sandbox);vm.runInContext(src,sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','shared/creative-worlds.js'),'utf8'),sandbox);vm.runInContext(gameSource,sandbox);
  assert.equal(window.Games.catalog.length,13);
  const game=window.Games.mount(id,root,{active:()=>active,reward:n=>rewards+=n,getProgress:()=>({...stored}),progress:patch=>{stored.level=Math.max(stored.level,patch.level||1);stored.rounds=(stored.rounds||0)+(patch.rounds||0)},notify(){}});
  const canvas=root.children[1],controls=root.children[2],score=root.children[0].children[0];

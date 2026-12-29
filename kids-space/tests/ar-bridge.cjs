@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'..','ar_world','kids-space-bridge.js'),'utf8');
-const learning=fs.readFileSync(path.join(__dirname,'..','learning.js'),'utf8');
+const learning=fs.readFileSync(path.join(__dirname,'..','learning/index.js'),'utf8');
 class El{
  constructor(t){this.tagName=t;this.children=[];this.textContent='';this.className='';this.classList={add(){},remove(){}};this.open=false;this.disabled=false}
  append(...n){this.children.push(...n)}prepend(...n){this.children.unshift(...n)}replaceChildren(...n){this.children=n}setAttribute(){}addEventListener(){}showModal(){this.open=true}close(){this.open=false}

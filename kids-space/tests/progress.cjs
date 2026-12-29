@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const ctx={window:{},Math};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','learning.js'),'utf8'),ctx);const L=ctx.window.Learning;
+const ctx={window:{},Math};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','learning/index.js'),'utf8'),ctx);const L=ctx.window.Learning;
 let a={id:'child1'},b={id:'child2'};
 L.updateGame(a,'robot-jump',{visits:1});L.updateGame(a,'robot-jump',{level:4,rounds:3,stars:15});
 L.updateGame(a,'robot-jump',{level:2});assert.equal(L.gameProgress(a,'robot-jump').level,4);assert.equal(L.gameProgress(b,'robot-jump').level,1);assert.equal(L.gameProgress(b,'robot-jump').visits,0);

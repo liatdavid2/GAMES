@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),path=require('path');
 const ctx={window:{},Math};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'..','learning.js'),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','learning/index.js'),'utf8'),ctx);
 const L=ctx.window.Learning;
 let count=0;
 for(let age=3;age<=12;age++)for(let level of ['auto','easy','hard'])for(let i=0;i<100;i++)for(let subject of ['math','english']){
