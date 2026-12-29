@@ -1,101 +1,101 @@
-age,subject,question,option1,option2,option3,correct_option
-3,math,🍎 = ?,1,2,0,1
-3,math,⭐⭐ = ?,2,3,1,1
-3,math,🐱🐱🐱 = ?,3,4,2,1
-3,math,🌸🌸🌸🌸 = ?,4,5,3,1
-3,math,🚗🚗🚗🚗🚗 = ?,5,6,4,1
-3,math,🍓 = ?,1,2,0,1
-3,math,🐟🐟 = ?,2,3,1,1
-3,math,🦋🦋🦋 = ?,3,4,2,1
-3,math,🎈🎈🎈🎈 = ?,4,5,3,1
-3,math,🐶🐶🐶🐶🐶 = ?,5,6,4,1
-3,math,🍎 = ?,1,2,0,1
-3,math,⭐⭐ = ?,2,3,1,1
-3,math,🐱🐱🐱 = ?,3,4,2,1
-3,math,🌸🌸🌸🌸 = ?,4,5,3,1
-3,math,🚗🚗🚗🚗🚗 = ?,5,6,4,1
-3,math,🍓 = ?,1,2,0,1
-3,math,🐟🐟 = ?,2,3,1,1
-3,math,🦋🦋🦋 = ?,3,4,2,1
-3,math,🎈🎈🎈🎈 = ?,4,5,3,1
-3,math,🐶🐶🐶🐶🐶 = ?,5,6,4,1
-3,english,🔴 = ?,🔴,🔵,🟢,1
-3,english,🟦 = ?,🟦,🟡,⭐,1
-3,english,🟢 = ?,🟢,🟡,🟣,1
-3,english,⭐ = ?,⭐,🔶,🔺,1
-3,english,🟣 = ?,🟣,🔴,🔵,1
-3,english,🔺 = ?,🔺,🟦,🟡,1
-3,english,🔵 = ?,🔵,🟢,🟡,1
-3,english,🟡 = ?,🟡,⭐,🔶,1
-3,english,🟡 = ?,🟡,🟣,🔴,1
-3,english,🔶 = ?,🔶,🔺,🟦,1
-3,english,🔴 = ?,🔴,🔵,🟢,1
-3,english,🟦 = ?,🟦,🟡,⭐,1
-3,english,🟢 = ?,🟢,🟡,🟣,1
-3,english,⭐ = ?,⭐,🔶,🔺,1
-3,english,🟣 = ?,🟣,🔴,🔵,1
-3,english,🍎 ⭐ 🍎 ⭐ ?,🍎,⭐,🐱,1
-3,english,⭐ 🐱 ⭐ 🐱 ?,⭐,🐱,🌸,1
-3,english,🐱 🌸 🐱 🌸 ?,🐱,🌸,🚗,1
-3,english,🌸 🚗 🌸 🚗 ?,🌸,🚗,🍓,1
-3,english,🚗 🍓 🚗 🍓 ?,🚗,🍓,🐟,1
-3,english,🍓 🐟 🍓 🐟 ?,🍓,🐟,🦋,1
-3,english,🐟 🦋 🐟 🦋 ?,🐟,🦋,🎈,1
-3,english,🦋 🎈 🦋 🎈 ?,🦋,🎈,🐶,1
-3,english,🎈 🐶 🎈 🐶 ?,🎈,🐶,🍎,1
-3,english,🐶 🍎 🐶 🍎 ?,🐶,🍎,⭐,1
-3,english,🍎 ⭐ 🍎 ⭐ ?,🍎,⭐,🐱,1
-3,english,⭐ 🐱 ⭐ 🐱 ?,⭐,🐱,🌸,1
-3,english,🐱 🌸 🐱 🌸 ?,🐱,🌸,🚗,1
-3,english,🌸 🚗 🌸 🚗 ?,🌸,🚗,🍓,1
-3,english,🚗 🍓 🚗 🍓 ?,🚗,🍓,🐟,1
-3,math,1 = ?,🍎,🍎🍎,∅,1
-3,math,2 = ?,⭐⭐,⭐⭐⭐,⭐,1
-3,math,3 = ?,🐱🐱🐱,🐱🐱🐱🐱,🐱🐱,1
-3,math,4 = ?,🌸🌸🌸🌸,🌸🌸🌸🌸🌸,🌸🌸🌸,1
-3,math,5 = ?,🚗🚗🚗🚗🚗,🚗🚗🚗🚗🚗🚗,🚗🚗🚗🚗,1
-3,math,1 = ?,🍓,🍓🍓,∅,1
-3,math,2 = ?,🐟🐟,🐟🐟🐟,🐟,1
-3,math,3 = ?,🦋🦋🦋,🦋🦋🦋🦋,🦋🦋,1
-3,math,4 = ?,🎈🎈🎈🎈,🎈🎈🎈🎈🎈,🎈🎈🎈,1
-3,math,5 = ?,🐶🐶🐶🐶🐶,🐶🐶🐶🐶🐶🐶,🐶🐶🐶🐶,1
-3,math,1 = ?,🍎,🍎🍎,∅,1
-3,math,2 = ?,⭐⭐,⭐⭐⭐,⭐,1
-3,math,3 = ?,🐱🐱🐱,🐱🐱🐱🐱,🐱🐱,1
-3,math,4 = ?,🌸🌸🌸🌸,🌸🌸🌸🌸🌸,🌸🌸🌸,1
-3,math,5 = ?,🚗🚗🚗🚗🚗,🚗🚗🚗🚗🚗🚗,🚗🚗🚗🚗,1
-3,english,🍎 = ?,🍎,⭐,🐱,1
-3,english,⭐ = ?,⭐,🐱,🌸,1
-3,english,🐱 = ?,🐱,🌸,🚗,1
-3,english,🌸 = ?,🌸,🚗,🍓,1
-3,english,🚗 = ?,🚗,🍓,🐟,1
-3,english,🍓 = ?,🍓,🐟,🦋,1
-3,english,🐟 = ?,🐟,🦋,🎈,1
-3,english,🦋 = ?,🦋,🎈,🐶,1
-3,english,🎈 = ?,🎈,🐶,🍎,1
-3,english,🐶 = ?,🐶,🍎,⭐,1
-3,english,🍎 = ?,🍎,⭐,🐱,1
-3,english,⭐ = ?,⭐,🐱,🌸,1
-3,english,🐱 = ?,🐱,🌸,🚗,1
-3,english,🌸 = ?,🌸,🚗,🍓,1
-3,english,🚗 = ?,🚗,🍓,🐟,1
-3,math,TRACE:0,✎,↻,✓,3
-3,math,TRACE:1,✎,↻,✓,3
-3,math,TRACE:2,✎,↻,✓,3
-3,math,TRACE:3,✎,↻,✓,3
-3,math,TRACE:4,✎,↻,✓,3
-3,math,TRACE:5,✎,↻,✓,3
-3,math,TRACE:○,✎,↻,✓,3
-3,math,TRACE:□,✎,↻,✓,3
-3,math,TRACE:△,✎,↻,✓,3
-3,math,TRACE:│,✎,↻,✓,3
-3,english,TRACE:─,✎,↻,✓,3
-3,english,TRACE:0,✎,↻,✓,3
-3,english,TRACE:1,✎,↻,✓,3
-3,english,TRACE:2,✎,↻,✓,3
-3,english,TRACE:3,✎,↻,✓,3
-3,english,TRACE:4,✎,↻,✓,3
-3,english,TRACE:5,✎,↻,✓,3
-3,english,TRACE:○,✎,↻,✓,3
-3,english,TRACE:□,✎,↻,✓,3
-3,english,TRACE:△,✎,↻,✓,3
+﻿age,subject,question,option1,option2,option3,correct_answer
+3,math,🍎 = ?,1,0,2,1
+3,math,⭐⭐ = ?,2,1,3,2
+3,math,🐱🐱🐱 = ?,2,3,4,3
+3,math,🌸🌸🌸🌸 = ?,3,4,5,4
+3,math,🚗🚗🚗🚗🚗 = ?,6,4,5,5
+3,math,🍓 = ?,0,1,2,1
+3,math,🐟🐟 = ?,2,3,1,2
+3,math,🐶🐶🐶 = ?,4,3,2,3
+3,math,🍌🍌🍌🍌 = ?,5,3,4,4
+3,math,🦋🦋🦋🦋🦋 = ?,4,5,6,5
+3,math,🍎 = ?,0,1,2,1
+3,math,⭐⭐ = ?,3,1,2,2
+3,math,🐱🐱🐱 = ?,2,4,3,3
+3,math,🌸🌸🌸🌸 = ?,4,3,5,4
+3,math,🚗🚗🚗🚗🚗 = ?,4,5,6,5
+3,math,🍓 = ?,2,0,1,1
+3,math,🐟🐟 = ?,1,3,2,2
+3,math,🐶🐶🐶 = ?,3,4,2,3
+3,math,🍌🍌🍌🍌 = ?,5,3,4,4
+3,math,🦋🦋🦋🦋🦋 = ?,6,5,4,5
+3,math,🍎 = ?,2,1,0,1
+3,math,⭐⭐ = ?,2,1,3,2
+3,math,🐱🐱🐱 = ?,2,4,3,3
+3,math,🌸🌸🌸🌸 = ?,3,5,4,4
+3,math,🚗🚗🚗🚗🚗 = ?,4,6,5,5
+3,math,1 → ?,🌸🌸🌸,🌸,🌸🌸,🌸
+3,math,2 → ?,🚗🚗🚗🚗,🚗🚗,🚗🚗🚗,🚗🚗
+3,math,3 → ?,🍓🍓🍓🍓,🍓🍓🍓🍓🍓,🍓🍓🍓,🍓🍓🍓
+3,math,4 → ?,🐟🐟🐟🐟,🐟🐟🐟🐟🐟,🐟🐟🐟🐟🐟🐟,🐟🐟🐟🐟
+3,math,5 → ?,🐶🐶🐶🐶🐶,🐶🐶🐶🐶🐶🐶,🐶🐶🐶🐶🐶🐶🐶,🐶🐶🐶🐶🐶
+3,math,1 → ?,🍌🍌,🍌🍌🍌,🍌,🍌
+3,math,2 → ?,🦋🦋🦋🦋,🦋🦋,🦋🦋🦋,🦋🦋
+3,math,3 → ?,🍎🍎🍎,🍎🍎🍎🍎🍎,🍎🍎🍎🍎,🍎🍎🍎
+3,math,4 → ?,⭐⭐⭐⭐⭐,⭐⭐⭐⭐,⭐⭐⭐⭐⭐⭐,⭐⭐⭐⭐
+3,math,5 → ?,🐱🐱🐱🐱🐱,🐱🐱🐱🐱🐱🐱🐱,🐱🐱🐱🐱🐱🐱,🐱🐱🐱🐱🐱
+3,math,1 → ?,🌸🌸🌸,🌸🌸,🌸,🌸
+3,math,2 → ?,🚗🚗🚗🚗,🚗🚗🚗,🚗🚗,🚗🚗
+3,math,3 → ?,🍓🍓🍓🍓,🍓🍓🍓🍓🍓,🍓🍓🍓,🍓🍓🍓
+3,math,4 → ?,🐟🐟🐟🐟🐟🐟,🐟🐟🐟🐟,🐟🐟🐟🐟🐟,🐟🐟🐟🐟
+3,math,5 → ?,🐶🐶🐶🐶🐶🐶🐶,🐶🐶🐶🐶🐶,🐶🐶🐶🐶🐶🐶,🐶🐶🐶🐶🐶
+3,math,TRACE:0,↻,✓,✎,✓
+3,math,TRACE:1,✓,✎,↻,✓
+3,math,TRACE:2,✎,✓,↻,✓
+3,math,TRACE:3,✎,↻,✓,✓
+3,math,TRACE:4,✓,↻,✎,✓
+3,math,TRACE:5,↻,✓,✎,✓
+3,math,TRACE:6,✓,✎,↻,✓
+3,math,TRACE:7,✎,↻,✓,✓
+3,math,TRACE:8,✓,✎,↻,✓
+3,math,TRACE:9,✓,↻,✎,✓
+3,english,G → ?,K,G,O,G
+3,english,H → ?,H,R,P,H
+3,english,I → ?,V,O,I,I
+3,english,J → ?,P,J,S,J
+3,english,K → ?,V,K,Q,K
+3,english,L → ?,I,D,L,L
+3,english,M → ?,D,W,M,M
+3,english,N → ?,N,L,T,N
+3,english,O → ?,U,O,H,O
+3,english,P → ?,O,P,M,P
+3,english,Q → ?,E,X,Q,Q
+3,english,R → ?,K,R,I,R
+3,english,S → ?,Y,S,F,S
+3,english,T → ?,I,R,T,T
+3,english,U → ?,U,F,S,U
+3,english,V → ?,V,N,E,V
+3,english,W → ?,Y,K,W,W
+3,english,X → ?,R,X,J,X
+3,english,Y → ?,L,Y,S,Y
+3,english,Z → ?,V,J,Z,Z
+3,english,A → ?,A,E,B,A
+3,english,B → ?,C,B,F,B
+3,english,C → ?,D,C,G,C
+3,english,D → ?,H,E,D,D
+3,english,E → ?,I,F,E,E
+3,english,F → ?,F,J,G,F
+3,english,G → ?,G,K,H,G
+3,english,H → ?,I,H,L,H
+3,english,I → ?,J,I,M,I
+3,english,J → ?,N,J,K,J
+3,english,K → ?,K,O,L,K
+3,english,L → ?,P,L,M,L
+3,english,M → ?,N,Q,M,M
+3,english,N → ?,O,N,R,N
+3,english,O → ?,S,P,O,O
+3,english,P → ?,P,T,Q,P
+3,english,Q → ?,R,Q,U,Q
+3,english,R → ?,R,S,V,R
+3,english,S → ?,W,S,T,S
+3,english,T → ?,T,X,U,T
+3,english,TRACE:A,✎,↻,✓,✓
+3,english,TRACE:B,✎,✓,↻,✓
+3,english,TRACE:C,↻,✓,✎,✓
+3,english,TRACE:D,✎,↻,✓,✓
+3,english,TRACE:E,✓,✎,↻,✓
+3,english,TRACE:F,✎,✓,↻,✓
+3,english,TRACE:G,↻,✓,✎,✓
+3,english,TRACE:H,✓,✎,↻,✓
+3,english,TRACE:I,✓,✎,↻,✓
+3,english,TRACE:J,✎,↻,✓,✓

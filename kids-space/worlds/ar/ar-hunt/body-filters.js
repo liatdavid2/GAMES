@@ -190,27 +190,31 @@ function drawAsset(ctx,kind,anchor,slot=kind){
 function local(b,p){const x=p.x-b.cx,y=p.y-b.cy,co=Math.cos(b.angle),si=Math.sin(b.angle);return {x:x*co+y*si,y:-x*si+y*co};}
 function displayScale(){const r=overlay.getBoundingClientRect();return Math.min(r.width/overlay.width,r.height/overlay.height)||1;}
 function pointer(e){const r=overlay.getBoundingClientRect(),s=displayScale();return {x:(e.clientX-r.left-(r.width-overlay.width*s)/2)/s,y:(e.clientY-r.top-(r.height-overlay.height*s)/2)/s};}
-function editorHandles(b,u){return [[0,-b.h/2-30*u,'↻'],[b.w/2,-b.h/2,'×'],[b.w/2,b.h/2,'↘']];}
+function editorHandles(b,u){
+ const co=Math.cos(b.angle),si=Math.sin(b.angle),top=b.h/2+30*u;
+ const x=clamp(b.cx+si*top,66*u,overlay.width-66*u),y=clamp(b.cy-co*top,24*u,overlay.height-24*u);
+ return [[x-42*u,y,'↻'],[x,y,'⤢'],[x+42*u,y,'×']];
+}
 function drawEditor(){
  if(overlay.width!==c.width||overlay.height!==c.height){overlay.width=c.width;overlay.height=c.height;}
  og.clearRect(0,0,overlay.width,overlay.height);const b=boxes[activeSlot]||slots(activeKind).map(k=>boxes[k]).find(Boolean);if(!editing||!b)return;
- const unit=1/displayScale();og.save();og.translate(b.cx,b.cy);og.rotate(b.angle);og.strokeStyle='#7ce8ff';og.lineWidth=2*unit;og.setLineDash([5*unit,4*unit]);og.strokeRect(-b.w/2,-b.h/2,b.w,b.h);og.setLineDash([]);
+ const unit=1/displayScale();og.save();og.translate(b.cx,b.cy);og.rotate(b.angle);og.strokeStyle='#7ce8ff';og.lineWidth=2*unit;og.setLineDash([5*unit,4*unit]);og.strokeRect(-b.w/2,-b.h/2,b.w,b.h);og.setLineDash([]);og.restore();og.save();
  for(const [x,y,t] of editorHandles(b,unit)){og.beginPath();og.arc(x,y,17*unit,0,Math.PI*2);og.fillStyle='#14668d';og.fill();og.stroke();og.fillStyle='white';og.font=`bold ${23*unit}px sans-serif`;og.textAlign='center';og.textBaseline='middle';og.fillText(t,x,y);}og.restore();
 }
 overlay.addEventListener('pointerdown',e=>{
  if(drag)return;
  const p=pointer(e),tol=24/displayScale();
  const hit=(k,allowCorner)=>{const b=boxes[k];if(!b)return false;const q=local(b,p);return Math.abs(q.x)<=b.w/2+(allowCorner?tol:0)&&Math.abs(q.y)<=b.h/2+(allowCorner?tol:0);};
- const selected=editing&&boxes[activeSlot];const handle=selected?editorHandles(selected,1/displayScale()).find(([x,y])=>{const q=local(selected,p);return Math.hypot(q.x-x,q.y-y)<tol}):null;
+ const selected=editing&&boxes[activeSlot];const handle=selected?editorHandles(selected,1/displayScale()).find(([x,y])=>{return Math.hypot(p.x-x,p.y-y)<Math.min(tol,20/displayScale())}):null;
  let slot=handle?activeSlot:editing&&hit(activeSlot,false)?activeSlot:[...layerOrder].reverse().flatMap(slots).find(k=>hit(k,false));
  if(!slot){editing=false;openKind=null;createPicker();return;}
  const kind=kindOf(slot);activeKind=kind;activeSlot=slot;editing=true;openKind=null;createPicker();
  const b=boxes[slot],q=local(b,p);
- if(handle?.[2]==='×'){picked[kind]='none';editing=false;createPicker();return;}const corner=handle?.[2]==='↘',rotate=handle?.[2]==='↻';
- drag={id:e.pointerId,kind,slot,p,b:{...b},cfg:{...settings[kind]},corner,rotate,r:Math.max(1,Math.hypot(q.x,q.y))};
+ if(handle?.[2]==='×'){picked[kind]='none';editing=false;createPicker();return;}const corner=handle?.[2]==='⤢',rotate=handle?.[2]==='↻';
+ drag={id:e.pointerId,kind,slot,p,b:{...b},cfg:{...settings[kind]},corner,rotate,u:1/displayScale(),r:Math.max(1,Math.hypot(q.x,q.y))};
  overlay.setPointerCapture(e.pointerId);e.preventDefault();
 });
-overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.rotate){cfg.rotation=(d.cfg.rotation||0)+Math.atan2(p.y-d.b.cy,p.x-d.b.cx)-Math.atan2(d.p.y-d.b.cy,d.p.x-d.b.cx);}else if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.hypot(q.x,q.y)/d.r,.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-(d.kind==='hat'&&picked.hat==='new-space'?.36:META[d.kind].vertical));cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
+overlay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag,p=pointer(e),cfg=settings[d.kind];if(d.rotate){cfg.rotation=(d.cfg.rotation||0)+Math.atan2(p.y-d.b.cy,p.x-d.b.cx)-Math.atan2(d.p.y-d.b.cy,d.p.x-d.b.cx);}else if(d.corner){const q=local(d.b,p);const size=clamp(d.cfg.size*Math.exp(((p.x-d.p.x)-(p.y-d.p.y))/(140*d.u)),.25,META[d.kind].maxSize/100);const dh=d.b.h*(size/d.cfg.size-1)*(.5-(d.kind==='hat'&&picked.hat==='new-space'?.36:META[d.kind].vertical));cfg.size=size;cfg.x=d.cfg.x+Math.sin(d.b.angle)*dh/d.b.base;cfg.y=d.cfg.y-Math.cos(d.b.angle)*dh/d.b.base;}else{cfg.x=d.cfg.x+(p.x-d.p.x)/d.b.base;cfg.y=d.cfg.y+(p.y-d.p.y)/d.b.base;}e.preventDefault();});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;});
 function previewAnchor(k){const w=c.width,h=c.height;return {x:w*.5,y:h*({crown:.27,mask:.38,wing:.56,hat:.27,ear:.27}[k]),w:Math.min(w,h)*({crown:.23,mask:.22,wing:.28,hat:.23,ear:.23}[k]),angle:0};}
 function renderFrame(ts){
@@ -270,7 +274,7 @@ function renderFrame(ts){
   const pendingBody=BODY_KINDS.some(k=>picked[k]!=='none'&&!slots(k).some(slot=>visibleAnchor(slot,ts)));
   const pendingWing=picked.wing!=='none'&&(!maskReady||!anchors.wing);
   const pendingFace=['crown','mask','hat','ear'].some(k=>picked[k]!=='none'&&!anchors[k]);
-  if((model||faceModel)&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=pendingWing?'Wings: show your head and shoulders for body tracking. Preview only.':pendingBody?'Move back so the selected body parts are visible.':pendingFace?'Preview — show your face to the camera.':'Camera on. Drag an accessory or corner to resize.';
+  if((model||faceModel)&&recordMode==='record'&&!micPending&&performance.now()>statusUntil) $('message').textContent=pendingWing?'Wings: show your head and shoulders for body tracking. Preview only.':pendingBody?'Move back so the selected body parts are visible.':pendingFace?'Preview — show your face to the camera.':'Camera on. Drag an accessory or use the resize icon.';
   drawEditor();
 }
 requestAnimationFrame(renderFrame);
