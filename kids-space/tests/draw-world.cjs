@@ -1,7 +1,7 @@
 /* Runtime logic test. Requires @napi-rs/canvas only for this development test. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const {createCanvas,Path2D}=require('@napi-rs/canvas');
-const files=['templates.js','draw.js'].map(n=>fs.readFileSync(path.join(__dirname,'..','draw_world',n),'utf8'));
+const files=['templates.js','draw.js'].map(n=>fs.readFileSync(path.join(__dirname,'..','worlds/draw',n),'utf8'));
 let rewards=0,downloads=0,active=true;
 class Node{
  constructor(tag){this.tagName=tag;this.children=[];this.className='';this.textContent='';this.hidden=false;this.disabled=false;this.attributes={};this.style={};this.classList={add(){},toggle(){},remove(){}}}

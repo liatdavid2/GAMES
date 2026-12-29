@@ -26,5 +26,7 @@ function circuit(panel,k){
  controls.append(a,b,c,button('Reset',k.guard(()=>{battery=bulb=closed=finished=false;render()})));render();
 }
 
-CreativeWorlds.factories.science=(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit]]);
+function experiment(panel,k,kind){
+ const data={light:{title:'Light Lab',icon:'🔦',rounds:[['☀️','🪟','🧱',0],['🔦','📄','🪟',1],['☀️','🪨','💧',1]]},gravity:{title:'Gravity Lab',icon:'🌍',rounds:[['🍎','⬇️','⬆️',0],['⚽','⬆️','⬇️',1],['🪨','⬇️','➡️',0]]},magnet:{title:'Magnet Pairs',icon:'🧲',rounds:[['N','S','N',0],['S','S','N',1],['N','N','S',1]]}}[kind];let i=0;const board=el('div','science60-board'),options=el('div','cw-tools'),msg=el('div','cw-status');panel.append(el('h2','cw-title',data.title),board,options,msg);function draw(){const r=data.rounds[i];board.replaceChildren(el('span','science60-icon',data.icon),el('span','science60-icon',r[0]),el('span','science60-icon','❓'));options.replaceChildren();for(let j=0;j<2;j++)options.append(button(r[j+1],k.guard(()=>{if(j!==r[3]){msg.textContent='↻';return}msg.textContent='⭐';i++;if(i===data.rounds.length){k.complete();i=0}draw()}),'cw-btn science60-choice'));}draw();}
+CreativeWorlds.factories.science=(root,api)=>base(root,api,[['🎨 Colors',mixing],['🧲 Magnets',magnets],['💡 Circuits',circuit],['🔦 Light Lab',(p,k)=>experiment(p,k,'light')],['🌍 Gravity Lab',(p,k)=>experiment(p,k,'gravity')],['🧲 Magnet Pairs',(p,k)=>experiment(p,k,'magnet')],['Sink or Float',Science61.sink],['Grow a Plant',Science61.plant],['Gear Factory',Science61.gears]]);
 })();

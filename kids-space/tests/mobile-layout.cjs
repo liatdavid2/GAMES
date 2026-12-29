@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-const app=read('core/app.js'),draw=read('draw_world/index.html'),css=read('style.css'),bridge=read('ar_world/kids-space-bridge.js');
+const app=read('core/app.js'),draw=read('worlds/draw/index.html'),css=read('style.css'),bridge=read('worlds/ar/kids-space-bridge.js');
 assert(app.includes("classList.add('ks-game-mode')")&&app.includes("classList.remove('ks-game-mode')"));
 assert(app.includes("'← Home'")&&app.includes("clock.id='gameTime'"));
 assert(css.includes('100dvh')&&css.includes('.ks-game-mode>.topbar'));

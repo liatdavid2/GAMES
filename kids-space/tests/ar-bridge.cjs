@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'..','ar_world','kids-space-bridge.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'..','worlds/ar','kids-space-bridge.js'),'utf8');
 const learning=fs.readFileSync(path.join(__dirname,'..','learning/index.js'),'utf8');
 class El{
  constructor(t){this.tagName=t;this.children=[];this.textContent='';this.className='';this.classList={add(){},remove(){}};this.open=false;this.disabled=false}
@@ -10,10 +10,10 @@ const nowDay=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1
 function initial(mode='mixed',enabled=true){return {active:'p',profiles:[{id:'p',age:6,level:'auto',daily:45,learningEnabled:enabled,games:{ar:{enabled:true,mode}},stats:{day:nowDay(),seconds:0,since:0,stars:0,correct:0},custom:[]}]}}
 function harness(store,filename='index.html',game='ar'){
  const handlers={},wh={},body=new El('body');let ms=0,interval,redirect,stopped=0,delegate=0,resolvePending;
- const document={currentScript:{src:'https://example.test/kids-space/ar_world/kids-space-bridge.js',dataset:{game}},body,visibilityState:'visible',querySelectorAll:()=>[],createElement:t=>new El(t),addEventListener:(e,f)=>handlers[e]=f};
+ const document={currentScript:{src:'https://example.test/kids-space/worlds/ar/kids-space-bridge.js',dataset:{game}},body,visibilityState:'visible',querySelectorAll:()=>[],createElement:t=>new El(t),addEventListener:(e,f)=>handlers[e]=f};
  const window={addEventListener:(e,f)=>wh[e]=f,KidsSpaceStopAR:()=>delegate++};
  const mediaDevices={getUserMedia:()=>new Promise(resolve=>resolvePending=resolve)};
- const location={href:'https://example.test/kids-space/ar_world/'+filename,pathname:'/kids-space/ar_world/'+filename,replace:u=>redirect=u};
+ const location={href:'https://example.test/kids-space/worlds/ar/'+filename,pathname:'/kids-space/worlds/ar/'+filename,replace:u=>redirect=u};
  const ctx={window,document,navigator:{mediaDevices},location,URL,DOMException,crypto:require('node:crypto').webcrypto,performance:{now:()=>ms},setInterval:f=>interval=f,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},Math,Date};
  vm.createContext(ctx);vm.runInContext(learning,ctx);vm.runInContext(source,ctx);handlers.DOMContentLoaded();
  return {window,body,mediaDevices,advance(n){for(let i=0;i<n;i++){ms+=1000;interval()}},leave(){wh.pagehide()},redirect:()=>redirect,findText:t=>walk(body,e=>e.textContent===t),dialog:()=>walk(body,e=>e.tagName==='dialog'),makeStream:()=>({getTracks:()=>[{stop(){stopped++}}]}),resolve(s){resolvePending(s)},stopped:()=>stopped};

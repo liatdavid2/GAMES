@@ -3,11 +3,11 @@ const catalog=[
 
 ...(window.CreativeWorlds?.catalog||[]),
 ...(window.AdventureGames?.catalog||[]),
-{id:'ar',artwork:'ar_world/assets/worlds/heroes.webp',name:'AR WORLD',title:'AR World',desc:'Explore seven AR worlds, costumes and animated avatars',icon:'🪄',small:'🦋',tiny:'✨',a:'#a659b8',b:'#482569'},
-{id:'diamonds',artwork:'ar_world/assets/worlds/forest.webp',name:'DIAMOND QUEST',title:'Diamond Quest',desc:'Collect gems in the maze',icon:'💎',small:'🪨',tiny:'⭐',a:'#257fa4',b:'#173558'},
-{id:'memory',artwork:'ar_world/assets/worlds/animals.webp',name:'MEMORY MATCH',title:'Memory Match',desc:'Find matching animals',icon:'🦊',small:'🐼',tiny:'🐸',a:'#be6f51',b:'#743955'},
+{id:'ar',artwork:'worlds/ar/assets/worlds/heroes.webp',name:'AR WORLD',title:'AR World',desc:'Explore seven AR worlds, costumes and animated avatars',icon:'🪄',small:'🦋',tiny:'✨',a:'#a659b8',b:'#482569'},
+{id:'diamonds',artwork:'worlds/ar/assets/worlds/forest.webp',name:'DIAMOND QUEST',title:'Diamond Quest',desc:'Collect gems in the maze',icon:'💎',small:'🪨',tiny:'⭐',a:'#257fa4',b:'#173558'},
+{id:'memory',artwork:'worlds/ar/assets/worlds/animals.webp',name:'MEMORY MATCH',title:'Memory Match',desc:'Find matching animals',icon:'🦊',small:'🐼',tiny:'🐸',a:'#be6f51',b:'#743955'},
 {id:'snake',name:'SNAKE',title:'Snake',desc:'Collect apples and grow your snake',icon:'🐍',small:'🍎',tiny:'⭐',a:'#2b997e',b:'#23546a'},
-{id:'pattern',artwork:'ar_world/assets/worlds/space.webp',name:'PATTERN MAGIC',title:'Pattern Magic',desc:'Discover what comes next',icon:'🧩',small:'🌟',tiny:'🔮',a:'#399a83',b:'#224b68'},
+{id:'pattern',artwork:'worlds/ar/assets/worlds/space.webp',name:'PATTERN MAGIC',title:'Pattern Magic',desc:'Discover what comes next',icon:'🧩',small:'🌟',tiny:'🔮',a:'#399a83',b:'#224b68'},
 {id:'art',name:'DRAW WORLD',title:'Draw World',desc:'Draw, color by number or letter',icon:'🖌️',small:'🎨',tiny:'🌸',a:'#bc5c91',b:'#673b81'}];
 const el=(tag,cls,txt)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const actionIcons={'Next level':'⏭','Shuffle again':'🔀','Restart':'↻','Play again':'↻','Save drawing':'💾','New canvas':'🗑️'};function button(txt,fn,cls='btn secondary'){let b=el('button',cls,txt);b.type='button';b.onclick=fn;if(actionIcons[txt])b.setAttribute('data-v-icon',actionIcons[txt]);return b}
